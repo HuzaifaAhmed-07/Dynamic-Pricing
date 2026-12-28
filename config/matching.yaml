@@ -37,7 +37,7 @@ brand_aliases:
 # Not the product itself.
 excluded_words: [motherboard, cable, combo, desktop set, keypad, stand, skates, grip tape, grip tapes,
   bungee, keycaps, wrist rest, case with, charging dock only, adapter, earbuds, hub]
-excluded_conditions: [box open, open box, used, refurbished]
+excluded_conditions: [box open, open box, used, refurbished, refurb]   # looked for in title and category
 
 colours: [black, white, blue, red, pink, grey, gray, green, yellow, orange, purple, silver, gold,
   golden, beige, brown, cyan, mint, lavender, lilac, violet, navy, teal, ivory, cream, coral, olive,

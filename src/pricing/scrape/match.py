@@ -78,6 +78,13 @@ def is_excluded(name: str) -> bool:
     )
 
 
+def not_new_reason(name: str, category: str = "", condition: str = "new") -> str | None:
+    """Why a listing is not a new product, judged by its title, category and store badge."""
+    text = f" {_plain(f'{name} {category} {condition}')} "
+    found = next((w for w in _lists()["excluded_conditions"] if f" {w} " in text), None)
+    return f"not new: {found}" if found else None
+
+
 def _read_specs(name: str, category: str) -> dict[str, str]:
     """Sizes, capacities and pack counts found anywhere in the full name."""
     text = unicodedata.normalize("NFKD", name.replace("×", "x")).lower()
@@ -290,7 +297,9 @@ def group_models(listings: pd.DataFrame) -> pd.Series:
     numbers: dict[Any, int] = {}
     readable = []
     for row in listings.itertuples():
-        key = None if row.condition == "used" else read_name(row.name, row.category)
+        if not_new_reason(row.name, row.category, row.condition):
+            continue
+        key = read_name(row.name, row.category)
         if key is not None:
             readable.append((row, key))
     # The most detailed names go first, so vague ones can be compared with every version.
@@ -317,9 +326,36 @@ def group_models(listings: pd.DataFrame) -> pd.Series:
     return pd.Series(numbers, index=listings.index, dtype="Int64")
 
 
-def matched_table(listings: pd.DataFrame) -> pd.DataFrame:
+def split_rejected(
+    numbers: pd.Series, listings: pd.DataFrame, rejected: list[set[str]]
+) -> pd.Series:
+    """Separate matches that a person marked as wrong, giving each store its own model.
+
+    `rejected` holds the links of each wrong match. The whole group is split, so another colour
+    of the same products cannot bring the wrong match back.
+    """
+    numbers = numbers.copy()
+    for links in rejected:
+        for model in numbers[listings["url"].isin(links)].dropna().unique():
+            members = listings[numbers.eq(model).fillna(False)]
+            if len(links & set(members["url"])) < 2:
+                continue
+            for _, group in list(members.groupby("store"))[1:]:
+                numbers[group.index] = numbers.max() + 1
+    return numbers
+
+
+def drop_price_gaps(table: pd.DataFrame, max_ratio: float) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split the matched table into models to keep and models whose store prices differ too much."""
+    prices = table.filter(regex="_price$")
+    too_far = prices.max(axis=1) > max_ratio * prices.min(axis=1)
+    return table[~too_far].reset_index(drop=True), table[too_far].reset_index(drop=True)
+
+
+def matched_table(listings: pd.DataFrame, rejected: list[set[str]] | None = None) -> pd.DataFrame:
     """One row per model, with each store's lowest price over its colours and `n_stores`."""
-    data = listings.assign(model_id=group_models(listings)).dropna(subset=["model_id", "price"])
+    numbers = split_rejected(group_models(listings), listings, rejected or [])
+    data = listings.assign(model_id=numbers).dropna(subset=["model_id", "price"])
     # Lowest price first, so the name and link shown belong to that price.
     data = data.sort_values(["model_id", "store", "price", "name"])
     first = data.groupby(["model_id", "store"]).first()

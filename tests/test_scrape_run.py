@@ -1,5 +1,6 @@
 from datetime import date
 
+import pandas as pd
 import pytest
 
 from pricing.scrape import run
@@ -17,6 +18,7 @@ def temporary_folders(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "WATCHLIST", tmp_path / "links.json")
     monkeypatch.setattr(run, "MATCHES", tmp_path / "matches.csv")
     monkeypatch.setattr(run, "MATCH_CHECK", tmp_path / "match_check.csv")
+    monkeypatch.setattr(run, "DROPPED", tmp_path / "dropped.csv")
 
 
 def row(name="A"):
@@ -149,3 +151,23 @@ def test_unreadable_product_pages_are_not_a_complete_store(monkeypatch):
 
     with pytest.raises(StoreUnavailable):
         run.scrape_junaidtech(DAY, 100, Fetcher())
+
+
+def test_raw_stays_unchanged_and_every_drop_is_logged():
+    def save(store, *products):
+        rows = [run.make_row(store, "mice", Product(n, f"{store}/{n}", p)) for n, p in products]
+        run.save_rows(run.snapshot_path(store, DAY), rows)
+
+    save("techarc", ("Razer Cobra Mouse", 171), ("Razer Basilisk V3 Mouse", 50))
+    save("techmatched", ("Razer Cobra Mouse", 100), ("Razer Viper V3 Mouse (Box Open)", 80))
+    before = {p: p.read_bytes() for p in run.LIVE_DIR.rglob("*.csv")}
+    run.write_matches(DAY)
+    assert {p: p.read_bytes() for p in run.LIVE_DIR.rglob("*.csv")} == before
+
+    log = pd.read_csv(run.DROPPED).set_index("product")
+    assert set(log.index) == {"Razer Cobra Mouse", "Razer Viper V3 Mouse (Box Open)"}
+    cobra, viper = log.loc["Razer Cobra Mouse"], log.loc["Razer Viper V3 Mouse (Box Open)"]
+    assert (cobra["techarc_price"], cobra["techmatched_price"]) == (171, 100)
+    assert "1.71 times" in cobra["reason"]
+    assert (viper["techmatched_price"], viper["reason"]) == (80, "not new: box open")
+    assert pd.read_csv(run.MATCHES)["model"].tolist() == ["Razer Basilisk V3 Mouse"]

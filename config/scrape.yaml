@@ -37,3 +37,4 @@ stores:
 matching:
   min_models_in_two_stores: 25
   hand_checked: 20
+  max_price_ratio: 1.7         # drop a model if its highest store price is above this x the lowest

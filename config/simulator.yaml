@@ -21,3 +21,9 @@ supply_shock:
   end_date: 2026-11-30
   final_cost_multiplier: {ram: 2.25, usb_drives: 1.30}
   market_price_elasticity: -0.5   # demand response when the whole market gets dearer
+
+# Which measured rates in calibration.yaml each channel uses. Online is cash on delivery.
+# Counter sales are paid on the spot, so they have none.
+order_outcome_rates:
+  online: {cancelled: cancelled_rate_cod, refunded_or_returned: refunded_or_returned_rate_cod}
+  counter: {}

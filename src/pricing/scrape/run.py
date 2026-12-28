@@ -12,13 +12,15 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from pricing.config import load_config
-from pricing.paths import CLEAN_DIR, RAW_DIR, REFERENCE_DIR, ROOT
+from pricing.paths import CLEAN_DIR, RAW_DIR, REFERENCE_DIR, REPORTS_DIR, ROOT
 from pricing.scrape import junaidtech, techarc, techmatched
 from pricing.scrape.fetch import Blocked, PageNotFound, PoliteFetcher, StoreUnavailable
 from pricing.scrape.match import (
     choose_links,
+    drop_price_gaps,
     guess_category,
     matched_table,
+    not_new_reason,
     pick_for_checking,
 )
 from pricing.scrape.parse import Product
@@ -28,6 +30,7 @@ SAVED_PAGES_DIR = ROOT / "tests" / "fixtures" / "html"  # ignored by git
 WATCHLIST = REFERENCE_DIR / "junaidtech_links.json"  # the same pages every day
 MATCHES = CLEAN_DIR / "competitor_matches.csv"
 MATCH_CHECK = CLEAN_DIR / "match_check.csv"  # filled in by a person, never overwritten
+DROPPED = REPORTS_DIR / "dropped_products.csv"
 ADAPTERS = {"techarc": techarc, "techmatched": techmatched}
 MAX_UNREADABLE_SHARE = 0.1  # more than this means the page layout changed
 COLUMNS = [
@@ -226,13 +229,48 @@ def run() -> int:
     return 0 if all(done) and len(done) == len(ADAPTERS) + 1 else 1
 
 
+def read_rejected() -> list[set[str]]:
+    """Links of each match that was marked "no" in the hand check."""
+    if not MATCH_CHECK.exists():
+        return []
+    check = pd.read_csv(MATCH_CHECK, encoding="utf-8-sig")
+    answers = check["same_model"].astype(str).str.strip().str.lower()
+    return [set(row.dropna()) for _, row in check[answers == "no"].filter(regex="_url$").iterrows()]
+
+
+def dropped_products(day: date, listings: pd.DataFrame, too_far: pd.DataFrame) -> pd.DataFrame:
+    """One line per dropped product, with its prices and the reason."""
+    limit = load_config("scrape")["matching"]["max_price_ratio"]
+    lines = []
+    for row in listings.itertuples():
+        if reason := not_new_reason(row.name, row.category, row.condition):
+            lines.append(
+                {"category": row.category, "product": row.name, f"{row.store}_price": row.price}
+                | {"reason": reason}
+            )
+    for row in too_far.to_dict("records"):
+        prices = {key: value for key, value in row.items() if key.endswith("_price")}
+        reason = f"highest price is {row['price_ratio']} times the lowest, limit {limit}"
+        lines.append(
+            {"category": row["category"], "product": row["model"], **prices, "reason": reason}
+        )
+    stores = [f"{store}_price" for store in (*ADAPTERS, "junaidtech")]
+    columns = ["date", "category", "product", *stores, "reason"]
+    return pd.DataFrame(lines, columns=columns).assign(date=day.isoformat())
+
+
 def write_matches(day: date) -> None:
     """Match today's finished stores and save one row per model."""
     listings = load_snapshot(day)
     if listings.empty:
         print("No store finished, so there is nothing to match")
         return
-    table = matched_table(listings)
+    limit = load_config("scrape")["matching"]["max_price_ratio"]
+    table, too_far = drop_price_gaps(matched_table(listings, read_rejected()), limit)
+    dropped = dropped_products(day, listings, too_far)
+    DROPPED.parent.mkdir(parents=True, exist_ok=True)
+    dropped.to_csv(DROPPED, index=False, lineterminator="\n")
+    print(f"Dropped {len(too_far)} models for price gaps, {len(dropped) - len(too_far)} not new")
     MATCHES.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(MATCHES, index=False, lineterminator="\n")
     several = table[table["n_stores"] >= 2]

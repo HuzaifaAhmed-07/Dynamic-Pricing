@@ -43,7 +43,8 @@ category, number of rows, and method. Any value we chose ourselves is marked `as
   14 days before and 3 days after each Eid when measuring months, and also report the result with
   them included. The size of the Eid effect in our simulator is `assumed`.
 - **Cancelled** and **refunded/returned** are two separate rates, each given for sale days and for
-  normal days. They apply to **online orders only, never to counter sales**.
+  normal days. They apply to **online orders only, never to counter sales**. Our online shop is
+  cash on delivery, so the simulator uses the rates measured on COD orders.
 
 ### Realism test
 Split the measured statistics into two groups **before** simulating:

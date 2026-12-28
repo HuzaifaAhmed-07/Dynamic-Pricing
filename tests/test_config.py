@@ -59,3 +59,13 @@ def test_scraper_covers_the_shop_categories_politely():
 def test_missing_config_is_a_clear_error():
     with pytest.raises(FileNotFoundError, match="nope.yaml"):
         load_config("nope")
+
+
+def test_cod_rates_are_used_for_online_orders_only():
+    rates = load_config("simulator")["order_outcome_rates"]
+    assert rates["counter"] == {}
+    assert set(rates["online"]) == {"cancelled", "refunded_or_returned"}
+    calibration = load_config("calibration")
+    for name in rates["online"].values():
+        assert name.endswith("_cod")
+        assert calibration[name]["group"] == "fitted"

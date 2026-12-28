@@ -3,6 +3,7 @@ import pytest
 
 from pricing.scrape.match import (
     choose_links,
+    drop_price_gaps,
     guess_category,
     match_score,
     matched_table,
@@ -195,3 +196,42 @@ def test_check_list_has_the_largest_gaps_and_every_category():
     assert check["model_id"].head(2).tolist() == [27, 26]  # 28 and 29 are in one store only
     assert check["model_id"].is_unique
     assert set(check["category"].tail(8)) == {"mice", "ram", "fans"}
+
+
+def test_models_above_the_price_limit_are_dropped():
+    data = listings(
+        ("techarc", "Razer Cobra Mouse", 170),  # exactly 1.7 times: stays
+        ("techmatched", "Razer Cobra Mouse", 100),
+        ("techarc", "Razer Basilisk V3 Mouse", 1701),  # just above: goes
+        ("techmatched", "Razer Basilisk V3 Mouse", 1000),
+        ("techarc", "Razer Viper V3 Mouse", 50),  # one store: nothing to compare
+    )
+    kept, dropped = drop_price_gaps(matched_table(data), 1.7)
+    assert sorted(kept["model"]) == ["Razer Cobra Mouse", "Razer Viper V3 Mouse"]
+    assert dropped["model"].tolist() == ["Razer Basilisk V3 Mouse"]
+
+
+def test_products_that_are_not_new_are_skipped():
+    names = ["Used", "Open Box", "Box Open", "Refurbished"]
+    data = listings(
+        *[("techarc", f"Razer Cobra Mouse – {name}", 50) for name in names],
+        ("techarc", "Razer Cobra Mouse", 100),
+        ("techarc", "Razer Viper V3 Mouse", 60),
+    )
+    data.loc[5, "category"] = "Used Items"  # the title does not say it, the category does
+    table = matched_table(data)
+    assert table[["model", "techarc_price", "listings"]].values.tolist() == [
+        ["Razer Cobra Mouse", 100, 1]
+    ]
+
+
+def test_a_match_marked_wrong_by_hand_is_separated():
+    data = listings(
+        ("techarc", "Razer Cobra Mouse – Black", 150),
+        ("techarc", "Razer Cobra Mouse – White", 140),
+        ("techmatched", "Razer Cobra Mouse", 100),
+    )
+    wrong = {"Razer Cobra Mouse – Black", "Razer Cobra Mouse"}  # links equal names here
+    table = matched_table(data, [wrong])
+    assert table["n_stores"].tolist() == [1, 1]
+    assert sorted(table["listings"]) == [1, 2]

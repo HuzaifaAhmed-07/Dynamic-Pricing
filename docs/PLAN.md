@@ -128,6 +128,9 @@ Build: `git init`, `uv` project on Python 3.11, folder structure, config files, 
 - **Track completion per store.** Save a store's file only when all its pages finish. A failed store
   saves nothing and can be retried the same day; finished stores are not fetched again. A block
   (403 or challenge page) is not retried.
+- Drop a model if its highest store price is over 1.7 times the lowest. Skip used, open box and
+  refurbished products. Keep raw files unchanged and log every drop in
+  `reports/dropped_products.csv`.
 - Record how many stores sell each model (`n_stores`). One competitor price is enough for a SKU.
 - Save a small set of HTML pages as test fixtures and as the demo backup. Keep them out of any
   public repo.
