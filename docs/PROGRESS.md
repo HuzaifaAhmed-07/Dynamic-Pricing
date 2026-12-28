@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 Setup | Done, 28 Dec 2026 | Passed |
 | 1A Real prices and calibration | Done, 28 Dec 2026 | Passed |
-| 1B Simulated dataset | Built, 28 Dec 2026 | **Open:** owner must open and approve two POS files |
+| 1B Simulated dataset | Done, 29 Dec 2026 | Passed; dataset frozen, tag `data-frozen` |
 | 2 Cleaning | | |
 | 3 Exploration and features | | |
 | 4 Forecast and elasticity | | |
@@ -131,7 +131,7 @@ Raw files are never changed. `reports/dropped_products.csv` lists each drop with
 - `uv run python -m pricing.cli generate` writes 52 files to `data/raw/`, the answer key to
   `data/truth/`, and `data_card.md`, `realism.csv`, `raw_patterns.png` and `data_manifest.csv` (file
   fingerprints) to `reports/`. It never touches `competitors/live/`.
-- When `frozen: true` is set in `config/simulator.yaml`, `generate` refuses to replace existing files.
+- `frozen: true` is set in `config/simulator.yaml`, so `generate` refuses to replace existing files.
   On a computer without them it rebuilds them and compares the fingerprints.
 
 ### Measured
@@ -141,6 +141,13 @@ Raw files are never changed. `reports/dropped_products.csv` lists each drop with
   and 86,724 competitor rows. All mess rates are in `reports/data_card.md`.
 - Before corruption, bills and orders add up exactly to the ledger. The same seed gives the same files.
 - Realism, held-out group: 3 of 9 compared statistics are close and 6 are mismatches.
+
+### Gate (29 Dec 2026)
+- Lint and all 181 tests pass. The owner opened the POS files in Excel and closed the gate.
+- After that, all 52 raw files still matched `reports/data_manifest.csv`, so nothing was regenerated.
+  A separate rebuild with seed 42 gave the same raw files and the same answer key.
+- To check the raw files, use `fingerprints` in `simulate/report.py`, not a plain file hash: XLSX files
+  store their creation time, so only their cell values are compared.
 
 ### Known limits
 - **Our sales are easier to forecast than real ones.** At the same sales level, day-to-day variability

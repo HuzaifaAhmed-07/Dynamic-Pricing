@@ -2,7 +2,7 @@
 # says "interview" (told by the shopkeeper) or names an entry of calibration.yaml.
 # Holds the true elasticities: only simulate, evaluate and tests may read this file (rule 1).
 # Frozen at the end of Phase 1B (rule 2).
-frozen: false              # true = `generate` will not replace existing raw files
+frozen: true               # true = `generate` will not replace existing raw files
 
 items_per_day: 18          # interview: COMPLETED sales, counter plus online
 counter_share: 0.60        # of completed units
