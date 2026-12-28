@@ -5,10 +5,21 @@ from pathlib import Path
 import pandas as pd
 
 from pricing.config import load_config
+from pricing.paths import RAW_DIR
+from pricing.simulate.export import build_exports, write_exports
 from pricing.simulate.products import load_products
 from pricing.simulate.shop import Shop, run_shop
 from pricing.simulate.truth import TRUTH_DIR
 from pricing.simulate.world import CHANNELS, World, build_world
+
+SIMULATED_FILES = (
+    "pos/SalesReport_*.csv",
+    "online/orders_export.csv",
+    "inventory/stock_register.xlsx",
+    "inventory/purchases.xlsx",
+    "catalog/item_list.csv",
+    "competitors/snapshots_*.csv",
+)
 
 
 def simulate(seed: int) -> tuple[World, Shop]:
@@ -58,10 +69,19 @@ def write_truth(world: World, shop: Shop, daily: pd.DataFrame, folder: Path) -> 
     shop.purchases.to_parquet(folder / "purchases.parquet", index=False)
 
 
-def generate(seed: int, truth_dir: Path = TRUTH_DIR) -> None:
+def clear_simulated(raw_dir: Path) -> None:
+    """Delete files of an earlier simulation. Really scraped prices are never touched."""
+    for pattern in SIMULATED_FILES:
+        for path in raw_dir.glob(pattern):
+            path.unlink()
+
+
+def generate(seed: int, raw_dir: Path = RAW_DIR, truth_dir: Path = TRUTH_DIR) -> None:
     """Simulate the shop and write every file."""
     world, shop = simulate(seed)
     write_truth(world, shop, daily_truth(world, shop), truth_dir)
+    clear_simulated(raw_dir)
+    write_exports(build_exports(world, shop), raw_dir)
     print(f"Simulated {len(shop.ledger):,} ledger lines for {len(world.products)} products")
 
 
