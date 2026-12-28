@@ -36,10 +36,17 @@
 - 4: metrics shared with training, such as WAPE, must live in `models`, not `evaluate`.
 - `*.html` is ignored everywhere, so saved store pages cannot be committed by accident.
 
-## Phase 1A: decisions so far (28 Dec 2026)
+## Phase 1A: Real prices and calibration (28 Dec 2026)
+
+### Decisions
 - Shop is now 60 SKUs in 8 categories and 18 items a day. RAM is forecast but never priced.
+- The eighth category is PC cooling fans. SKU counts, unit shares, the RAM elasticity (-4.0) and the
+  USB drive cost rise (1.3 times) were proposed by Claude and accepted. All are marked assumed.
 - Match gate lowered from 40 to 25 models found in at least 2 stores, because of the smaller range.
 - Calibration uses Computing only, with sale spikes measured separately.
+- Colours: raw files keep each colour's price, the matched table uses the lowest.
+- JunaidTech: the same 100 product pages every day, listed in
+  `data/reference/junaidtech_links.json`. Its private API is never used.
 - Volume-matched realism test written into `DATA_SPEC.md` before any simulation.
 
 ### Built
@@ -97,6 +104,8 @@ Raw files are never changed. `reports/dropped_products.csv` lists each drop with
   `refunded_or_returned_rate_cod`. Over all payment types the cancelled rate is about three times
   higher. They apply to online orders only (`order_outcome_rates` in `config/simulator.yaml`).
 - Use only entries with `group: fitted` to set parameters.
+- `payment_mix` was measured as 66% prepaid and 34% COD, but our online shop is COD only. **To decide
+  in 1B:** leave it out of the realism comparison and say why, or allow some prepaid orders.
 
 ## Open issues
 - With about 13,000 units, forecasts and elasticities will be noisier than in the first plan,
@@ -104,6 +113,12 @@ Raw files are never changed. `reports/dropped_products.csv` lists each drop with
 - Work started on 28 Dec, about one day behind the schedule in `PLAN.md`.
 - Instructor approval for simulated data: not confirmed yet.
 - Docker was not found on the development laptop. It is needed for Phase 8.
+- Run the scraper on 29 and 30 Dec as well. Missed days cannot be collected later.
+- Git: use a **private** GitHub repo. The Kaggle file, scraped files and saved pages must never be
+  pushed. `reports/dropped_products.csv` holds 18 real store prices, so remove it, from the history
+  too, if the repo is ever made public.
+- Files not in git that need a backup copy: `data/clean/match_check.csv`,
+  `data/reference/junaidtech_links.json` and `data/raw/competitors/live/`.
 - `data/` is not in git, so Phase 8 must decide how a fresh clone gets its prepared data.
 
 ## Later

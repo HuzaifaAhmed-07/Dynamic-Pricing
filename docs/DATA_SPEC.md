@@ -48,7 +48,7 @@ category, number of rows, and method. Any value we chose ourselves is marked `as
 
 ### Realism test
 Split the measured statistics into two groups **before** simulating:
-- **Fitted:** weekday pattern, monthly pattern, discount size, cancelled rate,
+- **Fitted:** weekday pattern, monthly pattern, sale spikes, discount size, cancelled rate,
   refunded/returned rate, payment mix.
 - **Held out:** quantity per order, share of sales from the top 20% of SKUs, day-to-day
   variability, share of SKU-days with no sales. Never use these to set parameters.
@@ -85,6 +85,8 @@ Corruption must be a separate step from simulation.
 
 - A gaming accessories shop with an invented name. **60 real product models in
   8 categories**, 1 Dec 2024 to 30 Nov 2026 (730 days).
+- **Choose the 60 products only from `data/clean/competitor_matches.csv`.** Models dropped for a
+  price gap over 1.7 times, and used, open box or refurbished items, are already gone from it.
 - Two channels: counter (about 60% of units) and online COD (about 40%).
 - **18 items a day in total, counter plus online**, so about 13,000 units over the two years: about
   11 a day at the counter and 7 online. Roughly 75% of SKU-days have zero sales (an estimate, not
@@ -92,8 +94,8 @@ Corruption must be a separate step from simulation.
 - Values we chose ourselves are in `config/simulator.yaml`, all marked `assumed`. Only `simulate`,
   `evaluate` and tests may read that file, because it holds the true elasticities.
 - Three competitors called A, B and C. **A SKU may have only one competitor price.** Record the
-  number of stores per SKU (`n_stores`) and never fill in a missing store. Their **current** price levels come from scraped stores.
-  Their **past** prices are simulated, so never label simulated history with a real shop's name.
+  number of stores per SKU (`n_stores`) and never fill in a missing store. Their **current** price
+  levels come from scraped stores, using the lowest price over a model's colours. Their **past** prices are simulated, so never label simulated history with a real shop's name.
 
 | Category | SKUs | Share of units | Elasticity (mean) | Matching margin | Demand pattern |
 |---|---|---|---|---|---|

@@ -96,8 +96,8 @@ Build: `git init`, `uv` project on Python 3.11, folder structure, config files, 
 - One adapter per store using `requests` and BeautifulSoup. Build in this order.
 - **1. Techarc** (`techarc.pk`): plain numbered pages, for example `/mouse/page/2/?per_page=25`.
   Also `/keyboards/`, `/mouse-pads-mats/`, `/audio-video-devices/headsets/`, `/controllers/`.
-  Shows sale and old price. No stock label, so record stock as unknown. A page past the last one
-  returns 404: treat that as the end.
+  Shows sale and old price. Shoppers see no stock label, but each product has a hidden stock tag,
+  which we record. If Techarc keeps timing out, save the other stores and retry it later.
 - **2. TechMatched** (`techmatched.pk`): numbered pages, for example
   `/product-category/gaming-peripherals/gaming-mouse/page/2/`, 12 products each. Shows stock status and sale price.
 - Take the missing category addresses (RAM, USB drives, fans) from each store's own menu.
@@ -107,6 +107,8 @@ Build: `git init`, `uv` project on Python 3.11, folder structure, config files, 
   1. Download `https://www.junaidtech.pk/sitemap.xml` once and keep the `/product/` links.
   2. Match link text against the models already found in stores 1 and 2. Keep at most 100.
   3. Fetch only those product pages once a day. They show price, stock, brand and part number.
+  The chosen links are saved in `data/reference/junaidtech_links.json` and reused every day, so
+  prices can be compared from day to day.
   At 3 seconds each, 100 pages take about 5 minutes. Links in the sitemap may be dead: skip 404s.
 - **4. CZone** (`czone.com.pk`), backup if another store fails. Its listings also load more items
   dynamically, but brand pages such as `/mouse-attack-shark-pakistan-pt.702.aspx` and its
@@ -119,7 +121,8 @@ Build: `git init`, `uv` project on Python 3.11, folder structure, config files, 
   products. **Stop and show them before building the adapters.** If a store answers 403 or a challenge page, do not work around it. Use another store.
 - Match the same model across stores by brand and model code (such as `M711`), then fuzzy name.
   Treat colour variants as one model, but never mix versions: `Haste 2`, `Haste 2 Core` and
-  `Haste 2 Pro` are different products.
+  `Haste 2 Pro` are different products. Raw files keep every colour's own price; only the matched
+  table uses the lowest.
 - Before writing each adapter: read the store's robots.txt and terms page. If either forbids
   automated collection, drop that store and choose another.
 - Collect only product name, brand, price, stock, URL and time. At most 1 request every 3
