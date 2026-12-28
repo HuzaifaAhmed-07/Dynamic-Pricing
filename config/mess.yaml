@@ -1,0 +1,34 @@
+# How much is wrong in data/raw, see docs/DATA_SPEC.md section 4.
+# Rates are turned into exact counts: rate x number of rows, bills or days.
+shop_name: "Chenab Pixel Gaming – Faisalabad"   # invented; the long dash breaks a wrong encoding
+page_lines: 48
+
+rates:
+  # share of counter lines
+  price_format: 0.08
+  name_variant: 0.12
+  missing_code: 0.04
+  misc_item: 0.015
+  quantity_typo: 0.0015
+  rate_typo: 0.002
+  wrong_amount: 0.005
+  lost_leading_zero: 0.05        # of lines from the old till, whose codes start with 0
+  # share of counter bills
+  void_bill: 0.007
+  bill_discount: 0.10
+  # share of counter returns
+  unlinked_return: 0.5
+  # stock register rows, competitor days and competitor rows
+  wrong_stock: 0.03
+  missing_snapshot_day: 0.10
+  competitor_title: 0.08
+
+counts:
+  test_bill: 20
+  power_cut_day: 12
+  missing_export_day: 4
+  overlapping_file: 5            # each repeats the first 1 or 2 days of the next month
+  windows_1252_file: 3
+  scientific_barcode_file: 2
+
+power_cut_hour: 18               # bills after this hour were entered the next morning

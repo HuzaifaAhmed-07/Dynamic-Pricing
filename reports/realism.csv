@@ -1,0 +1,49 @@
+group,statistic,part,level,real,simulated,ratio,n_real,n_simulated,verdict,note
+fitted,weekday_factors,Mon,,1.026,1.01,0.984,6441,5714,close,Kaggle value used
+fitted,weekday_factors,Tue,,1.048,1.089,1.039,6441,5714,close,Kaggle value used
+fitted,weekday_factors,Wed,,1.007,1.015,1.008,6441,5714,close,Kaggle value used
+fitted,weekday_factors,Thu,,1.02,1.017,0.997,6441,5714,close,Kaggle value used
+fitted,weekday_factors,Fri,,1.139,1.128,0.99,6441,5714,close,Kaggle value used
+fitted,weekday_factors,Sat,,0.85,0.865,1.018,6441,5714,close,Kaggle value used
+fitted,weekday_factors,Sun,,0.911,0.877,0.963,6441,5714,close,Kaggle value used
+fitted,month_factors,1,,0.916,0.875,0.955,5792,5196,close,by choice: the interview sets Aug and Sep to 1.5 and overrides Kaggle; other months use Kaggle at half strength
+fitted,month_factors,2,,0.977,0.831,0.851,5792,5196,close,by choice: the interview sets Aug and Sep to 1.5 and overrides Kaggle; other months use Kaggle at half strength
+fitted,month_factors,3,,1.263,0.891,0.705,5792,5196,mismatch,by choice: the interview sets Aug and Sep to 1.5 and overrides Kaggle; other months use Kaggle at half strength
+fitted,month_factors,4,,0.842,0.804,0.955,5792,5196,close,by choice: the interview sets Aug and Sep to 1.5 and overrides Kaggle; other months use Kaggle at half strength
+fitted,month_factors,5,,1.095,0.96,0.877,5792,5196,close,by choice: the interview sets Aug and Sep to 1.5 and overrides Kaggle; other months use Kaggle at half strength
+fitted,month_factors,6,,1.423,1.091,0.767,5792,5196,mismatch,by choice: the interview sets Aug and Sep to 1.5 and overrides Kaggle; other months use Kaggle at half strength
+fitted,month_factors,7,,0.886,0.866,0.977,5792,5196,close,by choice: the interview sets Aug and Sep to 1.5 and overrides Kaggle; other months use Kaggle at half strength
+fitted,month_factors,8,,0.943,1.394,1.478,5792,5196,mismatch,by choice: the interview sets Aug and Sep to 1.5 and overrides Kaggle; other months use Kaggle at half strength
+fitted,month_factors,9,,0.654,1.417,2.167,5792,5196,mismatch,by choice: the interview sets Aug and Sep to 1.5 and overrides Kaggle; other months use Kaggle at half strength
+fitted,month_factors,10,,0.928,0.964,1.039,5792,5196,close,by choice: the interview sets Aug and Sep to 1.5 and overrides Kaggle; other months use Kaggle at half strength
+fitted,month_factors,11,,0.968,0.927,0.958,5792,5196,close,by choice: the interview sets Aug and Sep to 1.5 and overrides Kaggle; other months use Kaggle at half strength
+fitted,month_factors,12,,1.103,0.98,0.888,5792,5196,close,by choice: the interview sets Aug and Sep to 1.5 and overrides Kaggle; other months use Kaggle at half strength
+fitted,sale_spikes,days_per_year,,39.8,12.0,0.302,9461,548,mismatch,"by choice: 12 sale days a year at 3 times normal, so that they do not hide the effect of price"
+fitted,sale_spikes,median_times_normal_day,,6.06,2.59,0.427,9461,548,mismatch,"by choice: 12 sale days a year at 3 times normal, so that they do not hide the effect of price"
+fitted,sale_spikes,share_of_lines,,0.595,0.088,0.148,9461,548,mismatch,"by choice: 12 sale days a year at 3 times normal, so that they do not hide the effect of price"
+fitted,sale_spikes,share_of_spike_days_in_november,,0.244,0.75,3.074,9461,548,mismatch,"by choice: 12 sale days a year at 3 times normal, so that they do not hide the effect of price"
+fitted,cancelled_rate_cod,normal_days,,0.1166,0.1173,1.006,5390,6262,close,Kaggle value used (cash on delivery orders)
+fitted,cancelled_rate_cod,sale_days,,0.1197,0.1423,1.189,5390,6262,close,Kaggle value used (cash on delivery orders)
+fitted,refunded_or_returned_rate_cod,normal_days,,0.276,0.0476,0.172,5390,6262,mismatch,"by choice: 5% is assumed, between the interview and Kaggle; the real rate on cash on delivery is much higher"
+fitted,refunded_or_returned_rate_cod,sale_days,,0.1933,0.0456,0.236,5390,6262,mismatch,"by choice: 5% is assumed, between the interview and Kaggle; the real rate on cash on delivery is much higher"
+fitted,discounted_share,normal_days,,0.1726,0.1783,1.033,15902,6262,close,Kaggle value used
+fitted,discounted_share,sale_days,,0.7548,0.7536,0.998,15902,6262,close,Kaggle value used
+fitted,discount_depth,normal_days,,0.1285,0.126,0.981,8022,1432,close,Kaggle value used
+fitted,discount_depth,sale_days,,0.2172,0.2192,1.009,8022,1432,close,Kaggle value used
+fitted,payment_mix,cash_on_delivery,,0.343,1.0,2.915,15728,6262,not compared,left out: our online shop takes cash on delivery only
+held_out,units_per_order,mean,,1.159,1.169,1.009,15902,6262,close,weak evidence: the real value had been seen before the simulator's chance of a second unit was chosen
+held_out,units_per_order,share_with_one_unit,,0.899,0.856,0.952,15902,6262,close,weak evidence: the real value had been seen before the simulator's chance of a second unit was chosen
+held_out,top_20_percent_share,share,,0.776,0.492,0.634,15902,6262,mismatch,"a shop with 60 chosen products has no long tail of rarely sold ones; the marketplace had 2,236 SKUs"
+held_out,sku_day_bands,under 0.05 units a day: median_zero_share,sku_day,0.978,0.959,0.981,191,14,close,
+held_out,sku_day_bands,under 0.05 units a day: median_variability,sku_day,6.867,4.909,0.715,191,14,mismatch,"real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones"
+held_out,sku_day_bands,0.05-0.1 units a day: median_zero_share,sku_day,0.946,0.931,0.984,93,15,close,
+held_out,sku_day_bands,0.05-0.1 units a day: median_variability,sku_day,4.639,3.732,0.804,93,15,close,"real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones"
+held_out,sku_day_bands,0.1-0.2 units a day: median_zero_share,sku_day,0.907,0.874,0.964,35,18,close,
+held_out,sku_day_bands,0.1-0.2 units a day: median_variability,sku_day,3.551,2.786,0.785,35,18,mismatch,"real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones"
+held_out,sku_day_bands,0.2-0.4 units a day: median_zero_share,sku_day,0.855,0.779,0.911,15,10,not compared,band has too few SKUs on one side
+held_out,sku_day_bands,0.2-0.4 units a day: median_variability,sku_day,3.211,2.068,0.644,15,10,not compared,band has too few SKUs on one side
+held_out,sku_day_bands,0.4 and over units a day: median_zero_share,sku_day,0.762,0.601,0.789,5,3,not compared,band has too few SKUs on one side
+held_out,sku_day_bands,0.4 and over units a day: median_variability,sku_day,2.619,1.536,0.586,5,3,not compared,band has too few SKUs on one side
+held_out,category_day,mean_units,category_day,10.06,8.3,0.825,6441,5714,not compared,context only
+held_out,category_day,variability,category_day,0.765,0.437,0.571,6441,5714,not compared,context only
+held_out,category_day,zero_share,category_day,0.014,0.02,1.429,6441,5714,not compared,context only

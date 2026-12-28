@@ -121,11 +121,18 @@ def measure_all(
     last: pd.Timestamp,
     settings: dict[str, Any],
     eids: list,
+    sale_days: pd.Series | None = None,
 ) -> dict[str, dict[str, Any]]:
-    """Return every calibration entry: group, value, number of order lines and method."""
+    """Return every calibration entry: group, value, number of order lines and method.
+
+    `sale_days` marks sale days per date when they are known; otherwise they are detected.
+    """
     spike_rule, eid_rule = settings["sale_spike"], settings["eid_window"]
     daily = daily_lines(orders, first, last)
-    spikes = find_sale_spikes(daily, spike_rule["window_days"], spike_rule["times_median"])
+    if sale_days is None:
+        spikes = find_sale_spikes(daily, spike_rule["window_days"], spike_rule["times_median"])
+    else:
+        spikes = sale_days.reindex(daily.index)
     orders = orders.assign(is_sale_day=orders["date"].map(spikes))
     normal = ~spikes.to_numpy()
     eid = near_eid(daily.index, eids, eid_rule["days_before"], eid_rule["days_after"])

@@ -27,10 +27,10 @@ def run_calibrate() -> None:
     run()
 
 
-def run_generate() -> None:
+def run_generate() -> int:
     from pricing.simulate.run import run
 
-    run()
+    return run()
 
 
 # In pipeline order, which is also the order used by `all`.
