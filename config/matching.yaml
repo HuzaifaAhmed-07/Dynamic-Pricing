@@ -42,7 +42,7 @@ excluded_conditions: [box open, open box, used, refurbished]
 colours: [black, white, blue, red, pink, grey, gray, green, yellow, orange, purple, silver, gold,
   golden, beige, brown, cyan, mint, lavender, lilac, violet, navy, teal, ivory, cream, coral, olive,
   magenta, turquoise, graphite, slate, midnight, icy, smoky, ash, light, dark, matte, glacier,
-  glacial, gradient, colour, color, blackcurrant, crimson, transparent]
+  glacial, gradient, colour, color, blackcurrant, crimson, transparent, sliver]
 
 # Words that describe a product but do not separate two models.
 noise: [gaming, game, wireless, wired, bluetooth, bt, tri, dual, mode, modes, rgb, argb, led, usb,
@@ -57,7 +57,7 @@ noise: [gaming, game, wireless, wired, bluetooth, bt, tri, dual, mode, modes, rg
   gamepad, joystick, android, ios, xbox, playstation, nintendo, switches, soft, cloth, surface,
   fabric, anti, slip, precision, high, speed, intel, amd, expo, xmp, ready, support, bit, original,
   new, official, rapid, trigger, qmk, via, display, screen, smart, lcd display, discord, certified,
-  profile, adjustable, dpi, hz, typec, g46, dual drive, phone, polling, rate, tuf, rog, gen, 2nd, desktop set, r, tm, inch]
+  profile, adjustable, dpi, hz, typec, g46, dual drive, phone, retractable, capless, active, premium, rpm, polling, rate, tuf, rog, desktop set, r, tm, inch]
 
 # These separate models even though they contain no digit.
 versions: [pro, max, plus, ultra, ultimate, mini, air, lite, se, core, elite, master, he, rt, turbo,
@@ -72,3 +72,4 @@ part_numbers:
   sdddc3: go
   sdddc4: luxe
   sddd3: m30
+  m3 0: m30

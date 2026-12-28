@@ -16,6 +16,7 @@ def temporary_folders(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "SAVED_PAGES_DIR", tmp_path / "pages")
     monkeypatch.setattr(run, "WATCHLIST", tmp_path / "links.json")
     monkeypatch.setattr(run, "MATCHES", tmp_path / "matches.csv")
+    monkeypatch.setattr(run, "MATCH_CHECK", tmp_path / "match_check.csv")
 
 
 def row(name="A"):
@@ -124,3 +125,27 @@ def test_junaidtech_visits_matching_pages_and_skips_dead_links():
     assert sorted(visited[1:]) == shown
     assert [(r["category"], r["price"]) for r in rows] == [("mice", 90)]
     assert not run.WATCHLIST.exists()  # Techarc is missing, so choose again next time
+
+
+def test_missing_middle_page_is_not_a_complete_store(monkeypatch):
+    class Fetcher:
+        def get(self, path):
+            if path.endswith("2"):
+                raise PageNotFound(path)
+            return path.encode()
+
+    monkeypatch.setitem(run.ADAPTERS, "techarc", FakeAdapter)
+    with pytest.raises(StoreUnavailable):
+        run.scrape_listing_store("techarc", {"categories": {"mice": "/m/"}}, Fetcher())
+
+
+def test_unreadable_product_pages_are_not_a_complete_store(monkeypatch):
+    good = b'<script type="application/ld+json">{"@type": "Product", "name": "A"}</script>'
+    monkeypatch.setattr(run, "junaidtech_links", lambda *_: [f"mouse-{n}" for n in range(10)])
+
+    class Fetcher:
+        def get(self, path):
+            return good if path == "mouse-0" else b"new layout"
+
+    with pytest.raises(StoreUnavailable):
+        run.scrape_junaidtech(DAY, 100, Fetcher())

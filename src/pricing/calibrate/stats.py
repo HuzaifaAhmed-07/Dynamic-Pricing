@@ -148,10 +148,20 @@ def measure_all(
     rule = f"sale day = over {spike_rule['times_median']} times the {spike_rule['window_days']}-day"
     rule += " centred median of order lines"
 
+    normal_sku_lines = normal_orders["sku"].isin(skus["sku"]).sum()
+
     entries: dict[str, dict[str, Any]] = {}
 
     def add(name: str, group: str, value: Any, rows: int, method: str) -> None:
         entries[name] = {"group": group, "value": value, "rows": int(rows), "method": method}
+
+    def add_by_day_type(name: str, lines: pd.DataFrame, measure, method: str) -> None:
+        add(name, "fitted", by_day_type(lines, measure), len(lines), method)
+        on_sale = int(lines["is_sale_day"].sum())
+        entries[name]["rows_by_day_type"] = {
+            "normal_days": len(lines) - on_sale,
+            "sale_days": on_sale,
+        }
 
     def outcome_share(outcome: str):
         return lambda part: (part["outcome"] == outcome).mean()
@@ -159,7 +169,7 @@ def measure_all(
     add(
         "weekday_factors",
         "fitted",
-        weekday_pattern(daily, normal, spike_rule["window_days"]),
+        weekday_pattern(daily, normal, settings["weekday_window_days"]),
         len(normal_orders),
         "lines per day divided by the local average, averaged by weekday; sale days left out",
     )
@@ -199,46 +209,40 @@ def measure_all(
         orders["is_sale_day"].sum(),
         rule,
     )
-    add(
+    add_by_day_type(
         "cancelled_rate",
-        "fitted",
-        by_day_type(known, outcome_share("cancelled")),
-        len(known),
+        known,
+        outcome_share("cancelled"),
         "cancelled lines / lines with a final status; online orders only",
     )
-    add(
+    add_by_day_type(
         "refunded_or_returned_rate",
-        "fitted",
-        by_day_type(known, outcome_share("refunded_or_returned")),
-        len(known),
+        known,
+        outcome_share("refunded_or_returned"),
         "refunded or returned lines / lines with a final status; online orders only",
     )
-    add(
+    add_by_day_type(
         "cancelled_rate_cod",
-        "fitted",
-        by_day_type(cod, outcome_share("cancelled")),
-        len(cod),
+        cod,
+        outcome_share("cancelled"),
         "as cancelled_rate, cash on delivery only",
     )
-    add(
+    add_by_day_type(
         "refunded_or_returned_rate_cod",
-        "fitted",
-        by_day_type(cod, outcome_share("refunded_or_returned")),
-        len(cod),
+        cod,
+        outcome_share("refunded_or_returned"),
         "as refunded_or_returned_rate, cash on delivery only",
     )
-    add(
+    add_by_day_type(
         "discounted_share",
-        "fitted",
-        by_day_type(orders, lambda part: (part["discount"] > 0).mean()),
-        len(orders),
+        orders,
+        lambda part: (part["discount"] > 0).mean(),
         "share of lines with a discount",
     )
-    add(
+    add_by_day_type(
         "discount_depth",
-        "fitted",
-        by_day_type(discounted, lambda part: part["depth"].median()),
-        len(discounted),
+        discounted,
+        lambda part: part["depth"].median(),
         "median discount / (price x quantity) among discounted lines",
     )
     add(
@@ -269,7 +273,7 @@ def measure_all(
         "sku_day_bands",
         "held_out",
         summarise_bands(skus, settings["realism"]["daily_units_band_edges"]),
-        orders["sku"].isin(skus["sku"]).sum(),
+        normal_sku_lines,
         "SKUs grouped by average daily units between first and last sale; sale days left out; "
         "variability = sd / mean of daily units",
     )

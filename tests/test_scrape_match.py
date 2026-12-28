@@ -6,6 +6,7 @@ from pricing.scrape.match import (
     guess_category,
     match_score,
     matched_table,
+    pick_for_checking,
     read_name,
 )
 
@@ -37,6 +38,17 @@ SAME = [
     ("fans", "Thermalright TL-M12QR-S X3 120mm 3 Pack Fan", "thermalright tl m12qr s x3 case fan"),
 ]
 
+SAME += [
+    (
+        "usb_drives",
+        "SanDisk Ultra Dual SDDDC3-064G-G46 Flash Drive, with USB Type-C",
+        "SanDisk 64GB Ultra Dual Drive Go USB Type-C Flash Drive, Black",
+    ),
+    ("headsets", "ASUS TUF H1 Gen II Headset", "ASUS TUF Gaming H1 2nd Gen Wired Headset"),
+    ("headsets", "AULA A700 RGB Wireless Headset", "AULA A700 Wireless Headset"),
+    ("mouse_pads", "Logitech G640 Large Mouse Pad", "Logitech G640 Mouse Pad"),
+]
+
 DIFFERENT = [
     ("mice", "HyperX Pulsefire Haste 2 Mouse", "HyperX Pulsefire Haste 2 Core Mouse"),
     ("mice", "HyperX Pulsefire Haste 2 Core Mouse", "HyperX Pulsefire Haste 2 Pro Mouse"),
@@ -44,6 +56,13 @@ DIFFERENT = [
     ("mice", "Attack Shark X11 Mouse", "Attack Shark X11 Ultra Mouse"),
     ("mice", "Corsair Harpoon RGB Wired Mouse", "Corsair Harpoon RGB Wireless Mouse"),
     ("mice", "Glorious Model D RGB Gaming Mouse", "Glorious Model D Wireless Gaming Mouse"),
+    ("mouse_pads", "SteelSeries QcK Performance L Mouse Pad", "SteelSeries QcK Performance M Pad"),
+    ("mouse_pads", "SteelSeries QcK Medium Mouse Pad", "SteelSeries QcK Mouse Pad"),
+    ("mouse_pads", "SteelSeries QcK Pad – Medium", "SteelSeries QcK Pad – Medium RGB Prism"),
+    ("ram", "Kingston FURY Beast Non-RGB 16GB 5600MHz", "Kingston FURY Beast RGB 16GB 5600MHz"),
+    ("ram", "Lexar THOR 32GB 6000MHz DDR5", "Lexar THOR 2nd Gen 32GB 6000MHz DDR5"),
+    ("keyboards", "Glorious GMMK Full Size Keyboard", "Glorious GMMK Compact Keyboard"),
+    ("controllers", "GameSir G7 Pro Wired Controller", "GameSir G7 Pro Wireless Controller"),
     ("mice", "ATK A9 Plus Mouse", "ATK A9+ Pro Mouse"),
     ("keyboards", "Aula F75 Keyboard", "Aula F75 Max Keyboard"),
     ("keyboards", "Aula F75 Keyboard", "Redragon F75 Keyboard"),
@@ -109,6 +128,28 @@ def test_colours_become_one_model_at_the_lowest_price():
     assert pd.isna(table.iloc[1]["techarc_price"])
 
 
+def test_one_store_listing_two_versions_keeps_them_apart():
+    data = listings(
+        ("techarc", "Redragon H120 Wired Mouse", 3000),
+        ("techarc", "Redragon H120 RGB Wired Mouse", 4000),
+        ("techmatched", "Redragon H120 RGB Wired Mouse", 4100),
+    )
+    table = matched_table(data).sort_values("techarc_price")
+    assert table["n_stores"].tolist() == [1, 2]
+    assert table["techarc_price"].tolist() == [3000, 4000]
+    assert table["price_ratio"].tolist() == [1.0, 1.02]
+
+
+def test_a_listing_that_fits_two_models_is_not_guessed():
+    data = listings(
+        ("techmatched", "Aula S75 Mouse", 14000),  # does not say which
+        ("techarc", "Aula S75 Wired Mouse", 7000),
+        ("techarc", "Aula S75 Wireless Mouse", 12000),
+    )
+    assert matched_table(data)["n_stores"].tolist() == [1, 1, 1]
+    assert matched_table(data.iloc[[0, 2]])["n_stores"].tolist() == [2]
+
+
 def test_categories_from_names():
     names = {
         "bloody bp 45w gaming mouse pad": "mouse_pads",
@@ -138,3 +179,19 @@ def test_links_favour_models_in_more_stores_and_respect_the_limit():
     }
     assert choose_links(models, links, 10) == ["a", "b", "d", "c"]
     assert choose_links(models, links, 2) == ["a", "b"]
+
+
+def test_check_list_has_the_largest_gaps_and_every_category():
+    table = pd.DataFrame(
+        {
+            "model_id": range(30),
+            "category": ["mice", "ram", "fans"] * 10,
+            "n_stores": [2] * 28 + [1, 1],
+            "price_ratio": [1 + n / 100 for n in range(30)],
+        }
+    )
+    check = pick_for_checking(table, 10, seed=42)
+    assert check["picked"].tolist() == ["largest price gap"] * 2 + ["random"] * 8
+    assert check["model_id"].head(2).tolist() == [27, 26]  # 28 and 29 are in one store only
+    assert check["model_id"].is_unique
+    assert set(check["category"].tail(8)) == {"mice", "ram", "fans"}

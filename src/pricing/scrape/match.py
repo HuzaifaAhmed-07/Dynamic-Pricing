@@ -108,13 +108,15 @@ def _read_specs(name: str, category: str) -> dict[str, str]:
             specs["latency"] = latency[1]
         laptop = re.search(r"so ?dimm|laptop|notebook", text)
         specs["form"] = "laptop" if laptop else "desktop"
-        specs["rgb"] = str("rgb" in text)
     if category == "mouse_pads":
         if size := re.search(r"(\d{3,4}) ?(?:mm)? ?x ?(\d{3,4})", text):
             specs["size"] = "x".join(sorted(size.groups()))
-        words = r"\b(3xl|xxxl|xxl|xl|extended|large|medium|small)\b"
-        if word := re.search(words, text):
-            specs["size_word"] = {"xxxl": "3xl", "extended": "xl"}.get(word[1], word[1])
+        # Largest first: "Extra Large XXL Extended" is an XXL pad.
+        sizes = {"3xl": "3xl|xxxl", "xxl": "xxl", "xl": "xl|extra large|extended"}
+        sizes |= {"large": "large|l", "medium": "medium|m", "small": "small|s"}
+        found = (size for size, words in sizes.items() if re.search(rf"\b({words})\b", text))
+        if size_word := next(found, None):
+            specs["size_word"] = size_word
     if category == "fans":
         pack = re.search(r"\b(?:x ?(\d)\b|(\d) ?(?:pack|in ?1|fans?\b)|pack of (\d))", text)
         if re.search(r"triple|trio", text):
@@ -126,7 +128,23 @@ def _read_specs(name: str, category: str) -> dict[str, str]:
         specs["reverse"] = str("reverse" in text)
         if size := re.search(r"\b(\d{2}0) ?(?:mm)?\b", text):
             specs["size"] = size[1]
-    if category in ("mice", "keyboards", "headsets"):
+    if category == "keyboards":
+        layouts = {"full": r"full size", "tkl": r"tkl|tenkeyless", "compact": r"compact"}
+        head = _plain(_head(name))
+        for layout, words in layouts.items():
+            if re.search(rf"\b({words})\b", head):
+                specs["layout"] = layout
+    if category in ("mice", "controllers") and re.search(r"\bdock\b|charging station", text):
+        specs["dock"] = "True"
+    # Outside the main name, "RGB" usually describes lighting modes. Pads name it after a dash.
+    where = text if category in ("mouse_pads", "ram") else _plain(_head(name))
+    if re.search(r"\bnon ?a?rgb\b", where):
+        specs["rgb"] = "False"
+    elif re.search(r"rgb\b", where):
+        specs["rgb"] = "True"
+    elif category == "ram":
+        specs["rgb"] = "False"
+    if category in ("mice", "keyboards", "headsets", "controllers"):
         has_wireless = re.search(r"wireless|tri ?mode|dual ?mode|2\.4", text)
         if has_wireless or "wired" in text:
             specs["link"] = "wireless" if has_wireless else "wired"
@@ -166,6 +184,10 @@ def read_name(name: str, category: str) -> ModelKey | None:
     if category == "mouse_pads":
         head = re.sub(r"\b\d{3,4} ?x ?\d{3,4}( ?x ?\d+)? ?(mm)?\b", " ", head)
         head = re.sub(r"\b(3xl|xxxl|xxl|xl|l|m|s|extended|large|medium|small)\b", " ", head)
+    head = re.sub(r"\btype [ac]\b|\b\d ?khz\b", " ", head)
+    # "2nd Gen", "Gen 2" and "Gen II" are the same generation.
+    head = re.sub(r"\b(\d)(?:st|nd|rd|th) gen\b", r"gen\1", head)
+    head = re.sub(r"\bgen (\d|ii|iii)\b", lambda m: f"gen{ROMAN.get(m[1], m[1])}", head)
     head = re.sub(r"\b\d+ ?(mm|hz|dpi|g|mah)\b|\b7 1\b|\b2 4 ?g(hz)?\b|\b\d\d keys?\b", " ", head)
 
     if category != "controllers":  # the G7 Pro 8K is a different controller from the G7 Pro
@@ -208,6 +230,10 @@ def same_specs(a: ModelKey, b: ModelKey) -> bool:
     needed = ("capacity", "speed") if a.category == "ram" else ("capacity",)
     if a.category in ("ram", "usb_drives"):
         return all(k in a.specs and k in b.specs for k in needed)
+    # Size and lighting decide a pad's price too, unless a model code already settles it.
+    sizes = {"size", "size_word", "rgb"}
+    if a.category == "mouse_pads" and not has_model_code(a):
+        return (sizes & a.specs.keys()) == (sizes & b.specs.keys())
     return True
 
 
@@ -230,38 +256,63 @@ def match_score(a: ModelKey, b: ModelKey, link_may_be_missing: bool = False) -> 
     links = {a.specs.get("link"), b.specs.get("link")}
     if links == {None, "wireless"} and not has_model_code(a) and not link_may_be_missing:
         return 0
+    # Details stated by one side only make a pair slightly less certain.
+    unsure = len(a.specs.keys() ^ b.specs.keys())
     if a.words == b.words:
-        return 100
+        return 100 - unsure
     # Different words are acceptable only if a real model code, such as m711, agrees.
     subset = a.words <= b.words or b.words <= a.words
     if not (has_model_code(a) and subset):
         return 0
     full_a, full_b = (" ".join(sorted(k.strict | k.words)) for k in (a, b))
     score = fuzz.token_sort_ratio(full_a, full_b)
-    return score if score >= _lists()["min_score"] else 0
+    return score - unsure if score >= _lists()["min_score"] else 0
+
+
+def same_store_score(a: ModelKey, b: ModelKey) -> float:
+    """Like match_score, for two listings of one store: they must state the same details.
+
+    A store that lists both "H120" and "H120-RGB" is selling two products.
+    """
+    same = a.words == b.words and a.specs == b.specs
+    return match_score(a, b) if same else 0
 
 
 def group_models(listings: pd.DataFrame) -> pd.Series:
     """Give listings of the same model the same number. Missing when a name is unclear.
 
     A listing joins a group only if it matches every member, so a chain of small differences
-    can never connect two different models.
+    can never connect two different models. A listing that fits two groups equally well, such as
+    an "F75" when a store sells both F75 Wired and F75 Wireless, stays on its own.
     """
-    groups: list[list[ModelKey]] = []
+    groups: list[list[tuple[str, ModelKey]]] = []
     by_brand: dict[tuple[str, str], list[int]] = {}
     numbers: dict[Any, int] = {}
+    readable = []
     for row in listings.itertuples():
         key = None if row.condition == "used" else read_name(row.name, row.category)
-        if key is None:
-            continue
+        if key is not None:
+            readable.append((row, key))
+    # The most detailed names go first, so vague ones can be compared with every version.
+    readable.sort(key=lambda pair: -len(pair[1].specs))
+    for row, key in readable:
         candidates = by_brand.setdefault((key.category, key.brand), [])
-        scores = {n: min(match_score(key, member) for member in groups[n]) for n in candidates}
+        scores = {
+            n: min(
+                same_store_score(key, member) if store == row.store else match_score(key, member)
+                for store, member in groups[n]
+            )
+            for n in candidates
+        }
         best = max(scores, key=scores.get, default=None)
-        if best is None or scores[best] == 0:
+        top = scores.get(best, 0)
+        # Each unstated detail costs 1 point, so near-equal scores mean the name is too vague.
+        close = sum(score > 0 and score > top - 3 for score in scores.values())
+        if top == 0 or (top < 100 and close > 1):
             best = len(groups)
             groups.append([])
             candidates.append(best)
-        groups[best].append(key)
+        groups[best].append((row.store, key))
         numbers[row.Index] = best
     return pd.Series(numbers, index=listings.index, dtype="Int64")
 
@@ -279,6 +330,9 @@ def matched_table(listings: pd.DataFrame) -> pd.DataFrame:
     )
     names = data.assign(length=data["name"].str.len()).sort_values(["model_id", "length", "name"])
     models.insert(1, "model", names.groupby("model_id")["name"].first())
+    # The same model at very different prices is a warning that the match may be wrong.
+    prices = first["price"].groupby("model_id")
+    models["price_ratio"] = (prices.max() / prices.min()).round(2)
     return models.join(wide).reset_index()
 
 
@@ -320,3 +374,19 @@ def choose_links(models: pd.DataFrame, links: dict[str, str], limit: int) -> lis
         return [link for *_, link in sorted(order)]
 
     return (in_turn(first_links) + in_turn(extra_links))[:limit]
+
+
+def pick_for_checking(table: pd.DataFrame, count: int, seed: int) -> pd.DataFrame:
+    """Matches for a person to check: the largest price gaps, then a random spread.
+
+    One in five are the most suspicious pairs. The rest are random, taking categories in turn.
+    """
+    several = table[table["n_stores"] >= 2]
+    suspicious = several.nlargest(count // 5, "price_ratio")
+    rest = several.drop(suspicious.index).sample(frac=1, random_state=seed)
+    turn = rest.groupby("category").cumcount()
+    spread = rest.assign(turn=turn).sort_values(["turn", "category"]).head(count - len(suspicious))
+    chosen = pd.concat(
+        [suspicious.assign(picked="largest price gap"), spread.assign(picked="random")]
+    )
+    return chosen.drop(columns="turn").reset_index(drop=True)

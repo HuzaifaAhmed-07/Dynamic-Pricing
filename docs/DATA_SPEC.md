@@ -35,7 +35,7 @@ Report the row count used for every number.
 category, number of rows, and method. Any value we chose ourselves is marked `assumed`.
 
 ### How the patterns are measured
-- **Sale spikes** are days with more than 3 times the median daily order lines of the 29 days
+- **Sale spikes** are days with more than 3 times the median daily order lines of the 91 days
   around them. They are measured on their own and left out of the weekday and monthly patterns.
 - **Monthly pattern:** remove the overall growth trend first, then measure the months. Only about
   two years exist (Jul 2016 to Aug 2018), so each month is seen two or three times.

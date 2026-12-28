@@ -14,7 +14,8 @@ class FakeStore:
         self.time = 0.0
         self.request_times = []
 
-    def get(self, url, headers, timeout):
+    def get(self, url, headers, timeout, allow_redirects):
+        assert not allow_redirects  # redirects must go through the same checks
         self.request_times.append(self.time)
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
@@ -78,3 +79,20 @@ def test_gives_up_after_repeated_errors():
 def test_missing_page():
     with pytest.raises(PageNotFound):
         FakeStore((404, "")).fetcher().get("/1")
+
+
+def test_redirects_obey_robots_and_the_waiting_time():
+    store = FakeStore((302, "", {"Location": "/new"}), (200, "moved"))
+    assert store.fetcher().get("/old") == b"moved"
+    assert store.request_times[2] - store.request_times[1] >= 3
+    store = FakeStore((302, "", {"Location": "/cart"}), (200, "never"))
+    with pytest.raises(Blocked):
+        store.fetcher().get("/old")
+    assert len(store.replies) == 1
+
+
+def test_redirect_to_another_site_is_not_followed():
+    store = FakeStore((302, "", {"Location": "https://login.test/"}), (200, "never"))
+    with pytest.raises(StoreUnavailable):
+        store.fetcher().get("/old")
+    assert len(store.replies) == 1

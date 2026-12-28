@@ -2,8 +2,12 @@
 category: Computing
 
 sale_spike:
-  window_days: 29            # centred
+  # Centred. Long enough that a sale lasting many days cannot raise its own yardstick: with 29
+  # days, the last days of the November 2017 sale were counted as normal days.
+  window_days: 91
   times_median: 3
+
+weekday_window_days: 29      # local level that each weekday is compared with
 
 eid_window:                  # left out of the monthly pattern
   days_before: 14

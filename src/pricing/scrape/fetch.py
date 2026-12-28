@@ -2,12 +2,19 @@
 
 import time
 from collections.abc import Callable
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import requests
 from protego import Protego
 
 RETRY_WAITS = (30, 60, 120)  # seconds; long, because a struggling server needs a rest
+
+
+MAX_REDIRECTS = 3
+
+
+def _site(url: str) -> str:
+    return urlsplit(url).netloc.lower().removeprefix("www.")
 
 
 class Blocked(Exception):
@@ -48,19 +55,31 @@ class PoliteFetcher:
         url = urljoin(self.base_url, path)
         if self.robots is None:
             self._load_robots()
-        if not self.robots.can_fetch(url, self.user_agent):
-            raise Blocked(f"robots.txt forbids {url}")
-        return self._request(url)
+        return self._follow(url, check_robots=True)
+
+    def _follow(self, url: str, check_robots: bool) -> bytes:
+        """Fetch a page. Every redirect obeys the same rules as a normal visit."""
+        for _ in range(MAX_REDIRECTS + 1):
+            if check_robots and not self.robots.can_fetch(url, self.user_agent):
+                raise Blocked(f"robots.txt forbids {url}")
+            response = self._request(url)
+            if not 300 <= response.status_code < 400:
+                return response.content
+            url = urljoin(url, response.headers.get("Location", ""))
+            if _site(url) != _site(self.base_url):
+                raise StoreUnavailable(f"redirected to another site: {url}")
+        raise StoreUnavailable(f"too many redirects, last to {url}")
 
     def _load_robots(self) -> None:
         try:
-            text = self._request(urljoin(self.base_url, "/robots.txt")).decode("utf-8", "replace")
+            text = self._follow(urljoin(self.base_url, "/robots.txt"), check_robots=False)
+            text = text.decode("utf-8", "replace")
         except PageNotFound:
             text = ""
         self.robots = Protego.parse(text)
         self.min_seconds = max(self.min_seconds, self.robots.crawl_delay(self.user_agent) or 0)
 
-    def _request(self, url: str) -> bytes:
+    def _request(self, url: str) -> requests.Response:
         problem = ""
         for wait in (0, *RETRY_WAITS):
             if wait:
@@ -69,7 +88,7 @@ class PoliteFetcher:
             self._wait_for_turn()
             try:
                 response = self.session.get(
-                    url, headers={"User-Agent": self.user_agent}, timeout=45
+                    url, headers={"User-Agent": self.user_agent}, timeout=45, allow_redirects=False
                 )
             except (requests.Timeout, requests.ConnectionError) as error:
                 problem = type(error).__name__
@@ -86,7 +105,7 @@ class PoliteFetcher:
                 problem = f"HTTP {status}"
                 continue
             response.raise_for_status()
-            return response.content
+            return response
         raise StoreUnavailable(f"{problem} from {url}")
 
     def _wait_for_turn(self) -> None:

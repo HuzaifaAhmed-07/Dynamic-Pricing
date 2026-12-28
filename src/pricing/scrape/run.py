@@ -15,14 +15,21 @@ from pricing.config import load_config
 from pricing.paths import CLEAN_DIR, RAW_DIR, REFERENCE_DIR, ROOT
 from pricing.scrape import junaidtech, techarc, techmatched
 from pricing.scrape.fetch import Blocked, PageNotFound, PoliteFetcher, StoreUnavailable
-from pricing.scrape.match import choose_links, guess_category, matched_table
+from pricing.scrape.match import (
+    choose_links,
+    guess_category,
+    matched_table,
+    pick_for_checking,
+)
 from pricing.scrape.parse import Product
 
 LIVE_DIR = RAW_DIR / "competitors" / "live"
 SAVED_PAGES_DIR = ROOT / "tests" / "fixtures" / "html"  # ignored by git
 WATCHLIST = REFERENCE_DIR / "junaidtech_links.json"  # the same pages every day
 MATCHES = CLEAN_DIR / "competitor_matches.csv"
+MATCH_CHECK = CLEAN_DIR / "match_check.csv"  # filled in by a person, never overwritten
 ADAPTERS = {"techarc": techarc, "techmatched": techmatched}
+MAX_UNREADABLE_SHARE = 0.1  # more than this means the page layout changed
 COLUMNS = [
     "scraped_at",
     "store",
@@ -97,9 +104,9 @@ def scrape_listing_store(store: str, settings: dict[str, Any], fetcher: PoliteFe
             try:
                 html = fetcher.get(adapter.page_path(path, page))
             except PageNotFound:
-                if page == 1:
-                    raise StoreUnavailable(f"category page is gone: {path}") from None
-                break  # past the last page
+                if page < last_page or page == 1:
+                    raise StoreUnavailable(f"page {page} of {last_page} missing: {path}") from None
+                break  # the last page can vanish when a product is removed
             listing = adapter.parse_listing(html)
             if not listing.products:
                 raise StoreUnavailable(f"no products on {path} page {page}; layout changed?")
@@ -140,7 +147,7 @@ def junaidtech_links(fetcher: PoliteFetcher, day: date, limit: int) -> list[str]
 def scrape_junaidtech(day: date, limit: int, fetcher: PoliteFetcher) -> list[Row]:
     """Visit the chosen product pages. Links in the sitemap may be dead: skip those."""
     links = junaidtech_links(fetcher, day, limit)
-    rows, dead = [], 0
+    rows, dead, unreadable = [], 0, 0
     for number, link in enumerate(links):
         try:
             html = fetcher.get(link)
@@ -149,15 +156,18 @@ def scrape_junaidtech(day: date, limit: int, fetcher: PoliteFetcher) -> list[Row
             continue
         product = junaidtech.parse_product(html, link)
         if product is None:
-            dead += 1
+            unreadable += 1
             continue
         if number < 5:
             keep_sample_page("junaidtech", f"product{number + 1}", html)
         category = guess_category(junaidtech.name_from_link(link)) or guess_category(product.name)
         rows.append(make_row("junaidtech", category, product))
-    print(f"  junaidtech: {len(rows)} products, {dead} dead links", flush=True)
-    if not rows:
-        raise StoreUnavailable("no product page could be read")
+    print(
+        f"  junaidtech: {len(rows)} products, {dead} dead links, {unreadable} unreadable",
+        flush=True,
+    )
+    if not rows or unreadable > MAX_UNREADABLE_SHARE * len(links):
+        raise StoreUnavailable(f"{unreadable} of {len(links)} product pages could not be read")
     return rows
 
 
@@ -208,7 +218,8 @@ def run() -> int:
 
     settings = config["stores"]["junaidtech"]
     limit = settings["max_product_pages"]
-    if any(done):  # it needs models from the other stores to know what to look up
+    # The first time, it needs models from the other stores to know what to look up.
+    if any(done) or WATCHLIST.exists():
         fetcher = make_fetcher(settings, config)
         done.append(finish_store("junaidtech", day, lambda: scrape_junaidtech(day, limit, fetcher)))
     write_matches(day)
@@ -227,3 +238,9 @@ def write_matches(day: date) -> None:
     several = table[table["n_stores"] >= 2]
     print(f"{len(listings)} listings, {len(table)} models, {len(several)} in 2 or more stores")
     print(several.groupby("category").size().to_string())
+    if not MATCH_CHECK.exists() and listings["store"].nunique() == len(ADAPTERS) + 1:
+        count = load_config("scrape")["matching"]["hand_checked"]
+        check = pick_for_checking(table, count, load_config("settings")["seed"])
+        check.insert(0, "same_model", "")  # yes or no
+        check.to_csv(MATCH_CHECK, index=False, encoding="utf-8-sig")  # so Excel shows it properly
+        print(f"Matches to check by hand: {MATCH_CHECK.relative_to(ROOT)}")
