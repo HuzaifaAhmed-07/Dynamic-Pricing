@@ -1,0 +1,74 @@
+# Word lists for matching the same model across stores (src/pricing/scrape/match.py).
+
+min_name_score: 85        # rapidfuzz score, only used when model codes and versions already agree
+
+# Longest first is not needed; the code sorts them. Aliases point to one spelling.
+brands: [1st player, 8bitdo, a4tech, acer, adata, aigo, andaseat, apacer, apple, arctic, asiahorse,
+  asus, atk, attack shark, aula, be quiet, bloody, boost, cooler master, corsair, cougar, crucial,
+  dareu, darkflash, deepcool, ease, easysmx, edifier, epomaker, eweadn, fantech, finalmouse, frozer,
+  g skill, gamemax, gamesir, gfury, gigabyte, glorious, havit, hiksemi, hp, hyperx, id cooling,
+  jbl, keychron, kingston, lamzu, lenovo, lexar, lian li, logitech, machenike, madlions, mchose,
+  microsoft, montech, msi, netac, noctua, nzxt, onikuma, patriot, phanteks, philips, power train,
+  pulsar, pxn, rapoo, razer, redragon, samsung, sandisk, silicon power, sony, steelseries,
+  t dagger, teamgroup, thermalright, thermaltake, thunder, thunderobot, tracer, transcend,
+  xigmatek, xpg, xraypad, xtrfy, zidli, zotac, zowie, e yooso, plantronics, jabra, gravastar,
+  oscoo, pny, puskill, biwin, ugreen, prism]
+brand_aliases:
+  gskill: g skill
+  x raypad: xraypad
+  fgg madlions: madlions
+  benq zowie: zowie
+  power train prism: prism   # some stores leave out the maker
+  team group: teamgroup
+  id-cooling: id cooling
+  leobog: aula            # sub-brand of Aula
+  aula leobog: aula
+  aigo darkflash: darkflash
+  darkflash aigo: darkflash
+  adata xpg: xpg
+  asus rog: asus
+  asus tuf: asus
+  atk vxe: atk
+  vxe: atk
+  vgn: atk
+  acer predator: acer
+  lianli: lian li
+
+# Not the product itself.
+excluded_words: [motherboard, cable, combo, desktop set, keypad, stand, skates, grip tape, grip tapes,
+  bungee, keycaps, wrist rest, case with, charging dock only, adapter, earbuds, hub]
+excluded_conditions: [box open, open box, used, refurbished]
+
+colours: [black, white, blue, red, pink, grey, gray, green, yellow, orange, purple, silver, gold,
+  golden, beige, brown, cyan, mint, lavender, lilac, violet, navy, teal, ivory, cream, coral, olive,
+  magenta, turquoise, graphite, slate, midnight, icy, smoky, ash, light, dark, matte, glacier,
+  glacial, gradient, colour, color, blackcurrant, crimson, transparent]
+
+# Words that describe a product but do not separate two models.
+noise: [gaming, game, wireless, wired, bluetooth, bt, tri, dual, mode, modes, rgb, argb, led, usb,
+  type, optical, mechanical, magnetic, membrane, switch, switches, hall, effect, keyboard, keyboards,
+  mouse, mice, headset, headphone, headphones, mousepad, pad, mat, pc, desktop, laptop, memory, ram,
+  dram, module, kit, udimm, sodimm, dimm, so, u, for, with, and, the, of, in, to, a4, fstyler,
+  esport, esports, lightweight, ultralight, silent, click, rechargeable, non, connection, layout, us,
+  compact, sensor, ergonomic, symmetrical, multi, platform, over, ear, stereo, surround, sound,
+  noise, cancelling, foldable, detachable, microphone, mic, drivers, hot, swappable, gasket, custom,
+  tkl, percent, knob, backlit, backlight, fps, moba, tenkeyless, full, size, low, latency, flash,
+  drive, pen, cooling, case, cpu, cooler, fan, fans, pwm, blade, forward, standard, controller,
+  gamepad, joystick, android, ios, xbox, playstation, nintendo, switches, soft, cloth, surface,
+  fabric, anti, slip, precision, high, speed, intel, amd, expo, xmp, ready, support, bit, original,
+  new, official, rapid, trigger, qmk, via, display, screen, smart, lcd display, discord, certified,
+  profile, adjustable, dpi, hz, typec, g46, dual drive, phone, polling, rate, tuf, rog, gen, 2nd, desktop set, r, tm, inch]
+
+# These separate models even though they contain no digit.
+versions: [pro, max, plus, ultra, ultimate, mini, air, lite, se, core, elite, master, he, rt, turbo,
+  hyperspeed, lightspeed, hero, superlight, extreme, edition, comic, anniversary, limited, origin,
+  ace, carbon, reverse, lcd, infinity, flex, special, deluxe, classic, signature, extended, stellar,
+  mizu, ame, jet, stinger, alpha, flight, neo, go, luxe, flair, shift, rx, nx, hfx]
+
+# Some stores name SanDisk drives only by part number.
+part_numbers:
+  sdcz73: flair
+  sdcz410: shift
+  sdddc3: go
+  sdddc4: luxe
+  sddd3: m30

@@ -1,0 +1,192 @@
+# Written by `python -m pricing.cli calibrate`. Do not edit by hand.
+# group: fitted      = may set simulator parameters
+#        held_out    = only for the realism test, never for setting parameters
+#        information = context for the report
+weekday_factors:
+  group: fitted
+  value:
+    Mon: 1.07
+    Tue: 1.03
+    Wed: 1.021
+    Thu: 1.003
+    Fri: 1.158
+    Sat: 0.879
+    Sun: 0.839
+  rows: 7129
+  method: lines per day divided by the local average, averaged by weekday; sale days left out
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+month_factors:
+  group: fitted
+  value:
+    1: 0.871
+    2: 1.109
+    3: 1.32
+    4: 0.745
+    5: 1.15
+    6: 1.259
+    7: 0.833
+    8: 0.939
+    9: 0.625
+    10: 0.958
+    11: 1.105
+    12: 1.086
+  rows: 6480
+  method: log-linear growth trend and month effects fitted together; sale days and days near Eid left
+    out; each month is seen only two or three times
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+month_factors_eid_included:
+  group: information
+  value:
+    1: 0.9
+    2: 1.154
+    3: 1.381
+    4: 0.784
+    5: 1.217
+    6: 1.023
+    7: 0.882
+    8: 0.832
+    9: 0.604
+    10: 0.976
+    11: 1.129
+    12: 1.118
+  rows: 7129
+  method: same as month_factors but keeping the days near Eid, for comparison only
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+growth_per_year:
+  group: information
+  value: 0.453
+  rows: 6480
+  method: the trend removed from month_factors; it describes that marketplace, not our shop
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+sale_spikes:
+  group: fitted
+  value:
+    days_per_year: 32.9
+    median_times_normal_day: 6.24
+    share_of_lines: 0.552
+    share_of_spike_days_in_november: 0.268
+  rows: 8773
+  method: sale day = over 3 times the 29-day centred median of order lines
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+cancelled_rate:
+  group: fitted
+  value:
+    normal_days: 0.3708
+    sale_days: 0.4752
+  rows: 15898
+  method: cancelled lines / lines with a final status; online orders only
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+refunded_or_returned_rate:
+  group: fitted
+  value:
+    normal_days: 0.1788
+    sale_days: 0.0673
+  rows: 15898
+  method: refunded or returned lines / lines with a final status; online orders only
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+cancelled_rate_cod:
+  group: fitted
+  value:
+    normal_days: 0.1113
+    sale_days: 0.1315
+  rows: 5390
+  method: as cancelled_rate, cash on delivery only
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+refunded_or_returned_rate_cod:
+  group: fitted
+  value:
+    normal_days: 0.2798
+    sale_days: 0.1771
+  rows: 5390
+  method: as refunded_or_returned_rate, cash on delivery only
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+discounted_share:
+  group: fitted
+  value:
+    normal_days: 0.2121
+    sale_days: 0.7684
+  rows: 15902
+  method: share of lines with a discount
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+discount_depth:
+  group: fitted
+  value:
+    normal_days: 0.1131
+    sale_days: 0.2254
+  rows: 8022
+  method: median discount / (price x quantity) among discounted lines
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+payment_mix:
+  group: fitted
+  value:
+    prepaid: 0.657
+    cash_on_delivery: 0.343
+  rows: 15728
+  method: share of lines; internal credit entries left out
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+units_per_order:
+  group: held_out
+  value:
+    mean: 1.159
+    share_with_one_unit: 0.899
+  rows: 15902
+  method: units of this category in each order
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+top_20_percent_share:
+  group: held_out
+  value: 0.776
+  rows: 15902
+  method: share of units from the best-selling 20% of SKUs
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+sku_day_bands:
+  group: held_out
+  value:
+    under 0.05:
+      skus: 199
+      median_zero_share: 0.978
+      median_variability: 6.862
+    0.05-0.1:
+      skus: 93
+      median_zero_share: 0.947
+      median_variability: 4.655
+    0.1-0.2:
+      skus: 37
+      median_zero_share: 0.91
+      median_variability: 3.691
+    0.2-0.4:
+      skus: 14
+      median_zero_share: 0.883
+      median_variability: 3.532
+    0.4 and over:
+      skus: 9
+      median_zero_share: 0.79
+      median_variability: 2.557
+  rows: 6253
+  method: SKUs grouped by average daily units between first and last sale; sale days left out; variability
+    = sd / mean of daily units
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing
+category_day:
+  group: held_out
+  value:
+    mean_units: 10.96
+    variability: 0.915
+    zero_share: 0.014
+  rows: 7129
+  method: units per day for the whole category; sale days left out; fallback for sku_day_bands
+  source: Kaggle zusmani/pakistans-largest-ecommerce-dataset, 2016-07-01 to 2018-08-28
+  category: Computing

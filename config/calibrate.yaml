@@ -15,3 +15,14 @@ realism:                     # fixed before Phase 1B
   min_real_skus_per_band: 20
   min_simulated_skus_per_band: 5
   min_share_of_simulated_skus_covered: 0.5   # below this, compare at category-day level
+
+# How order statuses are grouped. Anything else (pending, on hold, blank) has no final outcome
+# and is left out of the rates.
+status_groups:
+  completed: [complete, received, cod, paid]
+  cancelled: [canceled, fraud]
+  refunded_or_returned: [order_refunded, refund, closed, exchange]
+
+payment_groups:
+  cash_on_delivery: [cod, cashatdoorstep]
+  internal: [customercredit, productcredit, marketingexpense, financesettlement]  # not a sale type

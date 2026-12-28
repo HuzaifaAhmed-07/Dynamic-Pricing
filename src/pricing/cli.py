@@ -21,10 +21,16 @@ def run_scrape() -> int:
     return run()
 
 
+def run_calibrate() -> None:
+    from pricing.calibrate.run import run
+
+    run()
+
+
 # In pipeline order, which is also the order used by `all`.
 COMMANDS: dict[str, Command] = {
     "scrape": Command("collect today's competitor prices", "1A", run_scrape),
-    "calibrate": Command("measure demand patterns on the reference orders", "1A"),
+    "calibrate": Command("measure demand patterns on the reference orders", "1A", run_calibrate),
     "generate": Command("simulate the shop and write data/raw", "1B"),
     "clean": Command("turn data/raw into data/clean", "2"),
     "features": Command("build the feature table", "3"),

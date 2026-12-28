@@ -1,6 +1,7 @@
 """Daily price snapshot. Each store is saved on its own, only when all its pages finish."""
 
 import csv
+import json
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
@@ -8,14 +9,19 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import pandas as pd
+
 from pricing.config import load_config
-from pricing.paths import RAW_DIR, ROOT
-from pricing.scrape import techarc, techmatched
+from pricing.paths import CLEAN_DIR, RAW_DIR, REFERENCE_DIR, ROOT
+from pricing.scrape import junaidtech, techarc, techmatched
 from pricing.scrape.fetch import Blocked, PageNotFound, PoliteFetcher, StoreUnavailable
+from pricing.scrape.match import choose_links, guess_category, matched_table
 from pricing.scrape.parse import Product
 
 LIVE_DIR = RAW_DIR / "competitors" / "live"
 SAVED_PAGES_DIR = ROOT / "tests" / "fixtures" / "html"  # ignored by git
+WATCHLIST = REFERENCE_DIR / "junaidtech_links.json"  # the same pages every day
+MATCHES = CLEAN_DIR / "competitor_matches.csv"
 ADAPTERS = {"techarc": techarc, "techmatched": techmatched}
 COLUMNS = [
     "scraped_at",
@@ -108,6 +114,53 @@ def scrape_listing_store(store: str, settings: dict[str, Any], fetcher: PoliteFe
     return list(rows.values())
 
 
+def load_snapshot(day: date) -> pd.DataFrame:
+    """All stores finished on `day`, one row per listing."""
+    files = sorted((LIVE_DIR / day.isoformat()).glob("*.csv"))
+    if not files:
+        return pd.DataFrame(columns=COLUMNS)
+    return pd.concat([pd.read_csv(path) for path in files], ignore_index=True)
+
+
+def junaidtech_links(fetcher: PoliteFetcher, day: date, limit: int) -> list[str]:
+    """Product pages to visit. Chosen once, so prices can be compared from day to day."""
+    if WATCHLIST.exists():
+        return json.loads(WATCHLIST.read_text(encoding="utf-8"))[:limit]
+    table = matched_table(load_snapshot(day))
+    links = junaidtech.product_links(fetcher.get(junaidtech.SITEMAP_PATH))
+    names = {link: junaidtech.name_from_link(link) for link in links}
+    chosen = choose_links(table.rename(columns={"model": "name"}), names, limit)
+    # With a store missing, use the list today but choose again next time.
+    if chosen and all(snapshot_path(store, day).exists() for store in ADAPTERS):
+        WATCHLIST.parent.mkdir(parents=True, exist_ok=True)
+        WATCHLIST.write_text(json.dumps(chosen, indent=1), encoding="utf-8")
+    return chosen
+
+
+def scrape_junaidtech(day: date, limit: int, fetcher: PoliteFetcher) -> list[Row]:
+    """Visit the chosen product pages. Links in the sitemap may be dead: skip those."""
+    links = junaidtech_links(fetcher, day, limit)
+    rows, dead = [], 0
+    for number, link in enumerate(links):
+        try:
+            html = fetcher.get(link)
+        except PageNotFound:
+            dead += 1
+            continue
+        product = junaidtech.parse_product(html, link)
+        if product is None:
+            dead += 1
+            continue
+        if number < 5:
+            keep_sample_page("junaidtech", f"product{number + 1}", html)
+        category = guess_category(junaidtech.name_from_link(link)) or guess_category(product.name)
+        rows.append(make_row("junaidtech", category, product))
+    print(f"  junaidtech: {len(rows)} products, {dead} dead links", flush=True)
+    if not rows:
+        raise StoreUnavailable("no product page could be read")
+    return rows
+
+
 def finish_store(store: str, day: date, collect: Callable[[], list[Row]]) -> bool:
     """Collect and save one store. Return True when today's file is complete."""
     path = snapshot_path(store, day)
@@ -152,4 +205,25 @@ def run() -> int:
     # Different servers, so they can run side by side; each keeps its own 3 second gap.
     with ThreadPoolExecutor() as pool:
         done = list(pool.map(one_store, ADAPTERS))
-    return 0 if all(done) else 1
+
+    settings = config["stores"]["junaidtech"]
+    limit = settings["max_product_pages"]
+    if any(done):  # it needs models from the other stores to know what to look up
+        fetcher = make_fetcher(settings, config)
+        done.append(finish_store("junaidtech", day, lambda: scrape_junaidtech(day, limit, fetcher)))
+    write_matches(day)
+    return 0 if all(done) and len(done) == len(ADAPTERS) + 1 else 1
+
+
+def write_matches(day: date) -> None:
+    """Match today's finished stores and save one row per model."""
+    listings = load_snapshot(day)
+    if listings.empty:
+        print("No store finished, so there is nothing to match")
+        return
+    table = matched_table(listings)
+    MATCHES.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(MATCHES, index=False, lineterminator="\n")
+    several = table[table["n_stores"] >= 2]
+    print(f"{len(listings)} listings, {len(table)} models, {len(several)} in 2 or more stores")
+    print(several.groupby("category").size().to_string())

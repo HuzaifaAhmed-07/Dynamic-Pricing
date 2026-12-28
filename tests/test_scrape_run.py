@@ -14,6 +14,8 @@ def temporary_folders(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "ROOT", tmp_path)
     monkeypatch.setattr(run, "LIVE_DIR", tmp_path / "live")
     monkeypatch.setattr(run, "SAVED_PAGES_DIR", tmp_path / "pages")
+    monkeypatch.setattr(run, "WATCHLIST", tmp_path / "links.json")
+    monkeypatch.setattr(run, "MATCHES", tmp_path / "matches.csv")
 
 
 def row(name="A"):
@@ -55,9 +57,11 @@ def test_one_failing_store_does_not_stop_the_other(monkeypatch):
         return [row()]
 
     monkeypatch.setattr(run, "scrape_listing_store", scrape)
+    monkeypatch.setattr(run, "scrape_junaidtech", lambda day, limit, fetcher: [row()])
     monkeypatch.setattr(run, "now", lambda: run.datetime(2026, 12, 28))
     assert run.run() == 1
     assert run.snapshot_path("techmatched", DAY).exists()
+    assert run.snapshot_path("junaidtech", DAY).exists()
     assert not run.snapshot_path("techarc", DAY).exists()
 
 
@@ -96,3 +100,27 @@ def test_empty_page_means_the_layout_changed(monkeypatch):
     monkeypatch.setitem(run.ADAPTERS, "techarc", FakeAdapter)
     with pytest.raises(StoreUnavailable):
         run.scrape_listing_store("techarc", {"categories": {"mice": "/m/"}}, Fetcher())
+
+
+def test_junaidtech_visits_matching_pages_and_skips_dead_links():
+    base = "https://j.test/product/"
+    shown = [f"{base}razer-viper-v3-pro-gaming-mouse", f"{base}razer-viper-v3-pro-mouse-white"]
+    other = f"{base}tp-link-switch"
+    listing = Product(name="Razer Viper V3 Pro Wireless Gaming Mouse", url="u", price=100)
+    run.save_rows(run.snapshot_path("techmatched", DAY), [run.make_row("t", "mice", listing)])
+    data = '{"@type": "Product", "name": "Razer Viper V3 Pro", "offers": {"price": "90"}}'
+    visited = []
+
+    class Fetcher:
+        def get(self, path):
+            visited.append(path)
+            if path == "/sitemap.xml":
+                return "".join(f"<loc>{link}</loc>" for link in [*shown, other]).encode()
+            if path == shown[1]:
+                raise PageNotFound(path)
+            return f'<script type="application/ld+json">{data}</script>'.encode()
+
+    rows = run.scrape_junaidtech(DAY, 100, Fetcher())
+    assert sorted(visited[1:]) == shown
+    assert [(r["category"], r["price"]) for r in rows] == [("mice", 90)]
+    assert not run.WATCHLIST.exists()  # Techarc is missing, so choose again next time
