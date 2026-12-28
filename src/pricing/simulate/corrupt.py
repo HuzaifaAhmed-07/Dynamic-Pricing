@@ -37,6 +37,7 @@ class Mess:
 
     exports: Exports
     pos_files: dict[str, tuple[list[list[str]], str]]
+    pos_lines: pd.DataFrame  # which true line is behind each line of the POS files
     log: pd.DataFrame
     rates: pd.DataFrame
 
@@ -137,9 +138,12 @@ def corrupt_bills(
     wrong["quantity"] += (~wrong["bill_no"].duplicated()).astype(int)
     wrong["net"] = wrong["quantity"] * wrong["rate"] - wrong["discount"]
     wrong = wrong.assign(_id="V-" + wrong["_id"], kind="void", payment="VOID")
-    wrong["order"] = wrong.groupby("bill_no")["order"].transform("min") - 0.5
+    wrong["order"] = wrong.groupby("bill_no")["order"].transform("min") - 0.3
     for row in wrong.itertuples():
-        log.add(row[1], pos_file_name(row.month), "void_bill", row.bill_no, f"{row.bill_no}-A")
+        log.add(row[1], pos_file_name(row.month), "void_bill", "", f"VOID copy, qty {row.quantity}")
+    for row in pos[pos["bill_no"].isin(voided)].itertuples():
+        log.add(row[1], pos_file_name(row.month), "void_bill_renumbered", row.bill_no,
+                f"{row.bill_no}-A")  # fmt: skip
     pos.loc[pos["bill_no"].isin(voided), "bill_no"] += "-A"
     log.plan("void_bill", "bills", len(bills), rates["void_bill"], len(voided))
 
@@ -155,6 +159,8 @@ def corrupt_bills(
     extra[["quantity", "rate", "discount"]] = 0
     for row in pos[touched].itertuples():
         log.add(row[1], pos_file_name(row.month), "bill_discount", row.discount, 0)
+    for row in extra.itertuples():
+        log.add(row[1], pos_file_name(row.month), "bill_discount_line", "", row.net)
     pos.loc[touched, "discount"] = 0
     pos.loc[touched, "net"] = pos["quantity"] * pos["rate"]
     log.plan("bill_discount", "bills", len(bills), rates["bill_discount"], len(chosen))
@@ -170,10 +176,11 @@ def corrupt_bills(
     log.plan("unlinked_return", "returns", len(returns), rates["unlinked_return"], len(chosen))
 
     # Test bills, on number 0.
-    hosts = pos.loc[choose(rng, pos.index[pos["kind"] == "sale"], counts["test_bill"])].copy()
+    first_lines = pos[pos["kind"] == "sale"].drop_duplicates("bill_no").index
+    hosts = pos.loc[choose(rng, first_lines, counts["test_bill"])].copy()
     hosts["_id"] = [f"T-{i:03d}" for i in range(1, len(hosts) + 1)]
     hosts["bill_no"] = np.where(hosts["layout"] == 1, "0", "INV-00000")
-    hosts["order"] -= 0.7
+    hosts["order"] -= 0.4  # between two bills: after a discount line, before a void copy
     tests = hosts.assign(
         kind="test", sku="", code="", name="TEST", quantity=1, rate=1, discount=0, net=1,
         payment="CASH",
@@ -240,10 +247,15 @@ def corrupt_lines(
         new = rate * 10 if rng.random() < 0.5 else rate // 10
         note(i, "rate_typo", rate, new)
         pos.at[i, "rate"] = new
-        pos.at[i, "discount"] = min(pos.at[i, "discount"], new)
+        if pos.at[i, "discount"] > new:
+            note(i, "follow_on_discount", pos.at[i, "discount"], new)
+            pos.at[i, "discount"] = new
     # The till calculates the amount, so it follows the typing mistake.
     typed = np.concatenate([chosen["quantity_typo"], chosen["rate_typo"]])
-    pos.loc[typed, "net"] = pos["quantity"] * pos["rate"] - pos["discount"]
+    for i in typed:
+        new = pos.at[i, "quantity"] * pos.at[i, "rate"] - pos.at[i, "discount"]
+        note(i, "follow_on_amount", pos.at[i, "net"], new)
+        pos.at[i, "net"] = new
     for i in chosen["wrong_amount"]:
         new = pos.at[i, "net"] + int(rng.choice([-500, -100, -50, 50, 100, 500]))
         note(i, "wrong_amount", pos.at[i, "net"], new)
@@ -267,8 +279,13 @@ def corrupt_lines(
     return pos
 
 
-def page_layout(text: pd.DataFrame, headers: list[str], shop: str, title: str, page_lines: int):
-    """Add what a till prints around its data: banner, daily subtotals and page numbers."""
+def page_layout(
+    text: pd.DataFrame, headers: list[str], shop: str, title: str, page_lines: int
+) -> tuple[list[list[str]], list[str]]:
+    """Add what a till prints around its data: banner, daily subtotals and page numbers.
+
+    Also returns the internal id behind each row, empty for printed decoration.
+    """
     blank = [""] * len(headers)
 
     def cells(**values: str) -> list[str]:
@@ -279,10 +296,12 @@ def page_layout(text: pd.DataFrame, headers: list[str], shop: str, title: str, p
     amount = headers.index("Amount" if "Amount" in headers else "NetTotal")
     payment = amount + 1
     rows = [cells(c0=shop), cells(c0=title), blank, headers]
+    ids, body_ids = [""] * len(rows), []
     body: list[list[str]] = []
     dates = text[headers[1]].str.split(" ").str[0]
     for _, part in text.groupby(dates.ne(dates.shift()).cumsum()):
         body += part[headers].values.tolist()
+        body_ids += [*part["_id"], ""]  # the last one is the subtotal
         valid = part[part[headers[payment]] != "VOID"]
         units = pd.to_numeric(valid[headers[quantity]], errors="coerce").sum()
         total = pd.to_numeric(valid[headers[amount]]).sum()
@@ -295,14 +314,19 @@ def page_layout(text: pd.DataFrame, headers: list[str], shop: str, title: str, p
     pages = -(-len(body) // page_lines)
     for page in range(pages):
         rows += body[page * page_lines : (page + 1) * page_lines]
+        ids += body_ids[page * page_lines : (page + 1) * page_lines]
         rows.append(cells(c0=f"Page {page + 1} of {pages}"))
-    return rows
+        ids.append("")
+    return rows, ids
 
 
 def corrupt_files(
     pos: pd.DataFrame, config: dict, log: Log, seed: int
-) -> dict[str, tuple[list[list[str]], str]]:
-    """Format every POS file and add the problems that belong to whole files."""
+) -> tuple[dict[str, tuple[list[list[str]], str]], pd.DataFrame]:
+    """Format every POS file and add the problems that belong to whole files.
+
+    Also returns the key of every data line: file, line number, id, kind and true product.
+    """
     rng, rates, counts = stream(seed, "file mess"), config["rates"], config["counts"]
     genuine = pos["kind"].isin(["sale", "return"])
     base = int(genuine.sum())
@@ -344,7 +368,7 @@ def corrupt_files(
         text.loc[text["_id"].isin(extra_lines), amounts_only] = ""
         tables.update(dict(iter(text.groupby("month"))))
 
-    files = {}
+    files, keys = {}, []
     for number, month in enumerate(months):
         text, name = tables[month], pos_file_name(month)
         headers = POS_HEADERS[2 if month >= switch else 1]
@@ -366,17 +390,25 @@ def corrupt_files(
         if month in cp1252:
             log.add("", name, "windows_1252_file", "utf-8", "cp1252")
         title = f"Sales Report {pd.Timestamp(month + '-01').strftime('%B %Y')}"
-        rows = page_layout(text, headers, config["shop_name"], title, config["page_lines"])
+        rows, ids = page_layout(text, headers, config["shop_name"], title, config["page_lines"])
         files[name] = (rows, "cp1252" if month in cp1252 else "utf-8")
-    return files
+        seen: set[str] = set(tables[month]["_id"])
+        for line, row_id in enumerate(ids, start=1):
+            if row_id:
+                keys.append((name, line, row_id, row_id not in seen))
+    key = pd.DataFrame(keys, columns=["file", "line", "row_id", "is_repeat"])
+    known = pos.set_index("_id")
+    return files, key.assign(
+        kind=key["row_id"].map(known["kind"]), sku=key["row_id"].map(known["sku"])
+    )
 
 
 def corrupt_stock(stock: pd.DataFrame, rate: float, log: Log, seed: int) -> pd.DataFrame:
     """Unrecorded deliveries make the register too low until somebody counts the shelf."""
     rng = stream(seed, "stock mess")
     stock = stock.sort_values(["Item Code", "Date"], kind="stable").reset_index(drop=True)
-    codes = stock["Item Code"].to_numpy()
-    opening, closing = stock["Opening"].to_numpy().copy(), stock["Closing"].to_numpy().copy()
+    codes, ids = stock["Item Code"].to_numpy(), stock["_id"].to_numpy()
+    closing = stock["Closing Stock"].to_numpy().copy()
     remarks = stock["Remarks"].to_numpy(dtype=object).copy()
     used = np.zeros(len(stock), dtype=bool)
     left = wanted = round(rate * len(stock))
@@ -389,14 +421,14 @@ def corrupt_stock(stock: pd.DataFrame, rate: float, log: Log, seed: int) -> pd.D
         run = slice(start, start + length)
         missing = int(closing[run].min()) + int(rng.integers(1, 4))
         for i in range(start, start + length):
-            log.add(stock.at[i, "_id"], STOCK_FILE, "wrong_stock", closing[i], closing[i] - missing)
+            log.add(ids[i], STOCK_FILE, "wrong_stock", closing[i], closing[i] - missing)
         closing[run] -= missing
-        opening[start + 1 : start + length] -= missing
         remarks[start + length] = "Stock take"
+        log.add(ids[start + length], STOCK_FILE, "stock_take_remark", "", "Stock take")
         used[around] = True
         left -= length
     log.plan("wrong_stock", "register rows", len(stock), rate, wanted)
-    stock = stock.assign(Opening=opening, Closing=closing, Remarks=remarks)
+    stock = stock.assign(**{"Closing Stock": closing, "Remarks": remarks})
     return stock.sort_values(["Date", "Item Code"], ignore_index=True)
 
 
@@ -414,13 +446,24 @@ def corrupt_snapshots(table: pd.DataFrame, rates: dict, log: Log, seed: int) -> 
     rows = choose(rng, table.index, count)
     titles, prices = table["Title"].to_numpy(dtype=object).copy(), table["Price"].to_numpy().copy()
     ids, dates = table["_id"].to_numpy(), table["Date"].to_numpy()
+    known = [title.lower() for title in table["Title"].unique()]
+
+    def shortened(title: str) -> str:
+        """The first half of the title, or more when that could also be another product."""
+        words = title.split()
+        for length in range(max(3, len(words) // 2), len(words)):
+            start = " ".join(words[:length])
+            if sum(other.startswith(start.lower()) for other in known) == 1:
+                return start
+        return title.lower()
+
     for i, kind in zip(rows, rng.random(count), strict=True):
         old_title, old_price = titles[i], prices[i]
         if kind < 0.3:
             titles[i] = f"{old_title} (Pack of 2)"
             prices[i] = round(old_price * 1.9, -1)
         elif kind < 0.65:
-            titles[i] = " ".join(old_title.split()[: max(3, len(old_title.split()) // 2)])
+            titles[i] = shortened(old_title)
         else:
             titles[i] = f"{old_title.upper()} BEST PRICE"
         log.add(ids[i], f"competitors/snapshots_{dates[i][:7]}.csv", "competitor_title",
@@ -436,12 +479,13 @@ def corrupt(
     log = Log()
     pos = corrupt_bills(exports.pos.copy(), config, days_open, log, seed)
     pos = corrupt_lines(pos, products, config, log, seed)
-    files = corrupt_files(pos, config, log, seed)
+    files, lines = corrupt_files(pos, config, log, seed)
     stock = corrupt_stock(exports.stock, config["rates"]["wrong_stock"], log, seed)
     snapshots = corrupt_snapshots(exports.snapshots, config["rates"], log, seed)
     return Mess(
         exports=replace(exports, pos=pos, stock=stock, snapshots=snapshots),
         pos_files=files,
+        pos_lines=lines,
         log=pd.DataFrame(log.rows, columns=LOG_COLUMNS),
         rates=pd.DataFrame(log.planned),
     )

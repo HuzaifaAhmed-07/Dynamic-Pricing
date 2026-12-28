@@ -49,18 +49,19 @@ UTC and all online titles differ from the till's names.
 | competitor_title | rows | 86724 | 8.00% | 6938 | 8.00% |
 
 ## Realism test, held-out group
-These statistics were never used to set a parameter. All rows are in `reports/realism.csv`.
+Not used to set the simulator, except that units per order had been seen before the chance of a
+second unit was chosen, so it is weak evidence. All rows are in `reports/realism.csv`.
 
 | statistic | part | real | simulated | ratio | verdict | note |
 | --- | --- | --- | --- | --- | --- | --- |
 | units_per_order | mean | 1.159 | 1.169 | 1.009 | close | weak evidence: the real value had been seen before the simulator's chance of a second unit was chosen |
 | units_per_order | share_with_one_unit | 0.899 | 0.856 | 0.952 | close | weak evidence: the real value had been seen before the simulator's chance of a second unit was chosen |
 | top_20_percent_share | share | 0.776 | 0.492 | 0.634 | mismatch | a shop with 60 chosen products has no long tail of rarely sold ones; the marketplace had 2,236 SKUs |
-| sku_day_bands | under 0.05 units a day: median_zero_share | 0.978 | 0.959 | 0.981 | close |  |
+| sku_day_bands | under 0.05 units a day: median_selling_day_share | 0.022 | 0.041 | 1.864 | mismatch | real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones |
 | sku_day_bands | under 0.05 units a day: median_variability | 6.867 | 4.909 | 0.715 | mismatch | real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones |
-| sku_day_bands | 0.05-0.1 units a day: median_zero_share | 0.946 | 0.931 | 0.984 | close |  |
+| sku_day_bands | 0.05-0.1 units a day: median_selling_day_share | 0.054 | 0.069 | 1.278 | mismatch | real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones |
 | sku_day_bands | 0.05-0.1 units a day: median_variability | 4.639 | 3.732 | 0.804 | close | real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones |
-| sku_day_bands | 0.1-0.2 units a day: median_zero_share | 0.907 | 0.874 | 0.964 | close |  |
+| sku_day_bands | 0.1-0.2 units a day: median_selling_day_share | 0.093 | 0.126 | 1.355 | mismatch | real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones |
 | sku_day_bands | 0.1-0.2 units a day: median_variability | 3.551 | 2.786 | 0.785 | mismatch | real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones |
 
 ![Patterns](raw_patterns.png)

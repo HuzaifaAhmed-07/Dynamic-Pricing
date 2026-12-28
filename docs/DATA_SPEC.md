@@ -201,6 +201,10 @@ Amount, Payment, Salesman.
 **From Mar 2026 the shop "upgraded its software":** InvoiceNo, InvoiceDateTime, Barcode,
 Description, Quantity, UnitPrice, DiscPct, NetTotal, PayMode, User.
 
+**Stock register:** one closing count per product and open day, no column of units sold. Phase 2 may use
+it **only to find stock-outs**, never to work out sales, because the difference between two counts
+would reveal them without any cleaning.
+
 **Privacy:** no customer names, phone numbers or addresses, even fake ones. Use a token such
 as `CUST-0412`. Salesmen are `S1` to `S4`.
 
@@ -247,7 +251,7 @@ Set the rates in `config/mess.yaml`.
 | Online timestamps in UTC while the POS is in Pakistan time | All |
 | Online orders cancelled, or refunded/returned (two rates, by sale and normal day), status updated days later | 12% and 5%, see section 0 |
 | Online titles differ from POS item names | All |
-| Negative stock, and jumps after stock-takes | 3% of rows |
+| Shelf count too low or negative, and jumps after stock-takes | 3% of rows |
 | Competitor snapshots missing on some days | 10% |
 | Competitor title or pack size does not match ours | 8% |
 

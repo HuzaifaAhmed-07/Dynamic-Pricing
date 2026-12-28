@@ -34,15 +34,15 @@ fitted,payment_mix,cash_on_delivery,,0.343,1.0,2.915,15728,6262,not compared,lef
 held_out,units_per_order,mean,,1.159,1.169,1.009,15902,6262,close,weak evidence: the real value had been seen before the simulator's chance of a second unit was chosen
 held_out,units_per_order,share_with_one_unit,,0.899,0.856,0.952,15902,6262,close,weak evidence: the real value had been seen before the simulator's chance of a second unit was chosen
 held_out,top_20_percent_share,share,,0.776,0.492,0.634,15902,6262,mismatch,"a shop with 60 chosen products has no long tail of rarely sold ones; the marketplace had 2,236 SKUs"
-held_out,sku_day_bands,under 0.05 units a day: median_zero_share,sku_day,0.978,0.959,0.981,191,14,close,
+held_out,sku_day_bands,under 0.05 units a day: median_selling_day_share,sku_day,0.022,0.041,1.864,191,14,mismatch,"real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones"
 held_out,sku_day_bands,under 0.05 units a day: median_variability,sku_day,6.867,4.909,0.715,191,14,mismatch,"real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones"
-held_out,sku_day_bands,0.05-0.1 units a day: median_zero_share,sku_day,0.946,0.931,0.984,93,15,close,
+held_out,sku_day_bands,0.05-0.1 units a day: median_selling_day_share,sku_day,0.054,0.069,1.278,93,15,mismatch,"real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones"
 held_out,sku_day_bands,0.05-0.1 units a day: median_variability,sku_day,4.639,3.732,0.804,93,15,close,"real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones"
-held_out,sku_day_bands,0.1-0.2 units a day: median_zero_share,sku_day,0.907,0.874,0.964,35,18,close,
+held_out,sku_day_bands,0.1-0.2 units a day: median_selling_day_share,sku_day,0.093,0.126,1.355,35,18,mismatch,"real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones"
 held_out,sku_day_bands,0.1-0.2 units a day: median_variability,sku_day,3.551,2.786,0.785,35,18,mismatch,"real products sell in bursts (own promotions, listings that come and go) that the simulator does not have, so our sales are easier to forecast than real ones"
-held_out,sku_day_bands,0.2-0.4 units a day: median_zero_share,sku_day,0.855,0.779,0.911,15,10,not compared,band has too few SKUs on one side
+held_out,sku_day_bands,0.2-0.4 units a day: median_selling_day_share,sku_day,0.145,0.221,1.524,15,10,not compared,band has too few SKUs on one side
 held_out,sku_day_bands,0.2-0.4 units a day: median_variability,sku_day,3.211,2.068,0.644,15,10,not compared,band has too few SKUs on one side
-held_out,sku_day_bands,0.4 and over units a day: median_zero_share,sku_day,0.762,0.601,0.789,5,3,not compared,band has too few SKUs on one side
+held_out,sku_day_bands,0.4 and over units a day: median_selling_day_share,sku_day,0.238,0.399,1.676,5,3,not compared,band has too few SKUs on one side
 held_out,sku_day_bands,0.4 and over units a day: median_variability,sku_day,2.619,1.536,0.586,5,3,not compared,band has too few SKUs on one side
 held_out,category_day,mean_units,category_day,10.06,8.3,0.825,6441,5714,not compared,context only
 held_out,category_day,variability,category_day,0.765,0.437,0.571,6441,5714,not compared,context only

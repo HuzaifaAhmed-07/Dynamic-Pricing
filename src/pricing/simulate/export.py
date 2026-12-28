@@ -95,7 +95,10 @@ def online_table(ledger: pd.DataFrame, products: pd.DataFrame) -> pd.DataFrame:
 
 
 def stock_table(world: World, shop: Shop) -> pd.DataFrame:
-    """The daily stock register, written on open days only."""
+    """The daily shelf count, written on open days only.
+
+    It has no column of units sold: that would hand over the exact sales without any cleaning.
+    """
     stock = shop.stock[~shop.stock["date"].isin(world.days[world.closed])]
     names = world.products.set_index("sku")["pos_name"]
     return pd.DataFrame(
@@ -104,10 +107,7 @@ def stock_table(world: World, shop: Shop) -> pd.DataFrame:
             "Date": stock["date"].dt.date,
             "Item Code": stock["sku"],
             "Item Name": stock["sku"].map(names),
-            "Opening": stock["opening"],
-            "In": stock["in"],
-            "Out": stock["out"],
-            "Closing": stock["closing"],
+            "Closing Stock": stock["closing"],
             "Remarks": "",
         }
     ).reset_index(drop=True)

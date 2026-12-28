@@ -92,6 +92,7 @@ def generate(seed: int, raw_dir: Path, truth_dir: Path) -> tuple[World, Shop, Me
     daily["pos_export_missing"] = daily["date"].isin(pd.to_datetime(lost))
     write_truth(world, shop, daily, truth_dir)
     mess.log.to_csv(truth_dir / "error_log.csv", index=False, lineterminator="\n")
+    mess.pos_lines.to_parquet(truth_dir / "pos_lines.parquet", index=False)
     clear_simulated(raw_dir)
     write_exports(mess.exports, raw_dir, mess.pos_files)
     return world, shop, mess

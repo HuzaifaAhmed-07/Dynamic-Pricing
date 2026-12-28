@@ -83,7 +83,9 @@ def test_stock_and_purchase_files_match(result, folder):
     assert len(stock) == (730 - 12) * 60
     bought = pd.read_excel(folder / "inventory" / "purchases.xlsx", dtype={"Item Code": str})
     assert bought["Qty"].sum() == shop.purchases["quantity"].sum()
-    assert stock["In"].sum() >= bought["Qty"].sum()  # returned goods also come in
+    open_days = shop.stock[~shop.stock["date"].isin(world.days[world.closed])]
+    assert stock["Closing Stock"].tolist() == open_days["closing"].tolist()
+    assert not {"In", "Out", "Opening"} & set(stock.columns)  # would give away the sales
 
 
 def test_snapshots_use_letters_and_keep_gaps(result, folder):

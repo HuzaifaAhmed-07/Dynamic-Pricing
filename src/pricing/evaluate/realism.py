@@ -1,7 +1,8 @@
 """Compare simulated online orders with the real reference orders.
 
-Both sides are measured with the same code. The held-out group was never used to set a parameter,
-so it is the honest evidence.
+Both sides are measured with the same code, except sale days: they are detected in the real orders
+and taken from the calendar for the simulated ones. The held-out group is the honest evidence, apart
+from units per order (see UNITS_NOTE).
 """
 
 from typing import Any
@@ -58,7 +59,14 @@ def as_reference_orders(ledger: pd.DataFrame) -> pd.DataFrame:
 def band_note(part: str, used: bool) -> str:
     if not used:
         return "band has too few SKUs on one side"
-    return STEADY_NOTE if part == "median_variability" else ""
+    return STEADY_NOTE
+
+
+def band_value(band: dict[str, float], part: str) -> float | None:
+    """Zero-sales days are compared as days WITH a sale: near 100%, any two shares look alike."""
+    if part == "median_selling_day_share" and "median_zero_share" in band:
+        return round(1 - band["median_zero_share"], 3)
+    return band.get(part)
 
 
 def choose_level(real: dict, simulated: dict, rule: dict[str, Any]) -> tuple[str, list[str]]:
@@ -131,11 +139,11 @@ def compare(ledger: pd.DataFrame, days: pd.DatetimeIndex, sale_day) -> pd.DataFr
     bands, own = real["sku_day_bands"]["value"], simulated["sku_day_bands"]["value"]
     level, usable = choose_level(bands, own, settings["realism"])
     for band in bands:
-        for part in ("median_zero_share", "median_variability"):
+        for part in ("median_selling_day_share", "median_variability"):
             use = level == "sku_day" and band in usable
             add(
-                "sku_day_bands", f"{band} units a day: {part}", bands[band].get(part),
-                own[band].get(part), "sku_day", bands[band]["skus"], own[band]["skus"],
+                "sku_day_bands", f"{band} units a day: {part}", band_value(bands[band], part),
+                band_value(own[band], part), "sku_day", bands[band]["skus"], own[band]["skus"],
                 band_note(part, use), use,
             )  # fmt: skip
     for part, value in real["category_day"]["value"].items():

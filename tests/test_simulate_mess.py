@@ -115,6 +115,54 @@ def test_errors_are_really_in_the_files(built, data_rows, pos_rows):
         assert any("Sub Total" in line for line in lines)
 
 
+def test_line_key_and_log_describe_the_written_files(built, pos_rows):
+    folder, world, shop, mess = built
+    key = pd.read_parquet(folder / "key" / "pos_lines.parquet")
+    data_lines = sum(
+        1 for rows in pos_rows.values() for r in rows[4:] if r[0] and r[0][:5] != "Page "
+    )
+    assert len(key) == data_lines
+    printed = [
+        pos_rows[file][line - 1] for file, line in zip(key["file"], key["line"], strict=True)
+    ]
+    key["bill"] = [row[0] for row in printed]
+    key["amount"] = [row[-3] for row in printed]
+    genuine = key[key["kind"].isin(["sale", "return"]) & ~key["is_repeat"]]
+    counter = shop.ledger[shop.ledger["channel"] == "counter"].set_index("line_id")
+    lost = counter["date"].isin(
+        pd.to_datetime(mess.log.loc[mess.log["error_type"] == "missing_export", "original"])
+    )
+    assert set(genuine["row_id"]) == set(counter.index[~lost])
+    assert (counter.loc[genuine["row_id"], "sku"].to_numpy() == genuine["sku"].to_numpy()).all()
+    # Every amount that differs from the ledger, and every new bill number, has a log entry.
+    changed = genuine[
+        counter.loc[genuine["row_id"], "net"].to_numpy() != genuine["amount"].astype(int)
+    ]
+    types = "bill_discount follow_on_amount wrong_amount".split()
+    logged = set(mess.log.loc[mess.log["error_type"].isin(types), "row_id"])
+    assert len(changed) > 0
+    assert set(changed["row_id"]) <= logged
+    renamed = mess.log[mess.log["error_type"] == "void_bill_renumbered"]
+    bills = genuine.set_index("row_id")["bill"]
+    assert bills[renamed["row_id"]].tolist() == renamed["corrupted"].tolist()
+    assert set(bills.index[bills.str.endswith("-A")]) == set(renamed["row_id"])
+
+
+def test_short_competitor_titles_still_name_one_product(built):
+    titles = [t.lower() for t in built[1].products["model"]]
+    seen = built[3].exports.snapshots["Title"].str.lower().unique()
+    for title in seen:
+        assert sum(full.startswith(title) for full in titles) <= 1, title
+
+
+def test_test_bills_do_not_split_a_real_bill(pos_rows):
+    for rows in pos_rows.values():
+        bills = [r[0] for r in rows[4:] if r[0] and r[0][:5] != "Page "]
+        for before, test, after in zip(bills, bills[1:], bills[2:], strict=False):
+            if test in ("0", "INV-00000"):
+                assert before != after
+
+
 def test_missing_days_are_absent_from_the_till_only(built, data_rows):
     folder, world, shop, mess = built
     old = ~data_rows["date"].str.contains("-")
@@ -163,7 +211,7 @@ def test_corruption_leaves_the_clean_exports_unchanged(built):
 
 def test_stock_register_has_negative_rows_and_stock_takes(built):
     stock = built[3].exports.stock
-    assert (stock["Closing"] < 0).sum() > 100
+    assert (stock["Closing Stock"] < 0).sum() > 100
     assert (stock["Remarks"] == "Stock take").sum() > 50
 
 

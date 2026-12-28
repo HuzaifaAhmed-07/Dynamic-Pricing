@@ -138,7 +138,8 @@ UTC and all online titles differ from the till's names.
 {markdown_table(rates)}
 
 ## Realism test, held-out group
-These statistics were never used to set a parameter. All rows are in `reports/realism.csv`.
+Not used to set the simulator, except that units per order had been seen before the chance of a
+second unit was chosen, so it is weak evidence. All rows are in `reports/realism.csv`.
 
 {markdown_table(held[["statistic", "part", "real", "simulated", "ratio", "verdict", "note"]])}
 

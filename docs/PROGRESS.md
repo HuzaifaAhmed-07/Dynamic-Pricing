@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 Setup | Done, 28 Dec 2026 | Passed |
 | 1A Real prices and calibration | Done, 28 Dec 2026 | Passed |
-| 1B Simulated dataset | | |
+| 1B Simulated dataset | Built, 28 Dec 2026 | **Open:** owner must open and approve two POS files |
 | 2 Cleaning | | |
 | 3 Exploration and features | | |
 | 4 Forecast and elasticity | | |
@@ -104,8 +104,71 @@ Raw files are never changed. `reports/dropped_products.csv` lists each drop with
   `refunded_or_returned_rate_cod`. Over all payment types the cancelled rate is about three times
   higher. They apply to online orders only (`order_outcome_rates` in `config/simulator.yaml`).
 - Use only entries with `group: fitted` to set parameters.
-- `payment_mix` was measured as 66% prepaid and 34% COD, but our online shop is COD only. **To decide
-  in 1B:** leave it out of the realism comparison and say why, or allow some prepaid orders.
+- `payment_mix` was measured as 66% prepaid and 34% COD, but our online shop is COD only. Decided in 1B:
+  left out of the realism comparison.
+
+## Phase 1B: Simulated dataset (28 Dec 2026)
+
+### Decisions by the owner
+- The shopkeeper interview overrides Kaggle. The values, and Kaggle's, are in section 0 of
+  `DATA_SPEC.md`. The interview notes themselves are not in this repo.
+- 18 items a day are completed sales. Online: 12% cancelled (measured) and 5% refused or returned
+  (assumed). Counter returns are 1%, not the 2% first written in the spec.
+- August and September are 1.5 times a normal month in both channels.
+- 12 online sale days a year at 3 times normal, listed in `config/calendar.yaml` for the models.
+- The 60 products are fixed in `config/shop_products.csv`, in git. The GitHub repo was checked on
+  28 Dec 2026: it exists with our login and is invisible without it, so it is private.
+
+### Decisions by Claude, to be able to defend
+- Kaggle months are used online at **half strength** outside Aug-Sep. At full strength June (1.37)
+  would come close to the interview's peak of 1.5. The counter is flat outside the peak.
+- Closed on 3 days at each Eid, both channels.
+- Rare errors are injected as exact counts, and a line gets at most one error that destroys
+  information (`config/mess.yaml`).
+
+### Built
+- `simulate`: products, world, shop, export, corrupt, report. `evaluate/realism.py`.
+- `uv run python -m pricing.cli generate` writes 52 files to `data/raw/`, the answer key to
+  `data/truth/`, and `data_card.md`, `realism.csv`, `raw_patterns.png` and `data_manifest.csv` (file
+  fingerprints) to `reports/`. It never touches `competitors/live/`.
+- When `frozen: true` is set in `config/simulator.yaml`, `generate` refuses to replace existing files.
+  On a computer without them it rebuilds them and compares the fingerprints.
+
+### Measured
+- Completed sales 13,271 units (18.2 a day, 60% counter); ordered 14,434 (19.8 a day). About 4.8% of
+  demand is lost to stock-outs. Every product has 3 to 6 stock-outs.
+- 7,801 genuine counter lines in 24 POS files, 6,262 online lines, 43,080 stock rows, 767 purchases
+  and 86,724 competitor rows. All mess rates are in `reports/data_card.md`.
+- Before corruption, bills and orders add up exactly to the ledger. The same seed gives the same files.
+- Realism, held-out group: 3 of 9 compared statistics are close and 6 are mismatches.
+
+### Known limits
+- **Our sales are easier to forecast than real ones.** At the same sales level, day-to-day variability
+  is 20% to 29% lower than for real products, and sales fall on 28% to 86% more days. Real products
+  sell in bursts. Not tuned away, because these statistics are held out.
+- The top 20% of products sell 49% of online units, against 78% in the real data: 60 chosen products
+  have no long tail of slow sellers.
+- Units per order match the real data, but this is weak evidence: the real value had been seen before
+  the simulator's setting was chosen.
+- Identical files were checked on this Windows laptop only, not yet on macOS or Linux.
+- Simulated discounts on online sale days (22% on most lines) nearly remove the margin of
+  controllers and RAM on those days.
+
+### Notes for later phases
+- 2: `data/truth/daily.parquet` has the true status of each SKU-day and `pos_export_missing`.
+  `error_log.csv` uses the ledger's `line_id`; ids starting with `V-`, `B-` and `T-` are lines that
+  exist only in the raw files (void copy, bill discount, test bill). `pos_lines.parquet` says which true
+  line and product is behind each line of each POS file, for scoring item matching and deletions.
+- 2: cleaning may not read `config/shop_products.csv` or `config/mess.yaml`; the rule 1 test blocks it.
+  Use `catalog/item_list.csv`. Cleaning uses the stock register only to find stock-outs.
+- 2: **to decide before cleaning:** lines that cannot be recovered hold 1.2% of all units (4 missing
+  days 51 units, `MISC ITEM` 120 units). Suggested: leave both out of "total units within 1%" and report
+  them separately.
+- 2: on 246 SKU-days stock ended at zero but nobody was turned away. The shop cannot tell these from
+  stock-outs, so even perfect records give a precision of about 0.88.
+- 2: `DiscPct` has two decimals, so a correct NetTotal can differ by up to about Rs. 6.
+- 2: codes in scientific notation cannot be recovered, so those two files need name matching.
+- 5: other seeds: call `pricing.simulate.run.generate(seed, raw_dir, truth_dir)` with other folders.
 
 ## Open issues
 - With about 13,000 units, forecasts and elasticities will be noisier than in the first plan,
