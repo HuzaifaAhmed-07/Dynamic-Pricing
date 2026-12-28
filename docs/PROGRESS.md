@@ -5,7 +5,7 @@
 | 0 Setup | Done, 28 Dec 2026 | Passed |
 | 1A Real prices and calibration | Done, 28 Dec 2026 | Passed |
 | 1B Simulated dataset | Done, 29 Dec 2026 | Passed; dataset frozen, tag `data-frozen` |
-| 2 Cleaning | | |
+| 2 Cleaning | Done, 29 Dec 2026 | Passed |
 | 3 Exploration and features | | |
 | 4 Forecast and elasticity | | |
 | 5 Price optimiser | | |
@@ -176,6 +176,86 @@ Raw files are never changed. `reports/dropped_products.csv` lists each drop with
 - 2: `DiscPct` has two decimals, so a correct NetTotal can differ by up to about Rs. 6.
 - 2: codes in scientific notation cannot be recovered, so those two files need name matching.
 - 5: other seeds: call `pricing.simulate.run.generate(seed, raw_dir, truth_dir)` with other folders.
+
+## Phase 2: Cleaning (29 Dec 2026)
+
+### Decisions by the owner
+- "Total units within 1%" leaves out only the `MISC ITEM` units. Units of the four missing export
+  days count as our error.
+- A day that ends with zero stock is a stock-out. Two separate flags, `ran_out_during_day` and
+  `no_stock_all_day`, let Phase 3 treat them differently.
+- Duplicates are compared by count per file, rates with nearby dates of the same product, and
+  power-cut bills move to the previous **open** day.
+
+### Built
+- `clean`: readers, logged steps, item matching and the SKU-day table. All limits are in
+  `config/clean.yaml`. Run `uv run python -m pricing.cli clean` (about 10 seconds).
+- `evaluate/cleaning.py`: `uv run python -m pricing.cli evaluate` scores the result against the answer
+  key and writes `reports/cleaning_score.csv`. It returns an error code if a gate fails.
+- Seven tables in `data/clean/`. The main one is `sku_day.parquet`: 60 products x 730 days.
+- Reports: `cleaning_log.csv` (rows per step), `cleaning_corrections.csv` (old and new value of every
+  corrected date, amount, rate and quantity) and `unmatched_items.csv`.
+
+### Measured (`reports/cleaning_score.csv`)
+| Score | Result | Gate |
+|---|---|---|
+| Total units, without `MISC ITEM` | -0.36% (14,262 of 14,314) | within 1%: passed |
+| Total units, everything included | -1.19% (14,262 of 14,434) | |
+| Lines with the correct product | 100% (13,946) | at least 97%: passed |
+| of these, till lines matched by name | 100% (812) | |
+| Exact duplicates left | 0 of 104 | 0: passed |
+| Genuine rows wrongly deleted | 0 of 7,801 | below 0.5%: passed |
+| Quantity and rate typos repaired | 28 of 28, no correct value changed | |
+| Any stock-out: precision, recall | 83.2%, 95.5% | reported |
+| No stock all day: precision, recall | 95.8%, 95.0% | reported |
+| Ran out during the day: precision, recall | 14.5%, 98.0% | reported |
+| Till revenue, everything included | -0.66% | |
+| Listed price correct on days with a sale | 100% | |
+| Listed price correct when carried forward | 67.7%, mean error 2.1% | |
+
+Unrecoverable: 120 `MISC ITEM` units and 52 units on the missing export days.
+
+### How the limits were chosen
+- No cleaning rule or limit was changed after the first scoring run. An independent review led to fixes in
+  reporting only: empty revenue on missing days, logged `MISC ITEM` money and uncertain titles, a check
+  of purchases and stricter scoring. No gate score moved.
+- Name matching was set on 400 different typed names whose item code was still readable, so the right
+  answer was known from the raw files: 98.8% accepted, none wrong.
+- **Say this in the viva:** the same developer (with Claude) wrote the mess and read that code before
+  writing the cleaning. The misspelling list and error settings are not used, but the rules look for
+  the kinds of error we knew existed. The 100% scores are therefore the best case; a real shop
+  would have errors nobody expected.
+
+### Known limits
+- The shop knows a price only when something sells. On days without a sale the price is carried
+  forward, and on 32% of those days the real price had already changed.
+- Perfect stock counts would still give a precision of only 88%, because on 246 SKU-days stock ended
+  at zero and nobody was turned away.
+- 962 stock counts between a negative count and the next stock-take are not trusted
+  (`stock_count_ok`). Those days keep the status `open`, although some were stock-outs.
+- **Known and not fixed:** the register is sometimes already too low before it turns negative, so 129 of
+  the 2,156 stock-out days really had stock. A rule for this was proposed, but its benefit was measured
+  with the answer key, so it was not adopted.
+- `sku_day` leaves out `MISC ITEM` lines: 120 units, Rs. 1,212,586.
+- 17 rates had too few nearby sales to be checked, and nothing can be checked on `MISC ITEM` lines.
+- Shared bill discounts give the right bill total, but 2.2% of line amounts are off by more than Rs. 1.
+- 2,190 competitor rows were removed: 2,003 for another pack size and 187 with an uncertain title.
+
+### Notes for later phases
+- 3: `units` is empty on closed and missing-export days, never zero. `units_online` is still known on
+  missing-export days.
+- 3: prices are wrong more often on days without sales (see above). `price_seen` and
+  `days_since_price_seen` show how old a price is. **This can bias the elasticity**, because the error
+  occurs only on zero-sales days. Check it in Phase 4.
+- 3: `ran_out_during_day` is mostly days when stock hit zero exactly, so removing them all loses
+  selling days and pulls average demand down slightly.
+- 3: `price` and `unit_cost` are empty before the first sale or delivery. The cost and price in
+  `item_list.csv` are those of the last day and must not be used for the past.
+- 3: use `stock_count_ok` as well as `status`: 85 real stock-outs are hidden behind untrusted counts.
+- 3: `closing_stock` and `delivered_units` must not become sales features. Sales could be worked out from
+  them.
+- 3: `revenue` and `revenue_counter` are also empty on missing-export days; `revenue_online` is known.
+- 5: `outcome` in `online_lines.parquet` and returns in `pos_lines.parquet` give the delivered share.
 
 ## Open issues
 - With about 13,000 units, forecasts and elasticities will be noisier than in the first plan,

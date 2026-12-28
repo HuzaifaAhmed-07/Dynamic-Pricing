@@ -33,15 +33,27 @@ def run_generate() -> int:
     return run()
 
 
+def run_clean() -> None:
+    from pricing.clean.run import run
+
+    run()
+
+
+def run_evaluate() -> int:
+    from pricing.evaluate.cleaning import run
+
+    return run()
+
+
 # In pipeline order, which is also the order used by `all`.
 COMMANDS: dict[str, Command] = {
     "scrape": Command("collect today's competitor prices", "1A", run_scrape),
     "calibrate": Command("measure demand patterns on the reference orders", "1A", run_calibrate),
     "generate": Command("simulate the shop and write data/raw", "1B", run_generate),
-    "clean": Command("turn data/raw into data/clean", "2"),
+    "clean": Command("turn data/raw into data/clean", "2", run_clean),
     "features": Command("build the feature table", "3"),
     "train": Command("train the forecast and elasticity models", "4"),
-    "evaluate": Command("score the pipeline", "4"),
+    "evaluate": Command("score the cleaning (forecasts from Phase 4)", "2", run_evaluate),
     "optimize": Command("recommend prices", "5"),
 }
 

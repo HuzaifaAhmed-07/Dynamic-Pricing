@@ -1,0 +1,30 @@
+# Limits of the cleaning step. They were set by looking at data/raw only.
+items:
+  # On 400 different typed names whose item code was still readable, these limits accepted 98.8%
+  # and matched none to a wrong product (29 Dec 2026).
+  minimum_score: 80          # 0 to 100
+  minimum_lead: 3            # points ahead of the second-best product
+  code_length: 5             # item codes are numbers with leading zeros
+  unnamed: ["MISC ITEM"]     # nobody can say which product this was
+
+typos:
+  # A rate is compared with the nearest sales of the same product, never with its long-run average,
+  # because RAM prices roughly doubled.
+  nearest_lines: 7
+  nearest_days: 60
+  fewest_lines: 3            # with less evidence the rate is left alone
+  tenfold: [7, 14]           # "one zero too many" lies in this range of ratios
+  quantity_jump: 2.5         # times the product's largest other quantity
+  amount_tolerance: 1        # rupees, plus the rounding of the discount percentage
+
+pos:
+  opening_hour: 11           # earlier bills were typed in after a power cut the evening before
+
+online:
+  repeat_order_hours: 24     # a cancelled order placed again within this time was a mistake
+
+status:
+  Delivered: delivered
+  Cancelled: cancelled
+  Refused: refused
+  Returned: returned

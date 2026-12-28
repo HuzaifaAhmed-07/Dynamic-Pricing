@@ -1,0 +1,40 @@
+source,step,rows_in,changed,removed,rows_out,reason
+online,duplicates,6262,0,0,6262,same order line twice
+online,time zone,6262,391,0,6262,UTC to Pakistan time moved it to the next day
+online,item matching,6262,6262,0,6262,title matched to the item list
+online,order status,6262,0,0,6262,"cancelled as a test or repeat, not counted as demand"
+online,order status,6262,748,0,6262,"cancelled: demand, but no revenue"
+online,order status,6262,148,0,6262,"refused: demand, but no revenue"
+online,order status,6262,149,0,6262,"returned: demand, but no revenue"
+pos,junk rows,9644,0,96,9548,"banner, blank or column names"
+pos,junk rows,9548,0,0,9548,blank row
+pos,junk rows,9548,0,721,8827,daily subtotal
+pos,junk rows,8827,0,205,8622,page number
+pos,duplicates,8622,0,104,8518,same line in an overlapping export
+pos,types,8518,624,0,8518,"rate written as Rs. 1,250 or 1250/-"
+pos,voids and tests,8518,0,20,8498,test bill
+pos,voids and tests,8498,0,57,8441,voided bill
+pos,power cuts,8441,77,0,8441,typed in the next morning
+pos,returns,8441,47,0,8441,return linked to its bill
+pos,returns,8441,46,0,8441,return without a bill
+pos,item matching,8441,6616,0,8441,code
+pos,item matching,8441,500,0,8441,rounded barcode and name
+pos,item matching,8441,312,0,8441,name
+pos,item matching,8441,256,0,8441,"code, zeros restored"
+pos,item matching,8441,117,0,8441,unnamed item
+pos,amounts,8441,39,0,8441,amount was not quantity x rate - discount
+pos,typos,8441,0,0,8441,rate not checked: too few nearby sales (17 lines)
+pos,typos,8441,10,0,8441,rate has an extra zero
+pos,typos,8441,6,0,8441,rate misses a zero
+pos,typos,8441,12,0,8441,quantity has an extra zero
+pos,typos,8441,28,0,8441,amount follows the corrected typo
+pos,bill discounts,8441,755,0,8441,received a share of a bill discount
+pos,bill discounts,8441,0,640,7801,"discount line, now shared over its bill"
+stock,wrong counts,43080,843,0,43080,"negative count, not trusted"
+stock,wrong counts,43080,119,0,43080,between a negative count and the stock-take
+purchases,checks,767,0,0,767,"unknown product, wrong total or impossible date"
+competitors,item matching,86724,0,2003,84721,another pack size than ours
+competitors,item matching,84721,0,187,84534,uncertain title
+competitors,duplicates,84534,0,0,84534,second price of the same day
+pos,SKU-day table,7801,117,0,7801,"no product, so not in sku_day: 120 units, Rs. 1,212,586"
+online,SKU-day table,6262,0,0,6262,"no product, so not in sku_day: 0 units, Rs. 0"

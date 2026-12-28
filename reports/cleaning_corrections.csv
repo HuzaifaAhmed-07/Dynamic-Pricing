@@ -1,0 +1,173 @@
+step,file,line,field,old,new,reason
+power cuts,SalesReport_Aug-2025.csv,236,when,2025-08-13 10:02:00,2025-08-12,typed in the next morning
+power cuts,SalesReport_Aug-2025.csv,237,when,2025-08-13 10:04:00,2025-08-12,typed in the next morning
+power cuts,SalesReport_Aug-2025.csv,238,when,2025-08-13 10:06:00,2025-08-12,typed in the next morning
+power cuts,SalesReport_Aug-2025.csv,239,when,2025-08-13 10:08:00,2025-08-12,typed in the next morning
+power cuts,SalesReport_Aug-2025.csv,240,when,2025-08-13 10:10:00,2025-08-12,typed in the next morning
+power cuts,SalesReport_Aug-2025.csv,241,when,2025-08-13 10:10:00,2025-08-12,typed in the next morning
+power cuts,SalesReport_Aug-2025.csv,242,when,2025-08-13 10:12:00,2025-08-12,typed in the next morning
+power cuts,SalesReport_Aug-2025.csv,243,when,2025-08-13 10:12:00,2025-08-12,typed in the next morning
+power cuts,SalesReport_Aug-2025.csv,244,when,2025-08-13 10:14:00,2025-08-12,typed in the next morning
+power cuts,SalesReport_Aug-2025.csv,245,when,2025-08-13 10:14:00,2025-08-12,typed in the next morning
+power cuts,SalesReport_Dec-2024.csv,404,when,2024-12-23 10:02:00,2024-12-22,typed in the next morning
+power cuts,SalesReport_Dec-2024.csv,405,when,2024-12-23 10:04:00,2024-12-22,typed in the next morning
+power cuts,SalesReport_Dec-2024.csv,406,when,2024-12-23 10:06:00,2024-12-22,typed in the next morning
+power cuts,SalesReport_Feb-2026.csv,216,when,2026-02-23 10:02:00,2026-02-22,typed in the next morning
+power cuts,SalesReport_Feb-2026.csv,217,when,2026-02-23 10:04:00,2026-02-22,typed in the next morning
+power cuts,SalesReport_Feb-2026.csv,218,when,2026-02-23 10:04:00,2026-02-22,typed in the next morning
+power cuts,SalesReport_Feb-2026.csv,219,when,2026-02-23 10:06:00,2026-02-22,typed in the next morning
+power cuts,SalesReport_Jan-2025.csv,251,when,2025-01-17 10:02:00,2025-01-16,typed in the next morning
+power cuts,SalesReport_Jan-2025.csv,252,when,2025-01-17 10:02:00,2025-01-16,typed in the next morning
+power cuts,SalesReport_Jan-2025.csv,253,when,2025-01-17 10:04:00,2025-01-16,typed in the next morning
+power cuts,SalesReport_Jan-2025.csv,254,when,2025-01-17 10:06:00,2025-01-16,typed in the next morning
+power cuts,SalesReport_Jan-2025.csv,255,when,2025-01-17 10:08:00,2025-01-16,typed in the next morning
+power cuts,SalesReport_Jan-2025.csv,256,when,2025-01-17 10:10:00,2025-01-16,typed in the next morning
+power cuts,SalesReport_Jun-2025.csv,207,when,2025-06-19 10:02:00,2025-06-18,typed in the next morning
+power cuts,SalesReport_Jun-2025.csv,208,when,2025-06-19 10:04:00,2025-06-18,typed in the next morning
+power cuts,SalesReport_Jun-2025.csv,209,when,2025-06-19 10:06:00,2025-06-18,typed in the next morning
+power cuts,SalesReport_Jun-2025.csv,210,when,2025-06-19 10:08:00,2025-06-18,typed in the next morning
+power cuts,SalesReport_Jun-2025.csv,211,when,2025-06-19 10:10:00,2025-06-18,typed in the next morning
+power cuts,SalesReport_Jun-2025.csv,212,when,2025-06-19 10:12:00,2025-06-18,typed in the next morning
+power cuts,SalesReport_Jun-2025.csv,213,when,2025-06-19 10:14:00,2025-06-18,typed in the next morning
+power cuts,SalesReport_Jun-2025.csv,214,when,2025-06-19 10:16:00,2025-06-18,typed in the next morning
+power cuts,SalesReport_Mar-2025.csv,295,when,2025-03-25 10:02:00,2025-03-24,typed in the next morning
+power cuts,SalesReport_Mar-2025.csv,296,when,2025-03-25 10:02:00,2025-03-24,typed in the next morning
+power cuts,SalesReport_Mar-2025.csv,297,when,2025-03-25 10:04:00,2025-03-24,typed in the next morning
+power cuts,SalesReport_Mar-2025.csv,299,when,2025-03-25 10:06:00,2025-03-24,typed in the next morning
+power cuts,SalesReport_Mar-2025.csv,300,when,2025-03-25 10:08:00,2025-03-24,typed in the next morning
+power cuts,SalesReport_Mar-2025.csv,301,when,2025-03-25 10:10:00,2025-03-24,typed in the next morning
+power cuts,SalesReport_Mar-2025.csv,302,when,2025-03-25 10:12:00,2025-03-24,typed in the next morning
+power cuts,SalesReport_Mar-2025.csv,303,when,2025-03-25 10:12:00,2025-03-24,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,42,when,2026-03-05 10:02:00,2026-03-04,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,43,when,2026-03-05 10:02:00,2026-03-04,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,44,when,2026-03-05 10:04:00,2026-03-04,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,45,when,2026-03-05 10:06:00,2026-03-04,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,46,when,2026-03-05 10:06:00,2026-03-04,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,47,when,2026-03-05 10:08:00,2026-03-04,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,48,when,2026-03-05 10:10:00,2026-03-04,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,121,when,2026-03-14 10:02:00,2026-03-13,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,122,when,2026-03-14 10:04:00,2026-03-13,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,123,when,2026-03-14 10:06:00,2026-03-13,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,124,when,2026-03-14 10:08:00,2026-03-13,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,125,when,2026-03-14 10:08:00,2026-03-13,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,126,when,2026-03-14 10:10:00,2026-03-13,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,127,when,2026-03-14 10:10:00,2026-03-13,typed in the next morning
+power cuts,SalesReport_Mar-2026.csv,128,when,2026-03-14 10:10:00,2026-03-13,typed in the next morning
+power cuts,SalesReport_Nov-2026.csv,222,when,2026-11-20 10:02:00,2026-11-19,typed in the next morning
+power cuts,SalesReport_Nov-2026.csv,223,when,2026-11-20 10:04:00,2026-11-19,typed in the next morning
+power cuts,SalesReport_Nov-2026.csv,224,when,2026-11-20 10:06:00,2026-11-19,typed in the next morning
+power cuts,SalesReport_Nov-2026.csv,225,when,2026-11-20 10:06:00,2026-11-19,typed in the next morning
+power cuts,SalesReport_Nov-2026.csv,226,when,2026-11-20 10:08:00,2026-11-19,typed in the next morning
+power cuts,SalesReport_Nov-2026.csv,227,when,2026-11-20 10:10:00,2026-11-19,typed in the next morning
+power cuts,SalesReport_Oct-2026.csv,8,when,2026-10-02 10:02:00,2026-10-01,typed in the next morning
+power cuts,SalesReport_Oct-2026.csv,9,when,2026-10-02 10:02:00,2026-10-01,typed in the next morning
+power cuts,SalesReport_Oct-2026.csv,10,when,2026-10-02 10:04:00,2026-10-01,typed in the next morning
+power cuts,SalesReport_Oct-2026.csv,11,when,2026-10-02 10:06:00,2026-10-01,typed in the next morning
+power cuts,SalesReport_Oct-2026.csv,12,when,2026-10-02 10:08:00,2026-10-01,typed in the next morning
+power cuts,SalesReport_Oct-2026.csv,13,when,2026-10-02 10:08:00,2026-10-01,typed in the next morning
+power cuts,SalesReport_Sep-2025.csv,312,when,2025-09-20 10:02:00,2025-09-19,typed in the next morning
+power cuts,SalesReport_Sep-2025.csv,313,when,2025-09-20 10:04:00,2025-09-19,typed in the next morning
+power cuts,SalesReport_Sep-2025.csv,314,when,2025-09-20 10:04:00,2025-09-19,typed in the next morning
+power cuts,SalesReport_Sep-2025.csv,315,when,2025-09-20 10:06:00,2025-09-19,typed in the next morning
+power cuts,SalesReport_Sep-2026.csv,313,when,2026-09-23 10:02:00,2026-09-22,typed in the next morning
+power cuts,SalesReport_Sep-2026.csv,314,when,2026-09-23 10:04:00,2026-09-22,typed in the next morning
+power cuts,SalesReport_Sep-2026.csv,315,when,2026-09-23 10:06:00,2026-09-22,typed in the next morning
+power cuts,SalesReport_Sep-2026.csv,316,when,2026-09-23 10:08:00,2026-09-22,typed in the next morning
+power cuts,SalesReport_Sep-2026.csv,317,when,2026-09-23 10:10:00,2026-09-22,typed in the next morning
+power cuts,SalesReport_Sep-2026.csv,318,when,2026-09-23 10:12:00,2026-09-22,typed in the next morning
+power cuts,SalesReport_Sep-2026.csv,319,when,2026-09-23 10:14:00,2026-09-22,typed in the next morning
+amounts,SalesReport_Apr-2025.csv,101,amount,68150,68050,amount was not quantity x rate - discount
+amounts,SalesReport_Apr-2025.csv,195,amount,19400,19350,amount was not quantity x rate - discount
+amounts,SalesReport_Aug-2026.csv,393,amount,2250,2750,amount was not quantity x rate - discount
+amounts,SalesReport_Aug-2026.csv,487,amount,6550,6450,amount was not quantity x rate - discount
+amounts,SalesReport_Dec-2024.csv,328,amount,3680,3730,amount was not quantity x rate - discount
+amounts,SalesReport_Dec-2024.csv,368,amount,4070,4570,amount was not quantity x rate - discount
+amounts,SalesReport_Dec-2024.csv,390,amount,3510,3610,amount was not quantity x rate - discount
+amounts,SalesReport_Dec-2025.csv,219,amount,30700,30650,amount was not quantity x rate - discount
+amounts,SalesReport_Feb-2025.csv,163,amount,2300,2350,amount was not quantity x rate - discount
+amounts,SalesReport_Jan-2025.csv,43,amount,10050,10100,amount was not quantity x rate - discount
+amounts,SalesReport_Jan-2025.csv,260,amount,1840,1790,amount was not quantity x rate - discount
+amounts,SalesReport_Jan-2026.csv,80,amount,2290,2240,amount was not quantity x rate - discount
+amounts,SalesReport_Jul-2025.csv,301,amount,6900,6850,amount was not quantity x rate - discount
+amounts,SalesReport_Jul-2025.csv,355,amount,6250,6350,amount was not quantity x rate - discount
+amounts,SalesReport_Jul-2026.csv,70,amount,5250,5750,amount was not quantity x rate - discount
+amounts,SalesReport_Jul-2026.csv,118,amount,6800,6700,amount was not quantity x rate - discount
+amounts,SalesReport_Jun-2025.csv,352,amount,10900,10850,amount was not quantity x rate - discount
+amounts,SalesReport_Jun-2026.csv,175,amount,12400,12300,amount was not quantity x rate - discount
+amounts,SalesReport_Mar-2025.csv,33,amount,7200,7100,amount was not quantity x rate - discount
+amounts,SalesReport_Mar-2025.csv,209,amount,1540,1440,amount was not quantity x rate - discount
+amounts,SalesReport_Mar-2025.csv,219,amount,5750,5650,amount was not quantity x rate - discount
+amounts,SalesReport_Mar-2025.csv,281,amount,3760,3860,amount was not quantity x rate - discount
+amounts,SalesReport_Mar-2026.csv,54,amount,4340,4240,amount was not quantity x rate - discount
+amounts,SalesReport_May-2025.csv,76,amount,16150,16250,amount was not quantity x rate - discount
+amounts,SalesReport_May-2025.csv,357,amount,9500,9400,amount was not quantity x rate - discount
+amounts,SalesReport_May-2026.csv,96,amount,4080,4580,amount was not quantity x rate - discount
+amounts,SalesReport_May-2026.csv,267,amount,42800,42700,amount was not quantity x rate - discount
+amounts,SalesReport_Nov-2025.csv,364,amount,12050,11950,amount was not quantity x rate - discount
+amounts,SalesReport_Nov-2026.csv,26,amount,8150,7650,amount was not quantity x rate - discount
+amounts,SalesReport_Nov-2026.csv,133,amount,6250,6350,amount was not quantity x rate - discount
+amounts,SalesReport_Nov-2026.csv,289,amount,5350,5450,amount was not quantity x rate - discount
+amounts,SalesReport_Oct-2025.csv,314,amount,10600,11100,amount was not quantity x rate - discount
+amounts,SalesReport_Oct-2026.csv,94,amount,52450,52951,amount was not quantity x rate - discount
+amounts,SalesReport_Oct-2026.csv,306,amount,6900,6850,amount was not quantity x rate - discount
+amounts,SalesReport_Sep-2025.csv,69,amount,6250,6200,amount was not quantity x rate - discount
+amounts,SalesReport_Sep-2026.csv,117,amount,5100,5050,amount was not quantity x rate - discount
+amounts,SalesReport_Sep-2026.csv,129,amount,8600,8700,amount was not quantity x rate - discount
+amounts,SalesReport_Sep-2026.csv,341,amount,19900,19800,amount was not quantity x rate - discount
+amounts,SalesReport_Sep-2026.csv,399,amount,6250,6200,amount was not quantity x rate - discount
+typos,SalesReport_Apr-2025.csv,90,rate,46800,4680,rate has an extra zero
+typos,SalesReport_Apr-2025.csv,343,rate,202500,20250,rate has an extra zero
+typos,SalesReport_Feb-2025.csv,308,rate,102000,10200,rate has an extra zero
+typos,SalesReport_Feb-2026.csv,246,rate,49900,4990,rate has an extra zero
+typos,SalesReport_Jan-2026.csv,31,rate,102500,10250,rate has an extra zero
+typos,SalesReport_Jul-2025.csv,174,rate,108000,10800,rate has an extra zero
+typos,SalesReport_Jun-2026.csv,114,rate,121500,12150,rate has an extra zero
+typos,SalesReport_Oct-2025.csv,125,rate,273000,27300,rate has an extra zero
+typos,SalesReport_Sep-2026.csv,10,rate,47900,4790,rate has an extra zero
+typos,SalesReport_Sep-2026.csv,357,rate,219000,21900,rate has an extra zero
+typos,SalesReport_Aug-2025.csv,459,rate,610,6100,rate misses a zero
+typos,SalesReport_Aug-2026.csv,96,rate,865,8650,rate misses a zero
+typos,SalesReport_Aug-2026.csv,181,rate,12400,124000,rate misses a zero
+typos,SalesReport_Dec-2024.csv,171,rate,1350,13500,rate misses a zero
+typos,SalesReport_Jun-2025.csv,185,rate,2140,21400,rate misses a zero
+typos,SalesReport_Nov-2026.csv,107,rate,625,6250,rate misses a zero
+typos,SalesReport_Aug-2025.csv,190,quantity,10,1,quantity has an extra zero
+typos,SalesReport_Aug-2025.csv,380,quantity,10,1,quantity has an extra zero
+typos,SalesReport_Feb-2026.csv,217,quantity,10,1,quantity has an extra zero
+typos,SalesReport_Feb-2026.csv,223,quantity,10,1,quantity has an extra zero
+typos,SalesReport_Feb-2026.csv,227,quantity,10,1,quantity has an extra zero
+typos,SalesReport_Jan-2025.csv,113,quantity,10,1,quantity has an extra zero
+typos,SalesReport_Jun-2025.csv,132,quantity,10,1,quantity has an extra zero
+typos,SalesReport_Jun-2026.csv,333,quantity,10,1,quantity has an extra zero
+typos,SalesReport_Mar-2025.csv,225,quantity,10,1,quantity has an extra zero
+typos,SalesReport_Mar-2026.csv,297,quantity,10,1,quantity has an extra zero
+typos,SalesReport_May-2025.csv,124,quantity,10,1,quantity has an extra zero
+typos,SalesReport_Nov-2026.csv,330,quantity,10,1,quantity has an extra zero
+typos,SalesReport_Apr-2025.csv,90,amount,46800,4680,amount follows the corrected typo
+typos,SalesReport_Apr-2025.csv,343,amount,202500,20250,amount follows the corrected typo
+typos,SalesReport_Aug-2025.csv,190,amount,78000,7800,amount follows the corrected typo
+typos,SalesReport_Aug-2025.csv,380,amount,21790,2080,amount follows the corrected typo
+typos,SalesReport_Aug-2025.csv,459,amount,610,6100,amount follows the corrected typo
+typos,SalesReport_Aug-2026.csv,96,amount,865,8650,amount follows the corrected typo
+typos,SalesReport_Aug-2026.csv,181,amount,12400,124000,amount follows the corrected typo
+typos,SalesReport_Dec-2024.csv,171,amount,1350,13500,amount follows the corrected typo
+typos,SalesReport_Feb-2025.csv,308,amount,102000,10200,amount follows the corrected typo
+typos,SalesReport_Feb-2026.csv,217,amount,112000,11200,amount follows the corrected typo
+typos,SalesReport_Feb-2026.csv,223,amount,109000,10900,amount follows the corrected typo
+typos,SalesReport_Feb-2026.csv,227,amount,346500,34650,amount follows the corrected typo
+typos,SalesReport_Feb-2026.csv,246,amount,49900,4990,amount follows the corrected typo
+typos,SalesReport_Jan-2025.csv,113,amount,109500,10950,amount follows the corrected typo
+typos,SalesReport_Jan-2026.csv,31,amount,102500,10250,amount follows the corrected typo
+typos,SalesReport_Jul-2025.csv,174,amount,108000,10800,amount follows the corrected typo
+typos,SalesReport_Jun-2025.csv,132,amount,45600,4560,amount follows the corrected typo
+typos,SalesReport_Jun-2025.csv,185,amount,2140,21400,amount follows the corrected typo
+typos,SalesReport_Jun-2026.csv,114,amount,121500,12150,amount follows the corrected typo
+typos,SalesReport_Jun-2026.csv,333,amount,223000,22300,amount follows the corrected typo
+typos,SalesReport_Mar-2025.csv,225,amount,52300,5050,amount follows the corrected typo
+typos,SalesReport_Mar-2026.csv,297,amount,75000,7500,amount follows the corrected typo
+typos,SalesReport_May-2025.csv,124,amount,178500,17850,amount follows the corrected typo
+typos,SalesReport_Nov-2026.csv,107,amount,425,6050,amount follows the corrected typo
+typos,SalesReport_Nov-2026.csv,330,amount,56150,5300,amount follows the corrected typo
+typos,SalesReport_Oct-2025.csv,125,amount,271700,26000,amount follows the corrected typo
+typos,SalesReport_Sep-2026.csv,10,amount,47900,4790,amount follows the corrected typo
+typos,SalesReport_Sep-2026.csv,357,amount,219000,21900,amount follows the corrected typo
