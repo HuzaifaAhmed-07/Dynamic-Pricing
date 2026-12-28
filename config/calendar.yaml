@@ -1,0 +1,11 @@
+# Real dates in Pakistan, from docs/DATA_SPEC.md section 2.
+events:
+  ramadan_start:
+    - 2025-03-02
+    - 2026-02-19
+  eid_ul_fitr:
+    - 2025-03-31
+    - 2026-03-21
+  eid_ul_adha:
+    - 2025-06-07
+    - 2026-05-27

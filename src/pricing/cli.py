@@ -1,0 +1,59 @@
+"""Command line entry point: `uv run python -m pricing.cli <command>`."""
+
+import argparse
+import sys
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Command:
+    """One pipeline step. `run` stays None until its phase is built."""
+
+    help: str
+    phase: str
+    run: Callable[[], None] | None = None
+
+
+# In pipeline order, which is also the order used by `all`.
+COMMANDS: dict[str, Command] = {
+    "scrape": Command("collect today's competitor prices", "1A"),
+    "calibrate": Command("measure demand patterns on the reference orders", "1A"),
+    "generate": Command("simulate the shop and write data/raw", "1B"),
+    "clean": Command("turn data/raw into data/clean", "2"),
+    "features": Command("build the feature table", "3"),
+    "train": Command("train the forecast and elasticity models", "4"),
+    "evaluate": Command("score the pipeline", "4"),
+    "optimize": Command("recommend prices", "5"),
+}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Create the parser with one subcommand per pipeline step, plus `all`."""
+    parser = argparse.ArgumentParser(prog="pricing", description=__doc__)
+    subparsers = parser.add_subparsers(dest="command", required=True, metavar="command")
+    for name, command in COMMANDS.items():
+        subparsers.add_parser(name, help=command.help)
+    subparsers.add_parser("all", help="run every step in order")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the chosen command and return the exit code."""
+    chosen = build_parser().parse_args(argv).command
+    names = list(COMMANDS) if chosen == "all" else [chosen]
+
+    # Check first, so `all` never stops halfway because a step does not exist.
+    missing = [name for name in names if COMMANDS[name].run is None]
+    if missing:
+        for name in missing:
+            print(f"{name}: not built yet (Phase {COMMANDS[name].phase})", file=sys.stderr)
+        return 1
+
+    for name in names:
+        COMMANDS[name].run()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,25 @@
+# Data is never committed: it is licensed, scraped, sealed or can be regenerated
+/data/**
+!/data/*/
+!/data/*/.gitkeep
+
+# Saved store pages (test fixtures and demo backup)
+*.html
+*.htm
+
+# Trained models
+/models/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local settings and secrets
+.env
+.claude/settings.local.json
+.claude/worktrees/

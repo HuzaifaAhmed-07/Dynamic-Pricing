@@ -1,0 +1,281 @@
+# Project plan
+
+**Goal:** for a gaming accessories shop, turn messy sales exports and competitor prices into a
+7-day demand forecast, a price elasticity estimate, and a recommended price per product that
+respects business limits. Deliver it as a tested pipeline, API, dashboard, Docker setup and report.
+
+## 1. What changes from the submitted proposal
+
+| Proposal | Now | Why |
+|---|---|---|
+| "Real-world" POS data | Simulated POS data, calibrated on real Pakistani orders and real current prices, with real-style mess and a sealed answer key | The shop declined. The report must say this |
+| Maximise revenue | Maximise **profit** by default, revenue as an option | See finding 1 |
+| Random Forest predicts demand at every candidate price | Forecast model for the base level, plus a separate elasticity model for the price effect. Random Forest stays as a benchmark | See finding 2 |
+| Remove out-of-stock periods because of "omitted variable bias" | Flag and exclude them because sales are **censored** | On those days sales show stock, not demand |
+| Scrape external e-commerce listings | Scrape 2 to 3 real Pakistani gaming stores daily from today. Saved copies of their pages are the backup for the demo | Real prices make the data believable. Past prices cannot be scraped, so they are simulated |
+| "Production-ready" | "Containerised prototype" | An accurate claim is easier to defend |
+| General e-commerce | One niche: gaming accessories | The same models are sold by several shops, so prices can be compared directly |
+| Four member slots | Three members | Correct the title page |
+
+### Findings from a quick prototype
+A throwaway simulation (120 SKUs, 730 days, 3 random seeds, about 70,000 units, prices allowed
+to move up to 15%) gave these results. Use them for guidance only
+and measure everything again on the real build.
+
+1. **Maximising revenue is the wrong target.** In an earlier run at a larger shop's volume, it
+   pushed 100% of products to the lowest allowed price and *reduced* profit by 5% to 10%, even
+   with perfect knowledge of demand. When demand is elastic, a cheaper price always brings more
+   revenue, so the answer is always "cut".
+2. **The original Random Forest sweep lost money.** Its price choices changed true profit by
+   -3.3%, -0.8% and -0.5%. Forecast plus separate elasticity gained +2.9%, +2.8% and +4.2%.
+   The best possible was +3.2%, +3.6% and +4.4%. Forecast accuracy was almost the same for
+   both, so **good accuracy does not prove good pricing**. This is the main story of the project.
+   Caution: that prototype's demand formula suited the winning method. `DATA_SPEC.md` adds
+   complications so that the final comparison is fairer.
+3. **Daily sales per product are mostly noise in a niche shop.** Even the true model had about
+   88% daily error (WAPE), our models about 91% and a 28-day average about 94%. Per product per
+   week, the models' error was about 41%. **Use weekly error as the headline** and always show
+   the noise limit beside it.
+4. **Expect small gains.** A result of 1% to 4% more profit is believable. If you see 20%,
+   look for a bug.
+
+## 2. Architecture
+
+```
+1. INPUTS     gaming stores -> scraper -> matched products and current prices --+
+              Kaggle orders -> calibration (demand patterns) -------------------+
+                                                                                v
+2. SIMULATE   simulator -> messy files in data/raw      (answer key sealed in data/truth)
+                                 |
+3. PIPELINE   cleaning -> SKU-day table -> features -> forecast model ----+
+                                                    -> elasticity model --+
+                                                                          v
+4. DECIDE     price optimiser -> API -> dashboard
+
+5. CHECK      evaluation compares stages 2, 3 and 4 with data/truth
+```
+
+Packages under `src/pricing/`: `scrape`, `calibrate`, `simulate`, `clean`, `features`, `models`, `optimize` and `evaluate`,
+plus `api.py` and `cli.py`. The API and dashboard only load saved outputs; they
+never train.
+
+## 3. Schedule
+
+| When | Phases | You should have |
+|---|---|---|
+| Sun 27 Dec, afternoon and evening | 0, 1A, 1B | Repo, first real price snapshot, calibration, messy dataset |
+| Mon 28 Dec, morning | 2 | Scored cleaning pipeline |
+| Mon 28 Dec, afternoon and evening | 3, 4 | Features, forecasts, elasticity |
+| Tue 29 Dec, morning | 5, 6 | Optimiser, API |
+| Tue 29 Dec, afternoon and evening | 7, 8 | Dashboard, Docker, report draft. **Code freeze** |
+| Wed 30 Dec | 9 | Rehearsal, final checks, submit. No new features |
+
+**If you fall behind, cut in this order:** dashboard extras, JunaidTech in the scraper,
+Docker polish, API extras. **Never cut** calibration, the realism test, data mess, cleaning score, time-based
+validation, model comparison or the statement that data is simulated.
+
+**Two working stores are enough.** Add JunaidTech only if both work by Sunday night.
+
+## 4. Phases
+
+A phase is finished only when its gate passes.
+
+### Phase 0: Setup
+Build: `git init`, `uv` project on Python 3.11, folder structure, config files, `pytest`, `ruff`,
+`.gitignore`, CLI skeleton, `docs/PROGRESS.md`, and the test for rule 1 (truth is sealed).
+**Gate:** tests and lint pass, `cli --help` works, first commit made.
+
+### Phase 1A: Real prices and calibration
+**Scraper**
+- One adapter per store using `requests` and BeautifulSoup. Build in this order. Page structure
+  was checked in a browser on 27 Dec 2026, but not with a script.
+- **1. Techarc** (`techarc.pk`): plain numbered pages, for example
+  `/mouse/page/2/?per_page=25`. Other categories: `/keyboards/`, `/mouse-pads-mats/`,
+  `/audio-video-devices/headsets/`, `/controllers/`, `/gaming-combo/`,
+  `/gaming-furniture-decoration/gaming-chairs/`. Shows sale and old price. No stock label, so
+  record stock as unknown. A page past the last one returns 404: treat that as the end.
+- **2. TechMatched** (`techmatched.pk`): numbered pages, for example
+  `/product-category/gaming-mouse/page/2/`, 12 products each. Shows stock status and sale price.
+- **3. JunaidTech** (`junaidtech.pk`), after 1 and 2 work. Listing pages show only 15 products;
+  "Load More" calls a private API on another domain (`frontapi.mywebx.pk`). **Do not use that
+  API**: it is undocumented and can change. Use this route instead:
+  1. Download `https://www.junaidtech.pk/sitemap.xml` once and keep the `/product/` links.
+  2. Match link text against the models already found in stores 1 and 2. Keep at most 150.
+  3. Fetch only those product pages once a day. They show price, stock, brand and part number.
+  At 3 seconds each, 150 pages take about 8 minutes. Links in the sitemap may be dead: skip 404s.
+- **4. CZone** (`czone.com.pk`), backup if another store fails. Its listings also load more items
+  dynamically, but brand pages such as `/mouse-attack-shark-pakistan-pt.702.aspx` and its
+  sitemap give another way in. Same product-page method as JunaidTech.
+- **Do not use:** Daraz (catalogue pages disallowed), PakLap (all `?` URLs disallowed), Zestro
+  and PakByte (restrictions on automated use).
+- The scraper is an ordinary Python script. Claude writes and fixes it, but must not read the
+  pages itself every day.
+- First task: fetch **one** listing page from store 1 and store 2 with `requests` and print 5
+  products. If a store answers 403 or a challenge page, do not work around it. Use another store.
+- Match the same model across stores by brand and model code (such as `M711`), then fuzzy name.
+  Treat colour variants as one model, but never mix versions: `Haste 2`, `Haste 2 Core` and
+  `Haste 2 Pro` are different products.
+- Before writing each adapter: read the store's robots.txt and terms page. If either forbids
+  automated collection, drop that store and choose another.
+- Collect only product name, brand, price, stock, URL and time. At most 1 request every 3
+  seconds, once a day, with a clear user agent. Listing pages only, plus up to 150 product pages
+  for stores 3 and 4. No login. If blocked, stop.
+- Save a small set of HTML pages as test fixtures and as the demo backup. Keep them out of any
+  public repo.
+
+**Calibration**
+- If the Kaggle file is missing from `data/reference/`, stop and ask me for it. Never invent
+  calibration values.
+- Load the file, clean it, and write `config/calibration.yaml`
+  with the statistics in section 0 of the spec.
+
+**Gate:** at least 300 real products saved from 2 stores; at least 40 models matched between
+them with 20 matches checked by hand; every calibration value has a source and row count; the
+scraper runs again tomorrow with one command. **Run it once every day until submission.**
+
+### Phase 1B: Simulated dataset
+Build everything in `docs/DATA_SPEC.md`: world simulator, shop operations, exporter, then
+corrupter. Produce `reports/data_card.md` with row counts, date range and mess rates.
+**Gate:** the checks in section 5 of the spec pass, and **you have opened two POS files and
+approved them**. Then freeze the simulator with `git tag data-frozen`.
+
+### Phase 2: Cleaning
+Build:
+- Readers for both POS layouts, online orders, stock, purchases and competitor files.
+- Small, separate, logged steps: junk rows, types and currency, dates and time zones,
+  duplicates, voids, returns, typos, item matching, bill discounts, online order status.
+- Item matching by code first, then fuzzy name match (`rapidfuzz`) with a score limit.
+  Uncertain matches go to `reports/unmatched_items.csv`; never guess.
+- A complete table with one row per SKU per day, and a status: `open`, `stockout`, `closed`
+  or `missing_export`.
+
+Definitions: online demand counts when ordered, unless cancelled as a test or duplicate;
+refused COD orders are subtracted from realised revenue, not from demand. The model price is
+the **listed rate**, carried forward on days with no sales, because average paid price changes
+with who bargained that day.
+
+**Gate, scored against truth:** total units within 1%, item matching at least 97% correct,
+exact duplicates all removed, wrongly deleted genuine rows below 0.5%, stock-out detection
+precision and recall reported. `MISC ITEM` units are reported separately as unrecoverable.
+
+### Phase 3: Exploration and features
+Build: one notebook, 6 to 8 useful charts, and `features.py`.
+- Sales history: units 7, 14 and 28 days ago; averages over 7, 28 and 90 days ending 7 days ago.
+- Calendar: weekday, month, salary days, days to and from Eid, Ramadan, wedding season.
+- Price: price against the SKU's own normal price, price against the cheapest and median
+  competitor, days since last price change.
+- Product: category, unit cost, age.
+
+Past "normal price" must use only past data. Competitor prices are carried forward for at most
+7 days. Stock-out, closed and missing-export days are excluded as targets and treated as missing
+in averages, never as zero.
+**Gate:** a leakage test passes: changing all sales after day T leaves features for days up to
+T+7 unchanged.
+
+### Phase 4: Forecast and elasticity models
+**A. Forecast (7 days ahead)**
+- Baselines: same weekday last week, 28-day average.
+- Random Forest (from the proposal) and gradient boosting (`HistGradientBoostingRegressor`,
+  Poisson loss, demand forced not to rise with price).
+- Expanding-window validation with 4 folds. The final 60 days stay untouched until the end.
+- Metrics: WAPE per day and per week, bias, results by category and by sales volume. Avoid
+  MAPE because it fails when sales are zero.
+
+**B. Elasticity**
+- Poisson regression per category: SKU effects, log price, log competitor price, weekday,
+  month and events. Cluster standard errors by SKU.
+- Pull noisy SKU estimates towards the category mean.
+- Compare three versions: naive (price only), controlled, and the slope implied by the Random
+  Forest. This shows the pre-Eid trap.
+
+**Gate:** gradient boosting or Random Forest beats the 28-day average in all 4 folds; the noise
+limit is shown next to it; the average error of category elasticities is at most 0.5; every
+estimate has a 95% interval. Save models, metadata and metrics together.
+
+### Phase 5: Price optimiser
+Demand at a new price = forecast at current price x (new price / current price)^elasticity.
+Search a price grid for the highest (price - cost) x demand x delivered share, where delivered
+share is the part of orders not cancelled or returned (estimated per channel). Subject to:
+- minimum margin (default 10%);
+- no price cut when stock covers less than 7 days of forecast demand;
+- maximum gap from the median competitor (default 15%);
+- maximum change per update (default 10%);
+- the price range seen in history, so we never extrapolate;
+- local rounding (to Rs. 10, or Rs. 50 above Rs. 5,000).
+
+Return the price, expected change, which limits were active and a plain reason. Return **HOLD**
+if no price satisfies all limits, if evidence is weak (few price changes or a wide interval),
+or if the expected gain is under 0.5%.
+
+Evaluate against truth: keep current price, cost plus fixed markup, Random Forest sweep, our
+engine, and perfect knowledge. Report profit, revenue and share of prices at a limit. Repeat
+over 5 seeds in a separate folder without changing the frozen dataset.
+**Gate:** no limit is ever violated (property test on random inputs); mean true profit is above
+"keep current price". Report the share of the possible gain captured, whatever it is.
+
+### Phase 6: API
+- FastAPI: `GET /health`, `GET /products`, `POST /forecast`, `GET /elasticity/{sku}`,
+  `POST /optimize`. Pydantic validation, useful 404 and 422 errors, models loaded once.
+- `GET /competitors/{sku}` returns the latest scraped prices with their date.
+- Simulated sales end on 30 Nov 2026 and scraped prices start on 27 Dec 2026. Recommendations use
+  the last simulated date. Show scraped prices beside them with their own date; never merge the two.
+**Gate:** API tests pass, including bad input. Scraper tests pass on the saved pages, including
+a missing price and an out-of-stock product.
+
+### Phase 7: Dashboard
+Streamlit and Plotly, with four pages:
+1. **Overview:** revenue, profit, stock-out days, margin warnings.
+2. **Price recommendations:** current and suggested price, competitor price, reason; filter and
+   download.
+3. **Product detail:** sales and price history, 7-day forecast, demand and profit curves with
+   limits, sliders for limits.
+4. **Model and data quality:** model comparison, noise limit, elasticity intervals, cleaning log.
+
+The footer says the data is simulated.
+**Gate:** every page opens without errors and changing a limit updates the recommendation.
+
+### Phase 8: Packaging and report
+- `docker compose up` starts the API and dashboard with data already prepared.
+- README: what it is, a screenshot, quick start, results, limitations.
+- Report: problem, data, cleaning with scores, method, results, limits,
+  future work. Generate figures and tables from `reports/`.
+- Real-data check: run the forecast and elasticity code on the Kaggle orders themselves, for SKUs
+  with enough sales and at least 3 different prices. Report the result even if it is weak:
+  promotions are mixed with price there, so the elasticity cannot be fully trusted.
+- Wrong-assumption check: generate a second dataset with a different demand curve and report how
+  much the profit gain drops. Store it separately from the frozen dataset.
+**Gate:** a fresh clone runs using only the README, and each number in the report matches a file
+in `reports/`.
+
+### Phase 9: Viva and submission
+- A 5-minute demo: messy CSV, cleaning score, model comparison, one product's profit curve, one
+  HOLD case, API call.
+- Screen-record the demo in case something fails.
+- Everyone in the group practises these questions:
+  1. Why not maximise revenue?
+  2. Why is a random train/test split wrong here?
+  3. Why are stock-out days not zero demand?
+  4. Why did the naive elasticity come out wrong?
+  5. Why does the best forecaster not always give the best prices?
+  6. Which parts of the data are real, measured and assumed?
+  7. How do you know two stores are selling the same product?
+
+## 5. Main risks
+
+| Risk | Response |
+|---|---|
+| Instructor requires real data | Ask today. If refused, use the Kaggle orders as the main dataset and drop the cost-based parts |
+| A store blocks the scraper or changes its page | Use saved pages, switch to another store. Never bypass a block |
+| Kaggle category is too thin | Combine related categories and say so |
+| Phase 1B grows too large | Limit it to Sunday. Finish all file types before adding rare errors |
+| Examiner calls the study circular | Real calibration, held-out realism test, sealed truth, frozen simulator, wrong-assumption check |
+| Results look weak | Show baselines, noise limit and perfect-knowledge limit side by side |
+| Laptop fails | Push to a private GitHub repo after every phase |
+
+## 6. Limitations to state in the report
+
+1. Only a few days of real competitor prices exist, so real price changes cannot be studied.
+2. Competitors do not react to our prices.
+3. Products are priced one at a time. Substitutes and bundles (mouse with mouse pad) are ignored.
+4. Elasticity is constant over time. New products with few price changes get HOLD.
+5. This is a prototype: no login, monitoring, automatic retraining or live POS link.
