@@ -1,8 +1,11 @@
-# Values we chose ourselves for the simulated shop. Everything here is ASSUMED.
+# Values we chose ourselves for the simulated shop. Everything here is ASSUMED unless a comment
+# says "interview" (told by the shopkeeper) or names an entry of calibration.yaml.
 # Holds the true elasticities: only simulate, evaluate and tests may read this file (rule 1).
 # Frozen at the end of Phase 1B (rule 2).
-items_per_day: 18          # counter plus online
-counter_share: 0.60
+frozen: false              # true = `generate` will not replace existing raw files
+
+items_per_day: 18          # interview: COMPLETED sales, counter plus online
+counter_share: 0.60        # of completed units
 
 # Matching margin is always 1 / |elasticity|, so it is not stored.
 categories:
@@ -15,6 +18,9 @@ categories:
   fans:        {skus: 5,  unit_share: 0.07, elasticity: -2.8}
   ram:         {skus: 5,  unit_share: 0.07, elasticity: -4.0}
 
+product_choice:
+  price_quantiles: [0.10, 0.90]   # skip the cheapest and dearest models of each category
+
 # Cost multiplier at the end of the simulation, compared with before the shock.
 supply_shock:
   start_date: 2025-10-01
@@ -22,8 +28,80 @@ supply_shock:
   final_cost_multiplier: {ram: 2.25, usb_drives: 1.30}
   market_price_elasticity: -0.5   # demand response when the whole market gets dearer
 
-# Which measured rates in calibration.yaml each channel uses. Online is cash on delivery.
-# Counter sales are paid on the spot, so they have none.
+# Counter sales have no cancellations. Their returns are a separate rate.
 order_outcome_rates:
-  online: {cancelled: cancelled_rate_cod, refunded_or_returned: refunded_or_returned_rate_cod}
-  counter: {}
+  online:
+    cancelled: cancelled_rate_cod   # measured, about 12%
+    refused_or_returned: 0.05       # assumed: between the interview and Kaggle (28% on COD)
+    refused_share: 0.5              # of those, refused at the door; the rest come back later
+  counter:
+    returned: 0.01                  # interview
+
+demand:
+  sku_elasticity_sd: 0.15
+  channel_elasticity_factor: {counter: 0.90, online: 1.15}   # online buyers compare prices more
+  competitor_elasticity: 0.8
+  dear_gap: 1.10                    # above this x the cheapest competitor ...
+  dear_extra_elasticity: -1.5       # ... demand falls faster
+  dispersion: 4                     # negative binomial, shared by both channels on a day
+  popularity_sd: 0.6                # spread of best and slow sellers inside a category
+  popularity_price_power: -0.5      # cheaper models sell more
+  trend: {weekly_memory: 0.97, weekly_sd: 0.035, category_weekly_sd: 0.025}
+  category_trend_follows: {mouse_pads: mice}
+  expected_stockout_loss: 0.05      # only used to aim at items_per_day
+
+season:
+  weekday_counter: {Mon: 1.0, Tue: 0.95, Wed: 0.95, Thu: 1.0, Fri: 0.75, Sat: 1.15, Sun: 1.20}
+  peak_months: [8, 9]
+  peak_factor: 1.5                  # interview, both channels
+  # Kaggle months are used online only, outside the peak. At full strength June (1.37) comes too
+  # close to the interview's peak, so they are pulled halfway to 1.
+  online_month_strength: 0.5
+  salary_days: {last_day: 5, factor: 1.15}
+  wedding_months: {months: [11, 12, 1, 2], factor: 1.05}
+  ramadan_factor: {counter: 0.88, online: 1.0}
+  eid:
+    days_before: 14
+    days_after: 5                   # after reopening: children spend their Eid money
+    before: {default: 1.30, mice: 1.45, controllers: 1.60}
+    after: {default: 1.0, mice: 1.30, controllers: 1.40}
+  category_months:
+    fans: {months: [5, 6, 7, 8], factor: 1.45}
+    controllers: {months: [6, 7, 8, 12], factor: 1.25}
+  online_sale_day_factor: 3         # dates are in calendar.yaml; Kaggle: 40 days a year at 6 times
+
+prices:
+  shop_change_days: [10, 35]
+  shop_deviation_sd: 0.05           # two independent deviations make changes of about 7%
+  mispricing: {sd: 0.08, limit: 0.15}
+  eid_rise: [0.03, 0.07]
+  competitor_change_days: [15, 45]
+  competitor_deviation_sd: 0.035
+  cost_steps: {count: 5, size: [0.01, 0.04]}   # exchange rate, same dates for every product
+  shop_lag_days: 21                 # prices follow cost late
+  market_lag_days: 7
+  minimum_markup: 1.02              # never list below this x cost
+
+shop:
+  same_line_chance: 0.15            # a further unit joins an existing line
+  same_bill_chance: 0.20            # a further line joins the previous bill
+  bargain_share: 0.35               # counter bills with a bargain
+  bargain_depth: [0.02, 0.07]
+  counter_payments: {CASH: 0.72, JAZZCASH: 0.12, EASYPAISA: 0.10, CARD: 0.06}
+  salesmen: {S1: 0.4, S2: 0.3, S3: 0.2, S4: 0.1}
+  customer_tokens: 4000
+  return_after_days: [1, 10]        # counter
+  cancel_after_days: [0, 3]
+  refuse_after_days: [3, 8]
+  online_return_after_days: [6, 16]
+  deliver_after_days: [2, 6]
+  stock:
+    stockouts_per_sku: [3, 6]       # late deliveries over the two years
+    cover_days: 45                  # order size in days of average demand
+    safety_days: 12
+    minimum_order: 4
+    lead_days: [3, 8]
+    late_days_after_empty: [3, 14]
+
+# Competitors in the simulated history. The real store behind each letter is never written to raw.
+competitors: {A: techarc, B: techmatched, C: junaidtech}

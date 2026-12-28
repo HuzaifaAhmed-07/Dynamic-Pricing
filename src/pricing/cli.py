@@ -27,11 +27,17 @@ def run_calibrate() -> None:
     run()
 
 
+def run_generate() -> None:
+    from pricing.simulate.run import run
+
+    run()
+
+
 # In pipeline order, which is also the order used by `all`.
 COMMANDS: dict[str, Command] = {
     "scrape": Command("collect today's competitor prices", "1A", run_scrape),
     "calibrate": Command("measure demand patterns on the reference orders", "1A", run_calibrate),
-    "generate": Command("simulate the shop and write data/raw", "1B"),
+    "generate": Command("simulate the shop and write data/raw", "1B", run_generate),
     "clean": Command("turn data/raw into data/clean", "2"),
     "features": Command("build the feature table", "3"),
     "train": Command("train the forecast and elasticity models", "4"),

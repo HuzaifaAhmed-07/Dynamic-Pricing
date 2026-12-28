@@ -44,7 +44,23 @@ category, number of rows, and method. Any value we chose ourselves is marked `as
   them included. The size of the Eid effect in our simulator is `assumed`.
 - **Cancelled** and **refunded/returned** are two separate rates, each given for sale days and for
   normal days. They apply to **online orders only, never to counter sales**. Our online shop is
-  cash on delivery, so the simulator uses the rates measured on COD orders.
+  cash on delivery, so we look at the rates measured on COD orders.
+
+### Shopkeeper interview (figures supplied by the project owner, 28 Dec 2026)
+Where the interview and Kaggle disagree, **the interview wins**:
+| Value | Used in the simulator | Kaggle | Status |
+|---|---|---|---|
+| Items a day | 18 **completed** sales; orders placed are higher | none | interview |
+| Online cancelled | 12% | 12% on COD | measured |
+| Online refused or returned | 5% | 28% on COD | assumed: between the interview and Kaggle |
+| Counter returns | 1% of counter lines | none | interview |
+| August and September | 1.5 times a normal month, both channels | 0.94 and 0.65 | interview |
+| Other months, counter | flat | not used | interview |
+| Other months, online | Kaggle months at half strength | full strength | June at full strength (1.37) would rival the peak |
+| Online sale days | 12 a year at 3 times normal | 40 a year at 6 times | assumed |
+| Payment | cash on delivery only | 34% COD | assumed; left out of the realism test |
+
+`reports/realism.csv` reports each of these gaps.
 
 ### Realism test
 Split the measured statistics into two groups **before** simulating:
@@ -85,10 +101,12 @@ Corruption must be a separate step from simulation.
 
 - A gaming accessories shop with an invented name. **60 real product models in
   8 categories**, 1 Dec 2024 to 30 Nov 2026 (730 days).
+- The 60 products were chosen once and are saved in `config/shop_products.csv`, which is in git. The
+  daily scrape can change the matches, so they are never chosen again.
 - **Choose the 60 products only from `data/clean/competitor_matches.csv`.** Models dropped for a
   price gap over 1.7 times, and used, open box or refurbished items, are already gone from it.
 - Two channels: counter (about 60% of units) and online COD (about 40%).
-- **18 items a day in total, counter plus online**, so about 13,000 units over the two years: about
+- **18 completed sales a day in total, counter plus online**, so about 13,000 units over the two years: about
   11 a day at the counter and 7 online. Roughly 75% of SKU-days have zero sales (an estimate, not
   a target), which is normal for a small shop.
 - Values we chose ourselves are in `config/simulator.yaml`, all marked `assumed`. Only `simulate`,
@@ -158,7 +176,8 @@ generator:
 | Eid ul Adha | 7 Jun | 27 May |
 
 Also include: shorter Friday hours, closure on Eid days, wedding season (Nov to Feb), a
-start-of-month salary effect, 14 August, and 11.11 sales.
+start-of-month salary effect, 14 August, and 11.11 sales. Closed days and online sale days are listed
+in the calendar file, so the models may use them.
 
 ### Stock
 Reorder by simple rules with late deliveries, giving 3 to 6 stock-outs per SKU over two years.
@@ -215,7 +234,7 @@ Set the rates in `config/mess.yaml`.
 ### Shop process
 | Problem | Rate |
 |---|---|
-| Returns as negative quantity, half with no link to the original bill | 2% |
+| Counter returns as negative quantity, half with no link to the original bill | 1% |
 | Voided bills kept, followed by a corrected copy | 0.7% |
 | Exact duplicates from overlapping month exports | 1 to 2 days in 5 files |
 | Power cut: bills entered the next morning with the wrong date | 12 days |
@@ -226,7 +245,7 @@ Set the rates in `config/mess.yaml`.
 | Problem | Rate |
 |---|---|
 | Online timestamps in UTC while the POS is in Pakistan time | All |
-| Online orders cancelled, or refunded/returned (two rates, by sale and normal day), status updated days later | From calibration |
+| Online orders cancelled, or refunded/returned (two rates, by sale and normal day), status updated days later | 12% and 5%, see section 0 |
 | Online titles differ from POS item names | All |
 | Negative stock, and jumps after stock-takes | 3% of rows |
 | Competitor snapshots missing on some days | 10% |

@@ -61,11 +61,18 @@ def test_missing_config_is_a_clear_error():
         load_config("nope")
 
 
-def test_cod_rates_are_used_for_online_orders_only():
+def test_online_outcome_rates():
     rates = load_config("simulator")["order_outcome_rates"]
-    assert rates["counter"] == {}
-    assert set(rates["online"]) == {"cancelled", "refunded_or_returned"}
-    calibration = load_config("calibration")
-    for name in rates["online"].values():
-        assert name.endswith("_cod")
-        assert calibration[name]["group"] == "fitted"
+    assert rates["counter"] == {"returned": 0.01}
+    measured = load_config("calibration")[rates["online"]["cancelled"]]
+    assert measured["group"] == "fitted"
+    assert measured["value"]["normal_days"] == pytest.approx(0.12, abs=0.005)
+    assert rates["online"]["refused_or_returned"] == 0.05
+
+
+def test_sale_days_are_in_the_calendar_and_never_on_closed_days():
+    calendar = load_config("calendar")
+    sale_days = calendar["online_sale_days"]
+    assert [sum(d.year == year for d in sale_days) for year in (2025, 2026)] == [12, 12]
+    assert date(2025, 11, 11) in sale_days
+    assert not set(sale_days) & set(calendar["closed_days"])
