@@ -109,6 +109,8 @@ def find_violations(
         line = getattr(node, "lineno", "?")
         if any("truth" in text.lower() for text in texts + modules):
             found.append(f"line {line}: mentions the answer key")
+        elif any(re.search(r"(^|/)simulator(\.yaml)?$", text) for text in texts):
+            found.append(f"line {line}: reads the simulator's true parameters")
         elif not may_import_sealed and any(is_sealed_module(m) for m in modules):
             found.append(f"line {line}: uses a sealed package")
         elif not may_build_data_paths and reaches_whole_data_folder(node):
@@ -164,6 +166,8 @@ def test_only_sealed_packages_reach_truth():
         "import pricing.evaluate as e",
         'importlib.import_module("pricing.simulate")',
         "folder = paths.TRUTH_DIR",
+        'load_config("simulator")',
+        'open("config/simulator.yaml")',
         "import pricing\npricing.simulate.world.load()",
         '(ROOT / "data").rglob("*.parquet")',
         'Path("data").rglob("*.csv")',

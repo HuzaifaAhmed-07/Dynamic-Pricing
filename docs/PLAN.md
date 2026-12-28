@@ -22,6 +22,10 @@ A throwaway simulation (120 SKUs, 730 days, 3 random seeds, about 70,000 units, 
 to move up to 15%) gave these results. Use them for guidance only
 and measure everything again on the real build.
 
+**Scope change, 28 Dec 2026:** the shop now has 60 SKUs and 18 items a day, about 13,000 units. That
+is about one fifth of the prototype's sales, so expect **more noise** than the error figures below.
+A rough estimate of the noise limit is 54% per product per week and over 100% per day.
+
 1. **Maximising revenue is the wrong target.** In an earlier run at a larger shop's volume, it
    pushed 100% of products to the lowest allowed price and *reduced* profit by 5% to 10%, even
    with perfect knowledge of demand. When demand is elastic, a cheaper price always brings more
@@ -74,7 +78,7 @@ never train.
 Docker polish, API extras. **Never cut** calibration, the realism test, data mess, cleaning score, time-based
 validation, model comparison or the statement that data is simulated.
 
-**Two working stores are enough.** Add JunaidTech only if both work by Sunday night.
+**Two working stores are enough** to pass the gate. Add JunaidTech once both work.
 
 ## 4. Phases
 
@@ -87,22 +91,23 @@ Build: `git init`, `uv` project on Python 3.11, folder structure, config files, 
 
 ### Phase 1A: Real prices and calibration
 **Scraper**
-- One adapter per store using `requests` and BeautifulSoup. Build in this order. Page structure
-  was checked in a browser on 27 Dec 2026, but not with a script.
-- **1. Techarc** (`techarc.pk`): plain numbered pages, for example
-  `/mouse/page/2/?per_page=25`. Other categories: `/keyboards/`, `/mouse-pads-mats/`,
-  `/audio-video-devices/headsets/`, `/controllers/`, `/gaming-combo/`,
-  `/gaming-furniture-decoration/gaming-chairs/`. Shows sale and old price. No stock label, so
-  record stock as unknown. A page past the last one returns 404: treat that as the end.
+- Categories: mouse pads, mice, controllers, RAM, USB drives, keyboards, headsets and fans, from
+  each store where they exist.
+- One adapter per store using `requests` and BeautifulSoup. Build in this order.
+- **1. Techarc** (`techarc.pk`): plain numbered pages, for example `/mouse/page/2/?per_page=25`.
+  Also `/keyboards/`, `/mouse-pads-mats/`, `/audio-video-devices/headsets/`, `/controllers/`.
+  Shows sale and old price. No stock label, so record stock as unknown. A page past the last one
+  returns 404: treat that as the end.
 - **2. TechMatched** (`techmatched.pk`): numbered pages, for example
-  `/product-category/gaming-mouse/page/2/`, 12 products each. Shows stock status and sale price.
+  `/product-category/gaming-peripherals/gaming-mouse/page/2/`, 12 products each. Shows stock status and sale price.
+- Take the missing category addresses (RAM, USB drives, fans) from each store's own menu.
 - **3. JunaidTech** (`junaidtech.pk`), after 1 and 2 work. Listing pages show only 15 products;
   "Load More" calls a private API on another domain (`frontapi.mywebx.pk`). **Do not use that
   API**: it is undocumented and can change. Use this route instead:
   1. Download `https://www.junaidtech.pk/sitemap.xml` once and keep the `/product/` links.
-  2. Match link text against the models already found in stores 1 and 2. Keep at most 150.
+  2. Match link text against the models already found in stores 1 and 2. Keep at most 100.
   3. Fetch only those product pages once a day. They show price, stock, brand and part number.
-  At 3 seconds each, 150 pages take about 8 minutes. Links in the sitemap may be dead: skip 404s.
+  At 3 seconds each, 100 pages take about 5 minutes. Links in the sitemap may be dead: skip 404s.
 - **4. CZone** (`czone.com.pk`), backup if another store fails. Its listings also load more items
   dynamically, but brand pages such as `/mouse-attack-shark-pakistan-pt.702.aspx` and its
   sitemap give another way in. Same product-page method as JunaidTech.
@@ -111,26 +116,31 @@ Build: `git init`, `uv` project on Python 3.11, folder structure, config files, 
 - The scraper is an ordinary Python script. Claude writes and fixes it, but must not read the
   pages itself every day.
 - First task: fetch **one** listing page from store 1 and store 2 with `requests` and print 5
-  products. If a store answers 403 or a challenge page, do not work around it. Use another store.
+  products. **Stop and show them before building the adapters.** If a store answers 403 or a challenge page, do not work around it. Use another store.
 - Match the same model across stores by brand and model code (such as `M711`), then fuzzy name.
   Treat colour variants as one model, but never mix versions: `Haste 2`, `Haste 2 Core` and
   `Haste 2 Pro` are different products.
 - Before writing each adapter: read the store's robots.txt and terms page. If either forbids
   automated collection, drop that store and choose another.
 - Collect only product name, brand, price, stock, URL and time. At most 1 request every 3
-  seconds, once a day, with a clear user agent. Listing pages only, plus up to 150 product pages
+  seconds, once a day, with a clear user agent. Listing pages only, plus up to 100 product pages
   for stores 3 and 4. No login. If blocked, stop.
+- **Track completion per store.** Save a store's file only when all its pages finish. A failed store
+  saves nothing and can be retried the same day; finished stores are not fetched again. A block
+  (403 or challenge page) is not retried.
+- Record how many stores sell each model (`n_stores`). One competitor price is enough for a SKU.
 - Save a small set of HTML pages as test fixtures and as the demo backup. Keep them out of any
   public repo.
 
 **Calibration**
 - If the Kaggle file is missing from `data/reference/`, stop and ask me for it. Never invent
   calibration values.
-- Load the file, clean it, and write `config/calibration.yaml`
+- Load the file, clean it, keep the Computing category, measure as described in section 0 of the
+  spec, and write `config/calibration.yaml`
   with the statistics in section 0 of the spec.
 
-**Gate:** at least 300 real products saved from 2 stores; at least 40 models matched between
-them with 20 matches checked by hand; every calibration value has a source and row count; the
+**Gate:** at least 300 real products saved from 2 stores; at least 25 models found in
+at least 2 stores, with 20 of them checked by hand; every calibration value has a source and row count; the
 scraper runs again tomorrow with one command. **Run it once every day until submission.**
 
 ### Phase 1B: Simulated dataset
@@ -184,6 +194,8 @@ T+7 unchanged.
 **B. Elasticity**
 - Poisson regression per category: SKU effects, log price, log competitor price, weekday,
   month and events. Cluster standard errors by SKU.
+- **Leave RAM out**: its price moved with one supply shock (`excluded_categories` in
+  `config/settings.yaml`). RAM sales are still forecast, and their error is shown separately.
 - Pull noisy SKU estimates towards the category mean.
 - Compare three versions: naive (price only), controlled, and the slope implied by the Random
   Forest. This shows the pre-Eid trap.
@@ -198,7 +210,8 @@ Search a price grid for the highest (price - cost) x demand x delivered share, w
 share is the part of orders not cancelled or returned (estimated per channel). Subject to:
 - minimum margin (default 10%);
 - no price cut when stock covers less than 7 days of forecast demand;
-- maximum gap from the median competitor (default 15%);
+- maximum gap from the median competitor (default 15%); with one competitor, use that price; with
+  none, skip this limit and say so;
 - maximum change per update (default 10%);
 - the price range seen in history, so we never extrapolate;
 - local rounding (to Rs. 10, or Rs. 50 above Rs. 5,000).
@@ -206,9 +219,10 @@ share is the part of orders not cancelled or returned (estimated per channel). S
 Return the price, expected change, which limits were active and a plain reason. Return **HOLD**
 if no price satisfies all limits, if evidence is weak (few price changes or a wide interval),
 or if the expected gain is under 0.5%.
+RAM always returns HOLD with the reason "supply price shock".
 
 Evaluate against truth: keep current price, cost plus fixed markup, Random Forest sweep, our
-engine, and perfect knowledge. Report profit, revenue and share of prices at a limit. Repeat
+engine, and perfect knowledge. Every method keeps RAM at its current price. Report profit, revenue and share of prices at a limit. Repeat
 over 5 seeds in a separate folder without changing the frozen dataset.
 **Gate:** no limit is ever violated (property test on random inputs); mean true profit is above
 "keep current price". Report the share of the possible gain captured, whatever it is.
@@ -266,7 +280,8 @@ in `reports/`.
 |---|---|
 | Instructor requires real data | Ask today. If refused, use the Kaggle orders as the main dataset and drop the cost-based parts |
 | A store blocks the scraper or changes its page | Use saved pages, switch to another store. Never bypass a block |
-| Kaggle category is too thin | Combine related categories and say so |
+| Too few real SKUs sell at our volume | Compare at category-day level and say so (`DATA_SPEC.md`, section 0) |
+| Small categories give noisy elasticities | Show intervals, return HOLD when evidence is weak, report it honestly |
 | Phase 1B grows too large | Limit it to Sunday. Finish all file types before adding rare errors |
 | Examiner calls the study circular | Real calibration, held-out realism test, sealed truth, frozen simulator, wrong-assumption check |
 | Results look weak | Show baselines, noise limit and perfect-knowledge limit side by side |
@@ -274,8 +289,13 @@ in `reports/`.
 
 ## 6. Limitations to state in the report
 
-1. Only a few days of real competitor prices exist, so real price changes cannot be studied.
-2. Competitors do not react to our prices.
-3. Products are priced one at a time. Substitutes and bundles (mouse with mouse pad) are ignored.
-4. Elasticity is constant over time. New products with few price changes get HOLD.
-5. This is a prototype: no login, monitoring, automatic retraining or live POS link.
+1. Sales are simulated. The project shows that the method works, not that it would raise a real
+   shop's profit. That would need a live price trial.
+2. We wrote both the simulator and the model. Section 5 lists how we reduce this problem; it is
+   not fully removed.
+3. Only a few days of real competitor prices exist, so real price changes cannot be studied.
+4. Competitors do not react to our prices. Some products have only one competitor price.
+   RAM is forecast but not priced, because its supply shock hides the effect of price.
+5. Products are priced one at a time. Substitutes and bundles (mouse with mouse pad) are ignored.
+6. Elasticity is constant over time. New products with few price changes get HOLD.
+7. This is a prototype: no login, monitoring, automatic retraining or live POS link.

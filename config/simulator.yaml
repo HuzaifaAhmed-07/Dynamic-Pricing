@@ -1,0 +1,23 @@
+# Values we chose ourselves for the simulated shop. Everything here is ASSUMED.
+# Holds the true elasticities: only simulate, evaluate and tests may read this file (rule 1).
+# Frozen at the end of Phase 1B (rule 2).
+items_per_day: 18          # counter plus online
+counter_share: 0.60
+
+# Matching margin is always 1 / |elasticity|, so it is not stored.
+categories:
+  mouse_pads:  {skus: 10, unit_share: 0.24, elasticity: -2.2}
+  mice:        {skus: 12, unit_share: 0.24, elasticity: -3.4}
+  headsets:    {skus: 8,  unit_share: 0.11, elasticity: -3.2}
+  keyboards:   {skus: 8,  unit_share: 0.10, elasticity: -3.6}
+  usb_drives:  {skus: 6,  unit_share: 0.10, elasticity: -3.0}
+  controllers: {skus: 6,  unit_share: 0.07, elasticity: -4.0}
+  fans:        {skus: 5,  unit_share: 0.07, elasticity: -2.8}
+  ram:         {skus: 5,  unit_share: 0.07, elasticity: -4.0}
+
+# Cost multiplier at the end of the simulation, compared with before the shock.
+supply_shock:
+  start_date: 2025-10-01
+  end_date: 2026-11-30
+  final_cost_multiplier: {ram: 2.25, usb_drives: 1.30}
+  market_price_elasticity: -0.5   # demand response when the whole market gets dearer

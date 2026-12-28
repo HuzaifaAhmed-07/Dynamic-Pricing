@@ -1,0 +1,98 @@
+from datetime import date
+
+import pytest
+
+from pricing.scrape import run
+from pricing.scrape.fetch import Blocked, PageNotFound, StoreUnavailable
+from pricing.scrape.parse import ListingPage, Product
+
+DAY = date(2026, 12, 28)
+
+
+@pytest.fixture(autouse=True)
+def temporary_folders(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    monkeypatch.setattr(run, "LIVE_DIR", tmp_path / "live")
+    monkeypatch.setattr(run, "SAVED_PAGES_DIR", tmp_path / "pages")
+
+
+def row(name="A"):
+    return run.make_row(
+        "techarc", "mice", Product(name=name, url=f"https://t.test/{name}", price=1)
+    )
+
+
+def fail(error):
+    def collect():
+        raise error
+
+    return collect
+
+
+def test_finished_store_is_saved_once():
+    assert run.finish_store("techarc", DAY, lambda: [row()])
+    assert run.snapshot_path("techarc", DAY).read_text(encoding="utf-8").count("\n") == 2
+    # A second run the same day must not visit the store again.
+    assert run.finish_store("techarc", DAY, fail(AssertionError("visited again")))
+
+
+def test_failed_store_saves_nothing_and_can_be_retried():
+    assert not run.finish_store("techarc", DAY, fail(StoreUnavailable("timeout")))
+    assert not run.snapshot_path("techarc", DAY).exists()
+    assert run.finish_store("techarc", DAY, lambda: [row()])
+
+
+def test_blocked_store_is_not_retried_the_same_day():
+    assert not run.finish_store("techarc", DAY, fail(Blocked("403")))
+    assert not run.finish_store("techarc", DAY, lambda: [row()])
+    assert run.finish_store("techarc", date(2026, 12, 29), lambda: [row()])
+
+
+def test_one_failing_store_does_not_stop_the_other(monkeypatch):
+    def scrape(store, settings, fetcher):
+        if store == "techarc":
+            raise StoreUnavailable("timeout")
+        return [row()]
+
+    monkeypatch.setattr(run, "scrape_listing_store", scrape)
+    monkeypatch.setattr(run, "now", lambda: run.datetime(2026, 12, 28))
+    assert run.run() == 1
+    assert run.snapshot_path("techmatched", DAY).exists()
+    assert not run.snapshot_path("techarc", DAY).exists()
+
+
+class FakeAdapter:
+    """Three pages; the third does not exist."""
+
+    @staticmethod
+    def page_path(path, page):
+        return f"{path}{page}"
+
+    @staticmethod
+    def parse_listing(html):
+        name = html.decode()
+        products = [] if name == "empty" else [Product(name=name, url=name, price=1)]
+        return ListingPage(products, last_page=3)
+
+
+def test_listing_store_reads_until_the_last_page(monkeypatch):
+    class Fetcher:
+        def get(self, path):
+            if path.endswith("3"):
+                raise PageNotFound(path)
+            return path.encode()
+
+    monkeypatch.setitem(run.ADAPTERS, "techarc", FakeAdapter)
+    settings = {"categories": {"mice": "/m/", "fans": None}}
+    rows = run.scrape_listing_store("techarc", settings, Fetcher())
+    assert [r["name"] for r in rows] == ["/m/1", "/m/2"]
+
+
+def test_empty_page_means_the_layout_changed(monkeypatch):
+    class Fetcher:
+        def get(self, path):
+            return b"empty"
+
+    monkeypatch.setitem(run.ADAPTERS, "techarc", FakeAdapter)
+    with pytest.raises(StoreUnavailable):
+        run.scrape_listing_store("techarc", {"categories": {"mice": "/m/"}}, Fetcher())

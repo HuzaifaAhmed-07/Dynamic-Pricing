@@ -26,6 +26,36 @@ def test_calendar_matches_the_spec():
     }
 
 
+def test_shop_matches_the_spec():
+    settings, simulator = load_config("settings"), load_config("simulator")
+    categories = simulator["categories"]
+    assert set(categories) == set(settings["categories"])
+    assert len(categories) == 8
+    assert sum(c["skus"] for c in categories.values()) == 60
+    assert sum(c["unit_share"] for c in categories.values()) == pytest.approx(1)
+    top_two = sorted(categories, key=lambda name: -categories[name]["unit_share"])[:2]
+    assert set(top_two) == {"mice", "mouse_pads"}
+    assert all(c["elasticity"] < -1 for c in categories.values())  # margin = 1/|e| below 100%
+    assert simulator["items_per_day"] == 18
+
+
+def test_ram_is_excluded_from_pricing_because_of_the_shock():
+    assert load_config("settings")["excluded_categories"] == {"ram": "supply price shock"}
+    multiplier = load_config("simulator")["supply_shock"]["final_cost_multiplier"]
+    assert 2 <= multiplier["ram"] <= 2.5
+    assert 1 < multiplier["usb_drives"] < multiplier["ram"]
+
+
+def test_scraper_covers_the_shop_categories_politely():
+    scrape = load_config("scrape")
+    assert scrape["min_seconds_between_requests"] >= 3
+    assert scrape["stores"]["junaidtech"]["max_product_pages"] <= 100
+    for store in ("techarc", "techmatched"):
+        assert set(scrape["stores"][store]["categories"]) == set(
+            load_config("settings")["categories"]
+        )
+
+
 def test_missing_config_is_a_clear_error():
     with pytest.raises(FileNotFoundError, match="nope.yaml"):
         load_config("nope")

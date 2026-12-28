@@ -3,7 +3,14 @@ name = "pricing"
 version = "0.1.0"
 description = "Demand forecasting and price recommendation on simulated shop data"
 requires-python = ">=3.11,<3.12"
-dependencies = ["pyyaml>=6.0"]
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "pandas>=3.1.2",
+    "protego>=0.7.0",
+    "pyyaml>=6.0",
+    "rapidfuzz>=4.0.1",
+    "requests>=2.34.2",
+]
 
 [dependency-groups]
 dev = ["pytest>=8.0", "ruff>=0.8"]

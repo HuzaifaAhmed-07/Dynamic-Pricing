@@ -12,12 +12,18 @@ class Command:
 
     help: str
     phase: str
-    run: Callable[[], None] | None = None
+    run: Callable[[], int | None] | None = None  # returns an exit code, None means success
+
+
+def run_scrape() -> int:
+    from pricing.scrape.run import run
+
+    return run()
 
 
 # In pipeline order, which is also the order used by `all`.
 COMMANDS: dict[str, Command] = {
-    "scrape": Command("collect today's competitor prices", "1A"),
+    "scrape": Command("collect today's competitor prices", "1A", run_scrape),
     "calibrate": Command("measure demand patterns on the reference orders", "1A"),
     "generate": Command("simulate the shop and write data/raw", "1B"),
     "clean": Command("turn data/raw into data/clean", "2"),
@@ -51,7 +57,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     for name in names:
-        COMMANDS[name].run()
+        code = COMMANDS[name].run() or 0
+        # An unreachable store must not stop the rest of the pipeline.
+        if code and not (chosen == "all" and name == "scrape"):
+            return code
     return 0
 
 

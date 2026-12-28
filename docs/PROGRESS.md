@@ -3,7 +3,7 @@
 | Phase | Status | Gate |
 |---|---|---|
 | 0 Setup | Done, 28 Dec 2026 | Passed |
-| 1A Real prices and calibration | Next | |
+| 1A Real prices and calibration | In progress: docs and config updated, no scraping yet | |
 | 1B Simulated dataset | | |
 | 2 Cleaning | | |
 | 3 Exploration and features | | |
@@ -31,12 +31,20 @@
   Write "answer key" instead.
 
 **Notes for later phases**
-- 1B: keep the simulator's true parameters (elasticities above all) out of reach of the models.
-  The test does not yet cover a config file that holds them, so extend it when that file exists.
+- 1B: the simulator's true parameters are in `config/simulator.yaml`. The rule 1 test stops other
+  code from reading it.
 - 4: metrics shared with training, such as WAPE, must live in `models`, not `evaluate`.
 - `*.html` is ignored everywhere, so saved store pages cannot be committed by accident.
 
+## Phase 1A: decisions so far (28 Dec 2026)
+- Shop is now 60 SKUs in 8 categories and 18 items a day. RAM is forecast but never priced.
+- Match gate lowered from 40 to 25 models found in at least 2 stores, because of the smaller range.
+- Calibration uses Computing only, with sale spikes measured separately.
+- Volume-matched realism test written into `DATA_SPEC.md` before any simulation.
+
 ## Open issues
+- With about 13,000 units, forecasts and elasticities will be noisier than in the first plan,
+  most of all for fans and controllers.
 - Work started on 28 Dec, about one day behind the schedule in `PLAN.md`.
 - Instructor approval for simulated data: not confirmed yet.
 - Docker was not found on the development laptop. It is needed for Phase 8.

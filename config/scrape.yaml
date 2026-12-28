@@ -1,0 +1,39 @@
+# Polite scraping, see rule 8 in CLAUDE.md.
+min_seconds_between_requests: 3
+user_agent: "pricing-student-project/0.1 (university coursework; one visit per day)"
+
+# Addresses come from each store's own menu (28 Dec 2026).
+# null = no such category found in the menu.
+stores:
+  techarc:
+    base_url: https://techarc.pk
+    method: listing_pages
+    categories:
+      mouse_pads: /mouse-pads-mats/
+      mice: /mouse/
+      headsets: /audio-video-devices/headsets/
+      keyboards: /keyboards/
+      controllers: /controllers/
+      ram: /ram-memory-modules/
+      usb_drives: /usb-flash-drives/
+      fans: null
+  techmatched:
+    base_url: https://techmatched.pk
+    method: listing_pages
+    categories:
+      mice: /product-category/gaming-peripherals/gaming-mouse/
+      mouse_pads: null
+      headsets: /product-category/gaming-peripherals/headphones/
+      keyboards: /product-category/gaming-peripherals/gaming-keyboards/
+      controllers: null
+      ram: /product-category/rams/
+      usb_drives: null
+      fans: /product-category/fans-kits/
+  junaidtech:
+    base_url: https://www.junaidtech.pk
+    method: sitemap_product_pages   # never its private API
+    max_product_pages: 100
+
+matching:
+  min_models_in_two_stores: 25
+  hand_checked: 20
