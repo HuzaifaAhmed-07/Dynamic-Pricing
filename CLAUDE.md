@@ -29,8 +29,8 @@ Must work on Windows, macOS and Linux: use `pathlib`, no Makefile, no shell-only
 3. **`data/raw/` is read-only** after generation. Cleaning writes to `data/clean/`.
 4. **No silent row drops.** Each cleaning step logs rows in, changed, removed and the reason
    to `reports/cleaning_log.csv`.
-5. **No random train/test splits.** Split by time only. The forecast horizon is 7 days, so
-   every sales-based feature uses data at least 7 days old.
+5. **No random train/test splits.** Split by time only. The forecast is for the next week, so
+   sales-based features use full past weeks only, up to the day before the target week.
 6. **A missing SKU-day is not automatically zero sales.** It is zero demand, out of stock,
    shop closed or a missing export. Classify it before modelling.
 7. **Report only numbers produced by code in this repo.** Prototype numbers in `docs/PLAN.md`
