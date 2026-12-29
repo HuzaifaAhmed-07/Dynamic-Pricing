@@ -317,6 +317,9 @@ The footer says the data is simulated.
     seed stay the same, so scenarios can be compared seed by seed. Data go to a separate folder.
   - Reported per method: average, worst and best seed and the number of seeds with a loss; and in how many
     seeds our engine beats cost plus and the Random Forest sweep.
+  - Change made during the run, before any result of B or C was seen: in C, seed 6 has a product whose demand
+    is too low for 3 to 6 stock-outs, and the simulator stopped. In B and C only, such a product now keeps
+    the attempt closest to that number. Seeds that had finished are not affected.
   - **B and C are run once and reported whatever they show. Nothing is tuned afterwards.**
   - Known before running: in B, a large negative error can bring cost close to the price, and the shop never
     lists below 1.02 x cost, so such a category may have few price changes. In C the line has slope e at the

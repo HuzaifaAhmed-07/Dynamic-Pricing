@@ -231,16 +231,25 @@ def run_shop(world: World, config: dict, calibration: dict, seed: int) -> Shop:
     for i, sku in enumerate(world.products["sku"]):
         both = pd.Series(sum(world.expected[c][:, i] for c in world.expected))
         usual = both.rolling(60, min_periods=1).mean().bfill().to_numpy()
+        nearest = None  # (distance from the wanted number of stock-outs, run)
         for attempt in range(MAX_TRIES):
             lines, table, purchases = simulate_product(
                 world.demand["counter"][:, i], world.demand["online"][:, i], usual,
                 world.closed, rates, config, stream(seed, "stock", i, attempt),
             )  # fmt: skip
             # Closed days do not end a stock-out.
-            if low <= spells(table[~world.closed, 4].astype(bool)) <= high:
+            count = spells(table[~world.closed, 4].astype(bool))
+            if low <= count <= high:
                 break
+            distance = max(low - count, count - high)
+            if nearest is None or distance < nearest[0]:
+                nearest = distance, (lines, table, purchases)
         else:
-            raise RuntimeError(f"{sku}: no run with {low} to {high} stock-outs")
+            if not world.scenario:
+                raise RuntimeError(f"{sku}: no run with {low} to {high} stock-outs")
+            # Wrong-assumption check only: demand can be too low for so many stock-outs.
+            print(f"seed {seed}, {sku}: {nearest[0]} away from {low} to {high} stock-outs")
+            lines, table, purchases = nearest[1]
         frame = pd.DataFrame(lines, columns=["day", "channel", "quantity", "outcome", "finished"])
         all_lines.append(frame.assign(sku=sku, product=i))
         stock = pd.DataFrame(table, columns=["opening", "in", "out", "closing", "short"])
