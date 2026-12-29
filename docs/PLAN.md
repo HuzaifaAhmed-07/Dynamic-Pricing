@@ -238,12 +238,22 @@ estimate has a 95% interval. Save models, metadata and metrics together.
 **Choices fixed on 29 Dec 2026, after Phase 4 and before any optimiser was run.**
 - The optimiser uses the **midpoint elasticities** (`controlled_midpoint`), although their average error
   missed the Phase 4 limit (0.547 against 0.5).
+- **One elasticity per category**, not per product. It matches the HOLD rule below, and the carry-forward
+  check exists only per category.
 - A run with the carry-forward elasticities is reported as a **sensitivity check only**. It never replaces
   the main result, whichever is better.
 - **HOLD** if any of these is true: the 95% interval of the category's elasticity reaches above -1; the
-  product has too few price changes (the limit is set in `config/` before the first run); the expected
-  gain is under 0.5%; the product is RAM; or no price satisfies all limits.
-- **Success** is true profit compared with keeping current prices.
+  product has fewer than 10 seen price changes; the expected gain is under 0.5%; the product is RAM; or
+  no price satisfies all limits. This also holds when the current price is outside a limit: it is moved
+  back inside only if that is expected to gain at least 0.5%.
+- **Success** is true profit compared with keeping current prices, both on the frozen dataset and on
+  average over 10 other seeds.
+- **Test:** each product in each of the final 9 weeks is a separate decision that starts from the last
+  price known on the forecast day. All methods share the same limits. True profit uses expected units
+  from the simulator's own formula and ignores stock-outs for every method.
+- The forecast bias found in the final 9 weeks is **not corrected**. Gains are shown as percentages first
+  and in rupees second.
+- No rule changes after true profit has been seen.
 
 Demand at a new price = forecast at current price x (new price / current price)^elasticity.
 Search a price grid for the highest (price - cost) x demand x delivered share, where delivered
@@ -261,8 +271,8 @@ in the cases fixed above.
 RAM always returns HOLD with the reason "supply price shock".
 
 Evaluate against truth: keep current price, cost plus fixed markup, Random Forest sweep, our
-engine, and perfect knowledge. Every method keeps RAM at its current price. Report profit, revenue and share of prices at a limit. Repeat
-over 5 seeds in a separate folder without changing the frozen dataset.
+engine, our engine with carry-forward elasticities (sensitivity check only), and perfect knowledge. Every method keeps RAM at its current price. Report profit, revenue and share of prices at a limit. Repeat
+over 10 seeds in a separate folder without changing the frozen dataset.
 **Gate:** no limit is ever violated (property test on random inputs); mean true profit is above
 "keep current price". Report the share of the possible gain captured, whatever it is.
 
