@@ -292,13 +292,22 @@ over 10 seeds in a separate folder without changing the frozen dataset.
 a missing price and an out-of-stock product.
 
 ### Phase 7: Dashboard
-Streamlit and Plotly, with four pages:
-1. **Overview:** revenue, profit, stock-out days, margin warnings.
-2. **Price recommendations:** current and suggested price, competitor price, reason; filter and
-   download.
-3. **Product detail:** sales and price history, 7-day forecast, demand and profit curves with
-   limits, sliders for limits.
-4. **Model and data quality:** model comparison, noise limit, elasticity intervals, cleaning log.
+Streamlit and Plotly. **`docs/DESIGN.md` is the source of truth** for pages, look, words and behaviour; it
+replaced the first page list of this plan on 29 Dec 2026. In short, four pages in a shop owner's order:
+1. **This week's prices:** how many prices to change and to hold, one table with reasons, filters, download.
+2. **Product:** profit curve with the allowed prices, the advice, sliders for three limits, a switch between
+   profit and revenue, sales, price history, forecast, and simulated and scraped competitor prices.
+3. **Does it work?** Scenarios A, B and C, forecast error with the noise limit, price sensitivity against the
+   truth, and what did not work.
+4. **How it works:** the pipeline, messy against clean data, cleaning scores, and what is real or assumed.
+
+- Dropped from the first page list, because the design has no place for them: shop totals of revenue and
+  profit, stock-out days and margin warnings.
+- All numbers come from `src/pricing/service.py` and `reports/`. Results scored against the truth appear on
+  "Does it work?" and, for the cleaning scores, on "How it works": from `reports/`, never from `data/truth/`.
+- `dashboard/views/evidence.py` is the one app file that may read `reports/elasticity_scores.csv`, which holds
+  true elasticities. The rule 1 test allows that file and that report only.
+- Theme and Product page first, then stop for the owner's approval.
 
 The footer says the data is simulated.
 **Gate:** every page opens without errors and changing a limit updates the recommendation.

@@ -63,7 +63,8 @@ def client(tmp_path, monkeypatch):
     )
     row = {"view": "all", "model": "boosting"}
     service.METRICS_FILE.write_text(json.dumps({"forecast": [
-        row | {"period": "validation", "wape": 0.1}, row | {"period": "final 9 weeks", "wape": 0.5},
+        row | {"period": "validation", "wape": 0.1, "bias": 0.0},
+        row | {"period": "final 9 weeks", "wape": 0.5, "bias": 0.1},
     ]}))  # fmt: skip
     pd.DataFrame(
         [("01000", "techarc", "u1"), ("01000", "techmatched", "u2"), ("01000", "junaidtech", "u3"),

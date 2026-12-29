@@ -568,7 +568,54 @@ report changed.
 ### Notes for Phase 7
 - Call `service.optimize(sku, limits, objective)`; it raises `InvalidLimit` and `UnknownProduct`.
   `service.LIMIT_RANGES` gives the ends of the sliders.
-- The design brief for the dashboard was not received, so `docs/DESIGN.md` does not exist yet.
+- The design brief came later: `docs/DESIGN.md`.
+
+## Phase 7: Dashboard (29 Dec 2026)
+
+### Built
+- `dashboard/app.py` with four pages in `dashboard/views/`: This week's prices, Product, Does it work?, How it works.
+  Start it with `uv run streamlit run dashboard/app.py`. It works without internet; the font is stored locally.
+- `docs/DESIGN.md` decides pages, look and words. `PLAN.md` was changed to match it. The owner approved the style
+  after the Product page, and asked for seven changes, listed at the end of `DESIGN.md`.
+- `service.py` gained `recommendations`, `curve`, `history` and `till_sample`. The curve uses the engine's own formula
+  and limit checks, so there are no pricing rules in the dashboard.
+- Streamlit needs `pyarrow` below 27, so 26.0.1 is used now. All earlier tests pass unchanged with it, except that the
+  invented metrics in `test_api.py` gained a forecast bias, which the service now reads.
+
+### Behaviour
+| Case | What the page shows |
+|---|---|
+| Demo product 04760, aim for profit | Raise to Rs. 11,300, +3.0% expected profit |
+| The same, aim for revenue | "Not recommended: profit falls 24%", and a button back to profit |
+| RAM | Hold, the supply price shock in plain words, the price history instead of a curve |
+| No price meets every limit (03330) | Hold, the curve without a band of allowed prices |
+| Filters without a match | A message and a "Clear filters" button |
+| Saved outputs missing | A message with the command to run |
+
+- Home: 41 prices to change, 19 to hold, +3.5% expected profit for the whole shop. This is the engine's own forecast. The
+  gain measured against the truth in Phase 5 was +2.19%. The page says that it is a forecast.
+
+### Rule 1
+`dashboard/views/evidence.py` may read `reports/elasticity_scores.csv`, which holds true elasticities, to show the
+estimates beside them. The owner agreed. The test allows this one file and this one report only, and a new test checks it.
+
+### Gate
+| Check | Result |
+|---|---|
+| Every page opens without errors | Passed, also for all 60 products and both aims |
+| Changing a limit updates the recommendation | Passed, every slider at both ends |
+
+### Independent review
+No wrong price, gain or chart position in 7,800 combinations of product, aim and limits. Fixed, all in the words:
+- "Measured" listed sale spikes, payment types and all months, which the interview or our own choice decided. The page
+  now separates real, measured, told by the shopkeeper and assumed.
+- 14,434 units were called "sold"; they were ordered.
+- The competitor column on the home page did not say that it is simulated.
+
+### Known limits
+- After running the pipeline again, restart the dashboard: outputs are read once.
+- A click on a product in the home page's table opens it as a new visit, so filters are not kept.
+- Moving to another page resets the sliders to the shop's usual limits.
 
 ## Open issues
 - Closed: one letter in `data/raw/pos/SalesReport_Oct-2026.csv` was changed by accident on 29 Dec. The file

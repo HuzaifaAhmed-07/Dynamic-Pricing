@@ -5,11 +5,10 @@ import pandas as pd
 
 from pricing.config import load_config
 from pricing.features.features import WEEK
+from pricing.optimize import INPUTS_FILE
 from pricing.optimize.engine import recommend
 from pricing.optimize.inputs import decision_inputs, next_week_features
 from pricing.paths import CLEAN_DIR, MODELS_DIR, REPORTS_DIR
-
-INPUTS_FILE = MODELS_DIR / "decision_inputs.parquet"  # read by pricing.service
 
 
 def recommend_all(inputs: pd.DataFrame, rules: dict) -> pd.DataFrame:

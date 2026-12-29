@@ -80,3 +80,14 @@ student demo. Streamlit and Plotly. It will be shown on a projector in a 5-minut
    contrast, uneven alignment, default Streamlit look. Fix the problems and repeat once.
 4. Test every filter, slider and product, including HOLD products. Check the displayed numbers
    against the files in `reports/`.
+
+## Changes after the first review (29 Dec 2026)
+Where these differ from the text above, these win.
+- Product search: one box, "Search or choose a product", empty after each choice so a click lets you type at
+  once. The chosen product is the heading below it.
+- Revenue mode: if profit falls, the panel starts with "Not recommended: profit falls X%", a warning icon and
+  a "Back to profit" button. Red is used only for this warning.
+- Profit mode shows the profit curve alone. Both modes are zoomed to the allowed prices plus a small margin,
+  and the best allowed price is marked. A competitor outside the zoom is named at the edge with an arrow.
+- The project name, "Dynamic Pricing Engine", is at the left of the menu, in line with the page.
+- "Allowed prices" is written at the top inside the band. Sliders show their lowest and highest value.
