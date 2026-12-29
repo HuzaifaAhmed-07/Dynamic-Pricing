@@ -27,12 +27,12 @@ SIMULATED_FILES = (
 )
 
 
-def simulate(seed: int) -> tuple[World, Shop]:
+def simulate(seed: int, scenario: dict | None = None) -> tuple[World, Shop]:
     """Run the true world and the shop. The product list never depends on this seed."""
     settings, config = load_config("settings"), load_config("simulator")
     calendar, calibration = load_config("calendar"), load_config("calibration")
     products = load_products(config, settings["seed"])
-    world = build_world(products, settings, config, calendar, calibration, seed)
+    world = build_world(products, settings, config, calendar, calibration, seed, scenario)
     return world, run_shop(world, config, calibration, seed)
 
 
@@ -81,9 +81,11 @@ def clear_simulated(raw_dir: Path) -> None:
             path.unlink()
 
 
-def generate(seed: int, raw_dir: Path, truth_dir: Path) -> tuple[World, Shop, Mess]:
+def generate(
+    seed: int, raw_dir: Path, truth_dir: Path, scenario: dict | None = None
+) -> tuple[World, Shop, Mess]:
     """Simulate the shop, corrupt its exports and write every file."""
-    world, shop = simulate(seed)
+    world, shop = simulate(seed, scenario)
     products, days_open = world.products, world.days[~world.closed]
     mess = corrupt(build_exports(world, shop), products, days_open, load_config("mess"), seed)
     daily = daily_truth(world, shop)

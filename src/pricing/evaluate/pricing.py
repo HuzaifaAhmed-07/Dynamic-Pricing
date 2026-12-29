@@ -22,7 +22,7 @@ from pricing.optimize.limits import LIMITS, best_allowed, candidate_prices, limi
 from pricing.paths import CLEAN_DIR, CONFIG_DIR, MODELS_DIR, REPORTS_DIR, ROOT
 from pricing.simulate.products import load_products
 from pricing.simulate.truth import TRUTH_DIR
-from pricing.simulate.world import CHANNELS, World, build_world, outcome_rates
+from pricing.simulate.world import CHANNELS, World, build_world, outcome_rates, price_effect
 
 METHODS = {
     "keep": "Keep current price",
@@ -34,13 +34,14 @@ METHODS = {
 }
 
 
-def make_world(seed: int) -> World:
+def make_world(seed: int, scenario: dict | None = None) -> World:
     """The true world of a seed, without running the shop."""
     settings, config = load_config("settings"), load_config("simulator")
     products = load_products(config, settings["seed"])
     return build_world(
-        products, settings, config, load_config("calendar"), load_config("calibration"), seed
-    )
+        products, settings, config, load_config("calendar"), load_config("calibration"), seed,
+        scenario,
+    )  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -60,6 +61,7 @@ class TrueDemand:
         first = world.days.get_loc(start)
         days = slice(first, first + WEEK)
         listed, cost = world.price[days, i], world.cost[days, i]
+        market = world.reference[days, i]
         cheapest = np.nanmin(np.stack([c[days, i] for c in world.competitors.values()]), axis=0)
 
         def drop(price):  # demand falls faster when much dearer than the cheapest competitor
@@ -70,7 +72,9 @@ class TrueDemand:
         for channel in CHANNELS:
             factor = rules["channel_elasticity_factor"][channel]
             slope = world.products["elasticity"].iloc[i] * factor
-            ordered = world.expected[channel][days, i] * (prices / listed) ** slope
+            effect = price_effect(prices / market, slope, world.scenario)
+            effect = effect / price_effect(listed / market, slope, world.scenario)
+            ordered = world.expected[channel][days, i] * effect
             ordered = ordered * drop(prices) / drop(listed)
             sold = ordered * self.kept[channel][days]
             paid = prices * self.paid[channel][days]
@@ -242,15 +246,17 @@ def score_frozen() -> pd.DataFrame:
     )
 
 
-def seed_folder(seed: int):
+def seed_folder(seed: int, scenario: str = "A"):
     """Other shops live beside the answer key, because their folders hold their own answers."""
-    return TRUTH_DIR / "seeds" / f"seed_{seed}"
+    parent = "seeds" if scenario == "A" else f"scenario_{scenario}"
+    return TRUTH_DIR / parent / f"seed_{seed}"
 
 
-def load_seeds() -> dict[int, pd.DataFrame]:
+def load_seeds(scenario: str = "A") -> dict[int, pd.DataFrame]:
     """Decisions of the seeds that were run with the present rules."""
     paths = {
-        seed: seed_folder(seed) / "decisions.parquet" for seed in load_config("optimize")["seeds"]
+        seed: seed_folder(seed, scenario) / "decisions.parquet"
+        for seed in load_config("optimize")["seeds"]
     }
     found = {seed: pd.read_parquet(path) for seed, path in paths.items() if path.is_file()}
     return {seed: t.assign(seed=seed) for seed, t in found.items() if is_current(t)}

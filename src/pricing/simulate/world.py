@@ -3,7 +3,7 @@
 Arrays have one row per day and one column per product, in the order of the product list.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -30,6 +30,23 @@ class World:
     competitors: dict[str, np.ndarray]  # NaN when that store does not sell the product
     expected: dict[str, np.ndarray]  # mean units ordered, per channel
     demand: dict[str, np.ndarray]  # units ordered, before stock limits
+    scenario: dict = field(default_factory=dict)  # wrong-assumption check; empty = the real shop
+
+
+def price_effect(ratio: np.ndarray, slope, scenario: dict) -> np.ndarray:
+    """Demand at price / market price = `ratio`, compared with demand at the market price."""
+    if scenario.get("demand_curve") == "straight_line":
+        return np.maximum(1 + slope * (ratio - 1), scenario["lowest_demand"])
+    return ratio**slope
+
+
+def with_wrong_markups(products: pd.DataFrame, rule: dict, seed: int) -> pd.DataFrame:
+    """Move every cost so that the category's usual price / cost is off by a random share."""
+    names = sorted(products["category"].unique())
+    draws = stream(seed, "scenario markup").normal(0, rule["sd"], len(names))
+    error = pd.Series(np.clip(draws, -rule["limit"], rule["limit"]), index=names)
+    error = products["category"].map(error)
+    return products.assign(final_cost=products["final_cost"] / (1 + error), markup_error=error)
 
 
 def local_rounding(price: np.ndarray) -> np.ndarray:
@@ -185,14 +202,17 @@ def outcome_rates(config: dict, calibration: dict, sale_day: np.ndarray) -> dict
 
 def build_world(
     products: pd.DataFrame, settings: dict, config: dict, calendar: dict, calibration: dict,
-    seed: int,
+    seed: int, scenario: dict | None = None,
 ) -> World:  # fmt: skip
-    """Simulate two years of prices and demand."""
+    """Simulate two years of prices and demand. `scenario` is for the wrong-assumption check."""
+    scenario = scenario or {}
     period = settings["simulation"]
     days = pd.date_range(period["start_date"], period["end_date"])
     closed = days.isin(pd.to_datetime(calendar["closed_days"]))
     sale_day = days.isin(pd.to_datetime(calendar["online_sale_days"]))
     products = true_products(products, config, seed)
+    if "markup_error" in scenario:
+        products = with_wrong_markups(products, scenario["markup_error"], seed)
     rules, demand_rules = config["prices"], config["demand"]
     shape = (len(days), len(products))
 
@@ -230,20 +250,31 @@ def build_world(
             competitors[name][:, i] = local_rounding(path)
 
     expected = expected_demand(
-        days, products, price, reference, competitors, config, calendar, calibration, seed
-    )
+        days, products, price, reference, competitors, config, calendar, calibration, seed,
+        scenario,
+    )  # fmt: skip
     rng = stream(seed, "demand")
     size = demand_rules["dispersion"]
     # One good or bad day for both channels: gamma x Poisson = negative binomial.
     luck = rng.gamma(size, 1 / size, shape)
     demand = {channel: rng.poisson(expected[channel] * luck) for channel in CHANNELS}
     return World(
-        days, products, closed, sale_day, cost, price, reference, competitors, expected, demand
-    )
+        days, products, closed, sale_day, cost, price, reference, competitors, expected, demand,
+        scenario,
+    )  # fmt: skip
 
 
 def expected_demand(
-    days, products, price, reference, competitors, config, calendar, calibration, seed
+    days,
+    products,
+    price,
+    reference,
+    competitors,
+    config,
+    calendar,
+    calibration,
+    seed,
+    scenario=None,
 ) -> dict[str, np.ndarray]:
     """Mean units ordered per day, product and channel."""
     rules = config["demand"]
@@ -282,7 +313,7 @@ def expected_demand(
     expected = {}
     for channel in CHANNELS:
         slope = products["elasticity"].to_numpy() * rules["channel_elasticity_factor"][channel]
-        units = market * (price / reference) ** slope
+        units = market * price_effect(price / reference, slope, scenario or {})
         units = units * np.column_stack([season[channel][c] for c in products["category"]])
         # Set the level so that completed sales reach the shop's daily total and category shares.
         for category, wanted in config["categories"].items():

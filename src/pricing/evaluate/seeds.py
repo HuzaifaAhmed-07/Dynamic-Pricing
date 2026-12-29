@@ -32,20 +32,21 @@ def frozen_state() -> pd.DataFrame:
     return state
 
 
-def run_seed(seed: int, threads: int) -> dict[str, float]:
+def run_seed(seed: int, threads: int, scenario: str = "A") -> dict[str, float]:
     """One shop from simulation to scored prices. Returns seconds per step."""
     os.environ["OMP_NUM_THREADS"] = str(threads)  # used by boosting
     settings, config = load_config("settings"), load_config("models")
     if seed == settings["seed"]:
         raise ValueError("this seed is the frozen dataset")
-    folder, clock, seconds = seed_folder(seed), time.perf_counter(), {}
+    folder, clock, seconds = seed_folder(seed, scenario), time.perf_counter(), {}
 
     def lap(name: str) -> None:
         nonlocal clock
         seconds[name] = round(time.perf_counter() - clock, 1)
         clock = time.perf_counter()
 
-    world, _, _ = generate(seed, folder / "raw", folder / "truth")
+    change = {k: v for k, v in load_config("scenarios")[scenario].items() if k != "label"}
+    world, _, _ = generate(seed, folder / "raw", folder / "truth", change)
     lap("generate")
     calendar = load_config("calendar")
     tables = clean(folder / "raw", load_config("clean"), calendar, settings).tables
@@ -72,11 +73,11 @@ def run_seed(seed: int, threads: int) -> dict[str, float]:
     return seconds
 
 
-def run_seeds(seeds: list[int], jobs: int = 3) -> None:
+def run_seeds(seeds: list[int], jobs: int = 3, scenario: str = "A") -> None:
     """Run several shops at the same time and check that the frozen files did not change."""
     before = frozen_state()
     threads = max(1, ((os.cpu_count() or 2) - 2) // jobs)
-    times = Parallel(n_jobs=jobs)(delayed(run_seed)(seed, threads) for seed in seeds)
+    times = Parallel(n_jobs=jobs)(delayed(run_seed)(seed, threads, scenario) for seed in seeds)
     print(pd.DataFrame(times, index=pd.Index(seeds, name="seed")).to_string())
     if not fingerprints(RAW_DIR, SIMULATED_FILES).equals(before):
         raise SystemExit("The frozen dataset changed during the runs!")

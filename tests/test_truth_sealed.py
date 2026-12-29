@@ -110,7 +110,8 @@ def find_violations(
         if any("truth" in text.lower() for text in texts + modules):
             found.append(f"line {line}: mentions the answer key")
         elif any(
-            re.search(r"(^|/)(simulator|mess|shop_products)(\.\w+)?$", text) for text in texts
+            re.search(r"(^|/)(simulator|scenarios|mess|shop_products)(\.\w+)?$", text)
+            for text in texts
         ):
             found.append(f"line {line}: reads what the simulator knows")
         elif any(re.search(r"elasticity(_sku)?_(scores|summary)", text) for text in texts):
@@ -173,6 +174,7 @@ def test_only_sealed_packages_reach_truth():
         'load_config("simulator")',
         'open("config/simulator.yaml")',
         'load_config("mess")',
+        'load_config("scenarios")',
         'pd.read_csv(CONFIG_DIR / "shop_products.csv")',
         "import pricing\npricing.simulate.world.load()",
         '(ROOT / "data").rglob("*.parquet")',
