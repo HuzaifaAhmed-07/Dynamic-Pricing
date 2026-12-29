@@ -113,6 +113,8 @@ def find_violations(
             re.search(r"(^|/)(simulator|mess|shop_products)(\.\w+)?$", text) for text in texts
         ):
             found.append(f"line {line}: reads what the simulator knows")
+        elif any(re.search(r"elasticity(_sku)?_(scores|summary)", text) for text in texts):
+            found.append(f"line {line}: reads a report that holds true elasticities")
         elif not may_import_sealed and any(is_sealed_module(m) for m in modules):
             found.append(f"line {line}: uses a sealed package")
         elif not may_build_data_paths and reaches_whole_data_folder(node):
@@ -176,6 +178,7 @@ def test_only_sealed_packages_reach_truth():
         '(ROOT / "data").rglob("*.parquet")',
         'Path("data").rglob("*.csv")',
         'RAW_DIR.parent.rglob("*.csv")',
+        'pd.read_csv(REPORTS_DIR / "elasticity_sku_scores.csv")',
     ],
 )
 def test_scan_catches_violations(code):

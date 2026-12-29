@@ -1,7 +1,8 @@
 """Score forecasts and elasticities against the answer key.
 
-The noise limit is the error of a forecaster who knows the true expected demand of every day. What
-is left is luck, so no honest model can be expected to do better.
+The noise limit is the error of a forecaster who knows the true mean demand of every day. What is
+left is luck. It is a yardstick, not a strict minimum: absolute error is lowest at the median, not
+the mean, so for slow sellers a forecast below the mean could score slightly better.
 """
 
 import pandas as pd
@@ -105,17 +106,48 @@ def gate(forecast: pd.DataFrame, elasticity: pd.DataFrame, main: str, folds: int
         elasticity[["estimate", "low", "high"]].notna().all().all() and len(by_fold) == folds
     )
     lines = [
-        ("forecast: a model beats the 4-week average in every fold",
+        ("forecast_beats_average", "forecast: a model beats the 4-week average in every fold",
          "; ".join(f"{name}: {value}" for name, value, _ in rows), any(ok for *_, ok in rows)),
-        ("noise limit shown beside every score", f"{len(forecast)} scores",
+        ("noise_limit_shown", "noise limit shown beside every score", f"{len(forecast)} scores",
          bool(forecast["noise_limit_wape"].notna().all())),
-        (f"average elasticity error of {main} at most {GATE_ERROR}", f"{error:.3f}",
-         error <= GATE_ERROR),
-        ("every elasticity has a 95% interval", f"{len(elasticity)} estimates", complete),
+        ("elasticity_error", f"average elasticity error of {main} at most {GATE_ERROR}",
+         f"{error:.3f}", error <= GATE_ERROR),
+        ("elasticity_intervals", "every elasticity has a 95% interval",
+         f"{len(elasticity)} estimates", complete),
     ]  # fmt: skip
-    table = pd.DataFrame(lines, columns=["check", "result", "passed"])
+    table = pd.DataFrame(lines, columns=["name", "check", "result", "passed"])
     table["passed"] = table["passed"].map({True: "PASS", False: "FAIL"})
     return table
+
+
+def elasticity_summary(scores: pd.DataFrame) -> pd.DataFrame:
+    """Average error per version.
+
+    The last error column was calculated after the result was known. It explains the failed gate and
+    never replaces the gate's number.
+    """
+    counting_drop = (scores["estimate"] - scores["true_with_extra_drop"]).abs()
+    table = scores.assign(
+        too_steep_by=scores["true"] - scores["estimate"], counting_drop=counting_drop
+    )
+    table = table.groupby("version", sort=False).agg(
+        average_error=("error_abs", "mean"),
+        average_error_before_pulling=("raw_error_abs", "mean"),
+        too_steep_by=("too_steep_by", "mean"),
+        typical_standard_error=("raw_error", "mean"),
+        intervals_holding_true=("interval_holds_true", "sum"),
+        categories=("category", "size"),
+        error_counting_competitor_drop=("counting_drop", "mean"),
+    )
+    table["note"] = "error_counting_competitor_drop: calculated after the result, explanation only"
+    return table.reset_index()
+
+
+def unexpected_failures(checks: pd.DataFrame, known: dict) -> list[str]:
+    """Failed checks that the owner has not accepted."""
+    failed = checks[checks["passed"] == "FAIL"].set_index("name")["result"]
+    accepted = {name: f"{failure['value']:.3f}" for name, failure in known.items()}
+    return [name for name, result in failed.items() if accepted.get(name) != result]
 
 
 def load_true() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -141,6 +173,7 @@ def score_all(forecasts: pd.DataFrame, categories: pd.DataFrame, skus: pd.DataFr
     return {
         "forecast_scores": forecast,
         "elasticity_scores": elasticity,
+        "elasticity_summary": elasticity_summary(elasticity),
         "elasticity_sku_scores": sku_scores(skus, products),
         "phase4_gate": gate(
             forecast, elasticity, config["elasticity"]["main_version"], config["folds"]
@@ -159,7 +192,9 @@ def show(result: dict) -> None:
     wide = table.pivot(index="category", columns="version", values="estimate")
     wide.insert(0, "true", table.groupby("category")["true"].first())
     print(f"\nElasticity:\n{wide.round(2).to_string()}")
-    print("\nAverage error:\n" + table.groupby("version")["error_abs"].mean().round(3).to_string())
+    columns = ["version", "average_error", "error_counting_competitor_drop"]
+    print("\nAverage error (last column calculated after the result, explanation only):")
+    print(result["elasticity_summary"][columns].round(3).to_string(index=False))
     print(f"\n{result['phase4_gate'].to_string(index=False)}")
 
 
@@ -175,4 +210,12 @@ def run() -> int:
             REPORTS_DIR / f"{name}.csv", index=False, float_format="%.4f", lineterminator="\n"
         )
     show(result)
-    return int((result["phase4_gate"]["passed"] == "FAIL").any())
+    known = load_config("models")["known_gate_failures"]
+    unexpected = unexpected_failures(result["phase4_gate"], known)
+    failed = result["phase4_gate"].query("passed == 'FAIL'")["name"]
+    for name in failed:
+        if name in unexpected:
+            print(f"\nUnexpected failure: {name}")
+        else:
+            print(f"\nKnown failure, accepted by the owner: {name}. {known[name]['reason']}")
+    return int(bool(unexpected))

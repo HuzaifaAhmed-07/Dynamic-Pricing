@@ -86,9 +86,22 @@ def test_versions_and_products_all_have_intervals():
     assert len(table) == 9
     assert (table["low"] < table["estimate"]).all()
     assert (table["estimate"] < table["high"]).all()
-    skus = el.sku_estimates(rows, table, RULES)
+    changes = pd.Series(5, index=rows["sku"].unique())
+    skus = el.sku_estimates(rows, table, changes, RULES)
     assert len(skus) == 24
     assert skus[["estimate", "low", "high"]].notna().all().all()
+
+
+def test_only_seen_price_changes_are_counted():
+    daily = pd.DataFrame(
+        {"sku": ["a"] * 6 + ["b"], "date": [*pd.date_range("2026-01-01", periods=6)]
+         + [pd.Timestamp("2026-01-01")],
+         "price": [100.0, 105.0, 110.0, 110.0, 120.0, 130.0, 50.0],
+         "price_seen": [True, False, True, True, True, True, True]}
+    )  # fmt: skip
+    # 105 was not seen, and 130 comes after the last day.
+    found = el.count_price_changes(daily, pd.Timestamp("2026-01-05"))
+    assert found.to_dict() == {"a": 2, "b": 0}
 
 
 def test_table_leaves_out_ram_the_final_weeks_and_unknown_prices():

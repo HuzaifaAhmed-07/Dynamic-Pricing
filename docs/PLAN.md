@@ -221,11 +221,11 @@ T+7 unchanged. T is the forecast day, the last day before a week.
 
 **B. Elasticity**
 - Poisson regression per category: SKU effects, log price, log competitor price,
-  month and events, adjusted for available days. Cluster standard errors by SKU.
+  August-September, sale weeks and Eid weeks, adjusted for available days. Cluster standard errors by SKU.
 - **Leave RAM out**: its price moved with one supply shock (`excluded_categories` in
   `config/settings.yaml`). RAM sales are still forecast, and their error is shown separately.
 - Pull noisy SKU estimates towards the category mean.
-- Compare three versions: naive (price only), controlled, and the slope implied by the Random
+- Compare four versions: naive (price only), controlled with each price, and the slope implied by the Random
   Forest. This shows the pre-Eid trap.
 - Use `price_elasticity`. Report the controlled version with the carry-forward price
   (`price_carry_forward`) beside it for comparison. The choice was made in Phase 3 and does not change.
@@ -235,6 +235,16 @@ limit is shown next to it; the average error of category elasticities is at most
 estimate has a 95% interval. Save models, metadata and metrics together.
 
 ### Phase 5: Price optimiser
+**Choices fixed on 29 Dec 2026, after Phase 4 and before any optimiser was run.**
+- The optimiser uses the **midpoint elasticities** (`controlled_midpoint`), although their average error
+  missed the Phase 4 limit (0.547 against 0.5).
+- A run with the carry-forward elasticities is reported as a **sensitivity check only**. It never replaces
+  the main result, whichever is better.
+- **HOLD** if any of these is true: the 95% interval of the category's elasticity reaches above -1; the
+  product has too few price changes (the limit is set in `config/` before the first run); the expected
+  gain is under 0.5%; the product is RAM; or no price satisfies all limits.
+- **Success** is true profit compared with keeping current prices.
+
 Demand at a new price = forecast at current price x (new price / current price)^elasticity.
 Search a price grid for the highest (price - cost) x demand x delivered share, where delivered
 share is the part of orders not cancelled or returned (estimated per channel). Subject to:
@@ -247,8 +257,7 @@ share is the part of orders not cancelled or returned (estimated per channel). S
 - local rounding (to Rs. 10, or Rs. 50 above Rs. 5,000).
 
 Return the price, expected change, which limits were active and a plain reason. Return **HOLD**
-if no price satisfies all limits, if evidence is weak (few price changes or a wide interval),
-or if the expected gain is under 0.5%.
+in the cases fixed above.
 RAM always returns HOLD with the reason "supply price shock".
 
 Evaluate against truth: keep current price, cost plus fixed markup, Random Forest sweep, our

@@ -6,6 +6,8 @@ import pandas as pd
 
 def wape(actual: pd.Series, forecast: pd.Series) -> float:
     """Total absolute error divided by total units. MAPE would fail on weeks without sales."""
+    if forecast.isna().any() if isinstance(forecast, pd.Series) else np.isnan(forecast).any():
+        raise ValueError("a forecast is empty")  # a sum would skip it silently
     return float(np.abs(actual - forecast).sum() / actual.sum())
 
 

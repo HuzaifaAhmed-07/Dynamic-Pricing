@@ -111,7 +111,18 @@ def category_estimates(rows: pd.DataFrame, config: dict) -> pd.DataFrame:
     return pd.concat(parts, ignore_index=True)
 
 
-def sku_estimates(rows: pd.DataFrame, categories: pd.DataFrame, config: dict) -> pd.DataFrame:
+def count_price_changes(daily: pd.DataFrame, last_day: pd.Timestamp) -> pd.Series:
+    """How often the listed price differed from the one seen at the sale before, per product."""
+    seen = daily[daily["price_seen"] & daily["price"].notna() & (daily["date"] <= last_day)]
+    seen = seen.sort_values(["sku", "date"])
+    before = seen.groupby("sku")["price"].shift()
+    changed = before.notna() & seen["price"].ne(before)
+    return changed.groupby(seen["sku"]).sum()
+
+
+def sku_estimates(
+    rows: pd.DataFrame, categories: pd.DataFrame, changes: pd.Series, config: dict
+) -> pd.DataFrame:
     """One slope per product for the main version, pulled towards its category's slope."""
     price = config["versions"][config["main_version"]]["price"]
     main = categories[categories["version"] == config["main_version"]].set_index("category")
@@ -136,12 +147,9 @@ def sku_estimates(rows: pd.DataFrame, categories: pd.DataFrame, config: dict) ->
                 "estimate": trust * raw.to_numpy() + (1 - trust) * centre,
                 "error": np.sqrt(trust * error.to_numpy() ** 2 + ((1 - trust) * centre_error) ** 2),
                 "freedom": main.loc[category, "freedom"],
-                "price_changes": [
-                    int(part.loc[part["sku"].eq(name.removeprefix("slope_")), price].nunique() - 1)
-                    for name in slopes.columns
-                ],
             }
         )
+        table["price_changes"] = table["sku"].map(changes)
         parts.append(add_interval(table, config["confidence"]))
     return pd.concat(parts, ignore_index=True)
 

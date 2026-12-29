@@ -8,7 +8,7 @@ import pandas as pd
 import sklearn
 
 from pricing.config import load_config
-from pricing.features.features import FEATURES
+from pricing.features.features import FEATURES, WEEK
 from pricing.models import elasticity as el
 from pricing.models import forecast as fc
 from pricing.models.metrics import score_groups
@@ -37,7 +37,7 @@ def score_forecasts(forecasts: pd.DataFrame, models: list[str]) -> pd.DataFrame:
     return pd.concat(parts, ignore_index=True)
 
 
-def train_all(table: pd.DataFrame, config: dict, settings: dict) -> dict:
+def train_all(table: pd.DataFrame, daily: pd.DataFrame, config: dict, settings: dict) -> dict:
     """Validate, choose settings, train the final models and estimate elasticities."""
     categories, seed = settings["categories"], settings["seed"]
     excluded = list(settings["excluded_categories"])
@@ -53,7 +53,9 @@ def train_all(table: pd.DataFrame, config: dict, settings: dict) -> dict:
     rules = config["elasticity"]
     rows = el.elasticity_table(table, rules, excluded)
     by_category = el.category_estimates(rows, rules)
-    by_sku = el.sku_estimates(rows, by_category, rules)
+    last_day = train["week_start"].max() + pd.Timedelta(days=WEEK - 1)
+    changes = el.count_price_changes(daily, last_day)
+    by_sku = el.sku_estimates(rows, by_category, changes, rules)
     forest = el.forest_estimates(
         models["forest"], table, chosen["forest"], categories, excluded, rules, seed
     )
@@ -106,7 +108,8 @@ def run() -> None:
     """Entry point of `pricing.cli train`."""
     config, settings = load_config("models"), load_config("settings")
     table = pd.read_parquet(CLEAN_DIR / "features.parquet")
-    result = train_all(table, config, settings)
+    daily = pd.read_parquet(CLEAN_DIR / "sku_day.parquet")
+    result = train_all(table, daily, config, settings)
     save(result, table, config, settings, MODELS_DIR)
     print("Chosen settings:")
     for kind, setting in result["chosen"].items():

@@ -45,6 +45,11 @@ def test_metrics_by_hand():
     assert bias(actual, forecast) == pytest.approx(-0.1)
 
 
+def test_an_empty_forecast_is_an_error():
+    with pytest.raises(ValueError, match="empty"):
+        wape(pd.Series([1.0, 2.0]), pd.Series([1.0, np.nan]))
+
+
 def test_scores_are_made_per_group():
     table = pd.DataFrame({"g": ["x", "x", "y"], "units": [1.0, 3.0, 4.0], "m": [2.0, 3.0, 2.0]})
     scores = score_groups(table, ["g"], ["m"]).set_index("g")
