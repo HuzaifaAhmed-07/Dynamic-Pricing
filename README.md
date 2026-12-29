@@ -24,7 +24,7 @@ The data and the trained models are included, so the dashboard and the API work 
 |---|---|
 | Dashboard | `uv run streamlit run dashboard/app.py`, then open http://localhost:8501 |
 | API | `uv run uvicorn pricing.api:app`, then open http://localhost:8000/docs |
-| Tests | `uv run pytest -q` (about 3 minutes) |
+| Tests | `uv run pytest -q` (about 4 minutes; 2 tests are skipped, because saved store pages are not included) |
 
 ## Run the pipeline again
 
