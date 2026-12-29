@@ -58,23 +58,31 @@ def low_stock(item: Mapping[str, Any], limits: Mapping[str, float]) -> bool:
     return item["stock"] < item["units_per_week"] / 7 * limits["minimum_cover_days"]
 
 
-def best_allowed(score: np.ndarray, checks: Mapping[str, np.ndarray]) -> tuple[int | None, list]:
+def best_allowed(
+    score: np.ndarray, checks: Mapping[str, np.ndarray], now: float = -np.inf
+) -> tuple[int | None, list[str]]:
     """Position of the best allowed price, and the limits that stopped a better one.
 
-    A limit is active when removing it alone would lead to a better price.
+    `now` is the score of the current price: a blocked price only counts if it is better than that
+    too. Named are the limits whose removal alone would allow a better price. If only several limits
+    together block it, all limits that block the very best price are named.
     """
 
-    def best(skip: str | None) -> int | None:
-        allowed = np.ones(len(score), dtype=bool)
-        for name, passed in checks.items():
-            if name != skip:
-                allowed &= passed
+    def best(allowed: np.ndarray) -> int | None:
         return int(np.where(allowed, score, -np.inf).argmax()) if allowed.any() else None
 
-    chosen = best(None)
+    def allowed_without(skip: str | None) -> np.ndarray:
+        kept = [passed for name, passed in checks.items() if name != skip]
+        return np.logical_and.reduce(kept) if kept else np.ones(len(score), dtype=bool)
+
+    chosen = best(allowed_without(None))
+    reference = max(now, -np.inf if chosen is None else score[chosen]) + TOLERANCE
     active = []
     for name in checks:
-        other = best(name)
-        if other is not None and (chosen is None or score[other] > score[chosen] + TOLERANCE):
+        other = best(allowed_without(name))
+        if other is not None and score[other] > reference:
             active.append(name)
+    top = int(score.argmax())
+    if not active and score[top] > reference:
+        active = [name for name, passed in checks.items() if not passed[top]]
     return chosen, active

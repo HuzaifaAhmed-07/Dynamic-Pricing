@@ -93,10 +93,10 @@ def recommend(item: Mapping[str, Any], rules: Mapping[str, Any]) -> dict[str, An
         result["broken_now"] = [name for name, passed in now.items() if not passed[0]]
         prices = candidate_prices(item["price"], rules["search_width"], rules["rounding"])
         score = value(prices, item, objective)
-        chosen, result["active_limits"] = best_allowed(
-            score, limit_checks(prices, item, rules["limits"])
-        )
         base = float(value([item["price"]], item, objective)[0])
+        chosen, result["active_limits"] = best_allowed(
+            score, limit_checks(prices, item, rules["limits"]), base
+        )
         if chosen is None:
             result["hold_reason"] = "no_allowed_price"
         elif relative_gain(score[chosen], base) < rules["hold"]["minimum_gain"]:

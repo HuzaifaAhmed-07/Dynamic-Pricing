@@ -5,6 +5,8 @@ bargaining, online discounts, cancelled, refused and returned orders are all inc
 are ignored for every method.
 """
 
+import hashlib
+import json
 from dataclasses import dataclass
 
 import joblib
@@ -17,7 +19,7 @@ from pricing.models.forecast import PRICE_FEATURES, predict_rate
 from pricing.optimize.engine import recommend, relative_gain
 from pricing.optimize.inputs import decision_inputs, usual_markups
 from pricing.optimize.limits import LIMITS, best_allowed, candidate_prices, limit_checks
-from pricing.paths import CLEAN_DIR, MODELS_DIR, REPORTS_DIR
+from pricing.paths import CLEAN_DIR, CONFIG_DIR, MODELS_DIR, REPORTS_DIR, ROOT
 from pricing.simulate.products import load_products
 from pricing.simulate.truth import TRUTH_DIR
 from pricing.simulate.world import CHANNELS, World, build_world, outcome_rates
@@ -109,12 +111,15 @@ def forest_units(forest, rows: pd.DataFrame, grids: list[np.ndarray], categories
     return np.split(rate, np.cumsum(sizes)[:-1])
 
 
-def simple_choice(score: np.ndarray, base: float | None, grid, checks, minimum_gain: float):
-    """Best allowed price of a method without evidence rules. No price means keep."""
-    chosen, active = best_allowed(score, checks)
+def simple_choice(score: np.ndarray, base: float, grid, checks, minimum_gain: float | None):
+    """Best allowed price of a method without evidence rules. No price means keep.
+
+    `base` is the score of the current price. Without a minimum gain there is no gain rule.
+    """
+    chosen, active = best_allowed(score, checks, base)
     if chosen is None:
         return None, active, "no_allowed_price"
-    if base is not None and relative_gain(score[chosen], base) < minimum_gain:
+    if minimum_gain is not None and relative_gain(score[chosen], base) < minimum_gain:
         return None, active, "small_gain"
     return float(grid[chosen]), active, None
 
@@ -143,7 +148,9 @@ def compare_methods(
             choices |= {name: (None, [], "excluded") for name in METHODS if name != "keep"}
         else:
             target = item["unit_cost"] * markups[item["category"]]
-            choices["cost_plus"] = simple_choice(-np.abs(grid - target), None, grid, checks, 0)
+            choices["cost_plus"] = simple_choice(
+                -np.abs(grid - target), -abs(item["price"] - target), grid, checks, None
+            )
             swept_profit = (np.r_[item["price"], grid] - item["unit_cost"]) * forecast
             choices["forest_sweep"] = simple_choice(
                 swept_profit[1:], swept_profit[0], grid, checks, rules["hold"]["minimum_gain"]
@@ -241,11 +248,24 @@ def seed_folder(seed: int):
 
 
 def load_seeds() -> dict[int, pd.DataFrame]:
-    """Decisions of the seeds that have been run."""
+    """Decisions of the seeds that were run with the present rules."""
     paths = {
         seed: seed_folder(seed) / "decisions.parquet" for seed in load_config("optimize")["seeds"]
     }
-    return {seed: pd.read_parquet(path) for seed, path in paths.items() if path.is_file()}
+    found = {seed: pd.read_parquet(path) for seed, path in paths.items() if path.is_file()}
+    return {seed: t.assign(seed=seed) for seed, t in found.items() if is_current(t)}
+
+
+def rules_version() -> str:
+    """Changes with the pricing rules, the engine's code or the model settings."""
+    files = [CONFIG_DIR / "optimize.yaml", *sorted((ROOT / "src/pricing/optimize").glob("*.py"))]
+    text = "".join(path.read_text("utf-8") for path in files)
+    chosen = json.loads((MODELS_DIR / "metadata.json").read_text("utf-8"))["chosen_settings"]
+    return hashlib.sha256((text + json.dumps(chosen, sort_keys=True)).encode()).hexdigest()[:12]
+
+
+def is_current(decisions: pd.DataFrame) -> bool:
+    return "rules" in decisions and (decisions["rules"] == rules_version()).all()
 
 
 def across_seeds(by_seed: pd.DataFrame) -> pd.DataFrame:
@@ -268,11 +288,18 @@ def across_seeds(by_seed: pd.DataFrame) -> pd.DataFrame:
 
 
 def count_holds(decisions: pd.DataFrame, dataset: str) -> pd.DataFrame:
-    """Decisions of our engine by outcome."""
+    """Decisions of our engine by outcome. The same product in two seeds counts twice."""
     part = decisions[decisions["method"] == "engine"]
+    part = part.assign(product=part["seed"].astype(str) + "/" + part["sku"])
     reason = part["hold_reason"].where(~part["changed"], "price changed")
+    part = part.assign(reason=reason)
+    # Counted once per product, on its first week, if the outcome was the same in all weeks.
+    same = part.groupby("product")["reason"].transform("nunique").eq(1)
+    part["always"] = same & ~part.duplicated("product")
     table = part.groupby(reason.rename("outcome")).agg(
-        decisions=("sku", "size"), products=("sku", "nunique")
+        decisions=("sku", "size"),
+        products_in_some_week=("product", "nunique"),
+        products_in_every_week=("always", "sum"),
     )
     table = table.sort_values("decisions", ascending=False).reset_index()
     return table.assign(share=table["decisions"] / len(part), dataset=dataset)
@@ -306,7 +333,7 @@ def gate(frozen: pd.DataFrame, seeds: pd.DataFrame, wanted: int) -> pd.DataFrame
 
 
 def score_all() -> dict[str, pd.DataFrame]:
-    frozen, seeds = score_frozen(), load_seeds()
+    frozen, seeds = score_frozen().assign(seed="frozen"), load_seeds()
     by_seed = pd.concat(
         [summarise(table).assign(seed=seed) for seed, table in seeds.items()], ignore_index=True
     )
@@ -331,9 +358,12 @@ def run() -> int:
     if not (MODELS_DIR / "forecast_forest.joblib").is_file():
         print("\nNo saved models: run `pricing.cli train` to score prices.")
         return 0
-    if not load_seeds():
-        print("\nNo seed runs yet: run `python -m pricing.evaluate.seeds` to score prices.")
-        return 0
+    missing = sorted(set(load_config("optimize")["seeds"]) - set(load_seeds()))
+    if missing:
+        from pricing.evaluate.seeds import run_seeds
+
+        print(f"\nRunning {len(missing)} missing or outdated seeds, about 10 seconds each.")
+        run_seeds(missing)
     result = score_all()
     for name, table in result.items():
         table.to_csv(

@@ -15,7 +15,7 @@ from joblib import Parallel, delayed
 
 from pricing.clean.run import clean
 from pricing.config import load_config
-from pricing.evaluate.pricing import score_shop, seed_folder
+from pricing.evaluate.pricing import rules_version, score_shop, seed_folder
 from pricing.features.features import build_features
 from pricing.models import elasticity as el
 from pricing.models.forecast import LEARNERS, fit
@@ -67,9 +67,20 @@ def run_seed(seed: int, threads: int) -> dict[str, float]:
     estimates = el.category_estimates(rows, config["elasticity"])
     lap("train")
     decisions = score_shop(features, daily, models, estimates, world)
-    decisions.to_parquet(folder / "decisions.parquet", index=False)
+    decisions.assign(rules=rules_version()).to_parquet(folder / "decisions.parquet", index=False)
     lap("score")
     return seconds
+
+
+def run_seeds(seeds: list[int], jobs: int = 3) -> None:
+    """Run several shops at the same time and check that the frozen files did not change."""
+    before = frozen_state()
+    threads = max(1, ((os.cpu_count() or 2) - 2) // jobs)
+    times = Parallel(n_jobs=jobs)(delayed(run_seed)(seed, threads) for seed in seeds)
+    print(pd.DataFrame(times, index=pd.Index(seeds, name="seed")).to_string())
+    if not fingerprints(RAW_DIR, SIMULATED_FILES).equals(before):
+        raise SystemExit("The frozen dataset changed during the runs!")
+    print("The runs did not change the frozen dataset.")
 
 
 def main() -> None:
@@ -77,13 +88,7 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, nargs="*", default=load_config("optimize")["seeds"])
     parser.add_argument("--jobs", type=int, default=3, help="shops at the same time")
     chosen = parser.parse_args()
-    before = frozen_state()
-    threads = max(1, ((os.cpu_count() or 2) - 2) // chosen.jobs)
-    times = Parallel(n_jobs=chosen.jobs)(delayed(run_seed)(s, threads) for s in chosen.seeds)
-    print(pd.DataFrame(times, index=pd.Index(chosen.seeds, name="seed")).to_string())
-    if not fingerprints(RAW_DIR, SIMULATED_FILES).equals(before):
-        raise SystemExit("The frozen dataset changed during the runs!")
-    print("The runs did not change the frozen dataset.")
+    run_seeds(chosen.seeds, chosen.jobs)
 
 
 if __name__ == "__main__":
