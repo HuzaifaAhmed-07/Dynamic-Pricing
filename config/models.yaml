@@ -35,3 +35,4 @@ elasticity:
   confidence: 0.95
   forest_price_step: 0.10    # the forest's slope is read between -10% and +10%
   forest_refits: 100         # resampled sets of products, for the forest's interval
+  forest_refit_trees: 100    # fewer than the real forest, for speed: intervals get slightly wider

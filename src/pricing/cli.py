@@ -45,10 +45,16 @@ def run_features() -> None:
     run()
 
 
-def run_evaluate() -> int:
-    from pricing.evaluate.cleaning import run
+def run_train() -> None:
+    from pricing.models.run import run
 
-    return run()
+    run()
+
+
+def run_evaluate() -> int:
+    from pricing.evaluate import cleaning, models
+
+    return max(cleaning.run(), models.run())
 
 
 # In pipeline order, which is also the order used by `all`.
@@ -58,8 +64,8 @@ COMMANDS: dict[str, Command] = {
     "generate": Command("simulate the shop and write data/raw", "1B", run_generate),
     "clean": Command("turn data/raw into data/clean", "2", run_clean),
     "features": Command("build the feature table", "3", run_features),
-    "train": Command("train the forecast and elasticity models", "4"),
-    "evaluate": Command("score the cleaning (forecasts from Phase 4)", "2", run_evaluate),
+    "train": Command("train the forecast and elasticity models", "4", run_train),
+    "evaluate": Command("score the cleaning, forecasts and elasticities", "2", run_evaluate),
     "optimize": Command("recommend prices", "5"),
 }
 
