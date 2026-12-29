@@ -49,7 +49,7 @@ def test_every_page_opens(home, view):
     home.switch_page(f"views/{view}.py").run()
     assert not home.exception
     assert "Dynamic Pricing Engine" in words(home)
-    assert words(home).rstrip().endswith(service.DATA_NOTE)
+    assert words(home).rstrip().endswith("Dynamic Pricing Engine. ML semester project.")
 
 
 # This week's prices
