@@ -305,8 +305,23 @@ The footer says the data is simulated.
 - Real-data check: run the forecast and elasticity code on the Kaggle orders themselves, for SKUs
   with enough sales and at least 3 different prices. Report the result even if it is weak:
   promotions are mixed with price there, so the elasticity cannot be fully trusted.
-- Wrong-assumption check: generate a second dataset with a different demand curve and report how
-  much the profit gain drops. Store it separately from the frozen dataset.
+- Wrong-assumption check. **Designed on 29 Dec 2026, after seeing the Phase 5 result** (cost plus markup beat
+  our engine) and before B and C were run. Settings are in `config/scenarios.yaml`.
+  - **A. Current simulator:** the Phase 5 result, for reference. Not run again.
+  - **B. Wrong markups:** each category's usual markup (price / cost) is multiplied by 1 + a random error, sd
+    15%, limited to 30%, drawn once per category and seed. The cost moves and prices stay at market level,
+    so margin no longer follows 1 / |elasticity|.
+  - **C. Straight-line demand:** units = level x (1 + e x (price / market price - 1)), never below 1% of the
+    level, instead of (price / market price)^e. Costs and markups as in A.
+  - Same 10 seeds, methods, limits, HOLD rules and model settings as Phase 5. All other random draws of a
+    seed stay the same, so scenarios can be compared seed by seed. Data go to a separate folder.
+  - Reported per method: average, worst and best seed and the number of seeds with a loss; and in how many
+    seeds our engine beats cost plus and the Random Forest sweep.
+  - **B and C are run once and reported whatever they show. Nothing is tuned afterwards.**
+  - Known before running: in B, a large negative error can bring cost close to the price, and the shop never
+    lists below 1.02 x cost, so such a category may have few price changes. In C the line has slope e at the
+    market price, so the markup 1 / |e| is still the best one there and cost plus keeps its advantage. C
+    tests our engine's demand formula, not the luck of cost plus.
 **Gate:** a fresh clone runs using only the README, and each number in the report matches a file
 in `reports/`.
 
