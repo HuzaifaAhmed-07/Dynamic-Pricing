@@ -1,0 +1,11 @@
+# Weekly features, see Phase 3 in docs/PLAN.md. Fixed before any model was run.
+minimum_available_days: 4    # weeks with fewer are not used as targets
+test_weeks: 9                # from 29 Sep 2026; covers the untouched final 60 days
+lag_weeks: [1, 2, 4]
+average_weeks: [4, 13]
+normal_price_days: 90        # the product's own usual price, past days only
+competitor_max_age_days: 7   # older competitor prices count as unknown
+salary_days: 7               # first days of a month
+wedding_months: [11, 12, 1, 2]
+peak_months: [8, 9]
+eid_window_days: 60          # further away than this makes no difference

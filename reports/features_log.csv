@@ -1,0 +1,10 @@
+what,rows,units
+SKU-days before the first full week,120,54
+SKU-days not available,3717,306
+SKU-weeks in total,6240,13902
+SKU-weeks left out: too few available days,379,274
+... of these in the test period,28,21
+SKU-weeks usable for training,5349,12485
+SKU-weeks usable for the final test,512,1143
+training weeks without a sale: elasticity price is not observed,1354,0
+training weeks before the first seen price: no elasticity price,14,0

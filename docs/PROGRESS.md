@@ -6,7 +6,7 @@
 | 1A Real prices and calibration | Done, 28 Dec 2026 | Passed |
 | 1B Simulated dataset | Done, 29 Dec 2026 | Passed; dataset frozen, tag `data-frozen` |
 | 2 Cleaning | Done, 29 Dec 2026 | Passed |
-| 3 Exploration and features | | |
+| 3 Exploration and features | Done, 29 Dec 2026 | Passed |
 | 4 Forecast and elasticity | | |
 | 5 Price optimiser | | |
 | 6 API | | |
@@ -244,9 +244,8 @@ Unrecoverable: 120 `MISC ITEM` units and 52 units on the missing export days.
 ### Notes for later phases
 - 3: `units` is empty on closed and missing-export days, never zero. `units_online` is still known on
   missing-export days.
-- 3: prices are wrong more often on days without sales (see above). `price_seen` and
-  `days_since_price_seen` show how old a price is. **This can bias the elasticity**, because the error
-  occurs only on zero-sales days. Check it in Phase 4.
+- 3: prices are wrong more often on days without sales (see above). **`price_seen` and
+  `days_since_price_seen` must never be features**: they show whether something sold that day.
 - 3: `ran_out_during_day` is mostly days when stock hit zero exactly, so removing them all loses
   selling days and pulls average demand down slightly.
 - 3: `price` and `unit_cost` are empty before the first sale or delivery. The cost and price in
@@ -256,6 +255,53 @@ Unrecoverable: 120 `MISC ITEM` units and 52 units on the missing export days.
   them.
 - 3: `revenue` and `revenue_counter` are also empty on missing-export days; `revenue_online` is known.
 - 5: `outcome` in `online_lines.parquet` and returns in `pos_lines.parquet` give the delivered share.
+
+## Phase 3: Exploration and features (29 Dec 2026)
+
+### Decisions by the owner
+Written in `PLAN.md` and committed (`99671a4`) before any model was run:
+- One row per SKU and week, forecast for next week, from full past weeks only.
+- The forecast price is the last price known on the day before the week.
+- `price_elasticity` is a separate column: the listed price, or the midpoint of the last and next seen
+  log price in weeks without a sale. Phase 4 also reports `price_carry_forward`.
+- Days when stock ran out during the day are kept. Days with no stock all day or an untrusted stock count
+  are left out, whatever they sold.
+
+### Built
+- `features/features.py` and `config/features.yaml`. `uv run python -m pricing.cli features` writes
+  `data/clean/features.parquet` and `reports/features_log.csv`. The lists `FEATURES` and `OUTCOMES` in the
+  code say which columns a forecast may use.
+- `tests/test_features.py` and `notebooks/exploration.ipynb` with 6 charts (`reports/figures/`). The
+  charts leave out the test period.
+
+### Measured (`reports/features_log.csv`)
+- 6,240 SKU-weeks. **379 (6.1%) are left out** for having fewer than 4 available days, 28 of them in the
+  test period. Their available days held 274 units.
+- 5,349 SKU-weeks for training and 512 for the final test (from 29 Sep 2026).
+- 1,354 training weeks (25%) had no sale, so their elasticity price is not observed. 14 have none
+  at all, because nothing had sold yet.
+
+### Gate
+Sales, prices, stock, costs and competitor prices after day T are changed and the tables are rebuilt.
+All features of weeks up to T+7 stay identical, for three values of T, on a small made-up shop and on
+the cleaned data. The same test shows that the elasticity prices do change, so it would catch a price from
+inside the week.
+
+An independent review recomputed 16 columns for 12 products and found no difference. Six errors planted
+in scratch copies of the code (wrong lag, wrong average and similar) are all caught by the tests.
+
+### Known limits
+- Weeks run Tuesday to Monday, and the first 2 days of the data are not used.
+- The gate starts from cleaned lines. Phase 2 checks a rate against nearby sales, later ones too, so 16
+  corrected typos may have used later sales.
+- `available_days` is only known after the week. Models may adjust the target for it but may not use it
+  to forecast.
+
+### Notes for Phase 4
+- Early weeks have empty lags, and `unit_cost` is empty before the first delivery.
+- For each validation fold, call `elasticity_prices` again with the first day of that fold.
+- Rule 5 in `CLAUDE.md` still says that sales features are at least 7 days old. The weekly design
+  replaces it: full past weeks, up to the day before the target week.
 
 ## Open issues
 - With about 13,000 units, forecasts and elasticities will be noisier than in the first plan,
