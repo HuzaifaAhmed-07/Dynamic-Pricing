@@ -321,6 +321,17 @@ The footer says the data is simulated.
 - Real-data check: run the forecast and elasticity code on the Kaggle orders themselves, for SKUs
   with enough sales and at least 3 different prices. Report the result even if it is weak:
   promotions are mixed with price there, so the elasticity cannot be fully trusted.
+  **Rules fixed on 29 Dec 2026** after counting products and prices only, before any model was run on these
+  orders. Settings are in `config/real_data.yaml`.
+  - All categories, not only Computing: Computing has only 24 products that qualify, too few for estimates.
+  - A product qualifies with 30 order lines, 3 prices and 8 weeks with orders, and a highest price at most 3
+    times the lowest. For the forecast only orders **before** the forecast week count.
+  - Same feature, forecast and elasticity code, folds, tried settings and final 9 weeks as Phases 3 and 4.
+  - The orders have no stock, cost or competitor prices. A day without orders counts as zero demand while the
+    product sold in the last 13 weeks. Sale days are found from the orders, so they are a control for
+    elasticity but never a forecast feature.
+  - No answer key exists: elasticities are judged by sign, size and interval only. **Run once and reported
+    whatever it shows.**
 - Wrong-assumption check. **Designed on 29 Dec 2026, after seeing the Phase 5 result** (cost plus markup beat
   our engine) and before B and C were run. Settings are in `config/scenarios.yaml`.
   - **A. Current simulator:** the Phase 5 result, for reference. Not run again.

@@ -1,0 +1,15 @@
+# Real-data check, Phase 8 in docs/PLAN.md. Fixed on 29 Dec 2026 after looking only at how many
+# products and prices there are, and before any forecast or elasticity was run on these orders.
+# Folds, model settings, elasticity versions and feature rules are those of models.yaml and features.yaml.
+not_a_category: ["\\N", Others]
+max_line_quantity: 20        # larger lines are bulk orders, not shoppers
+product:                     # counted on past weeks only
+  min_order_lines: 30
+  min_prices: 3
+  min_weeks_with_orders: 8
+  max_price_ratio: 3         # highest / lowest price; above this the SKU has placeholder prices
+min_products_per_category: 10   # for an elasticity
+# Ramadan in Pakistan during these orders; the Eid dates are in calendar.yaml.
+ramadan_start: [2016-06-07, 2017-05-28, 2018-05-17]
+eid_ul_fitr: [2016-07-06, 2017-06-26, 2018-06-16]
+eid_ul_adha: [2016-09-13, 2017-09-02, 2018-08-22]
