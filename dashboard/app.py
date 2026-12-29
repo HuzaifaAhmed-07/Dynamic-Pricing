@@ -11,7 +11,6 @@ st.html(ui.CSS)
 pages = [
     st.Page("views/prices.py", title="This week's prices", url_path="prices", default=True),
     st.Page("views/product.py", title="Product", url_path="product"),
-    st.Page("views/evidence.py", title="Does it work?", url_path="evidence"),
     st.Page("views/how.py", title="How it works", url_path="how"),
 ]
 page = st.navigation(pages, position="hidden")

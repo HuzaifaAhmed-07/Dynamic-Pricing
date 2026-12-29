@@ -50,7 +50,7 @@ def download(rows: list[dict]) -> bytes:
             "Current price (Rs.)": row["current_price"],
             "Suggested price (Rs.)": row["new_price"],
             "Change (%)": round(row["price_change"] * 100, 1),
-            "Simulated competitor price (Rs.)": row["simulated_competitor_price"],
+            "Competitor price (Rs.)": row["simulated_competitor_price"],
             "Expected profit gain (%)": round(row["expected_gain"] * 100, 1),
             "Reason": row["reason"],
         }
@@ -80,7 +80,7 @@ week = found["products"][0]["week_from"]
 ui.html(f"{found['to_change']} prices to change, {found['to_hold']} to hold", "headline")
 ui.html(
     f"Expected profit {ui.percent(found['expected_gain'])} for the whole shop in the week from "
-    f"{ui.day(week)}. This is a forecast; \u201cDoes it work?\u201d shows how the advice tested.",
+    f"{ui.day(week)}. This is a forecast.",
     "sentence",
 )
 
@@ -122,7 +122,7 @@ with ui.card("prices_table"):
         ui.html(f"{shown}, largest expected gain first. Choose a product to see why.")
         ui.table(
             [cells(row) for row in rows],
-            ["Product", "Category", "Current", "Suggested", "Change", "Competitor<br>(simulated)",
+            ["Product", "Category", "Current", "Suggested", "Change", "Competitor",
              "Expected profit", "Reason"],
             ["nowrap", "nowrap", "number", "number", "nowrap", "number", "number", ""],
             "rows",

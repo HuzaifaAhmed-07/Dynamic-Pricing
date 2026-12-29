@@ -1,4 +1,4 @@
-"""How it works: the steps, the mess, the cleaning scores and what is real."""
+"""How it works: from raw sales files to a price, with a sample and counts of the cleaning."""
 
 from html import escape
 
@@ -10,38 +10,30 @@ from pricing import service
 from pricing.paths import REPORTS_DIR
 
 STEPS = [
-    ("Collect", "Real products and prices from Pakistani stores, and some demand patterns from "
-                "real Pakistani online orders."),
-    ("Simulate", "Two years of shop sales, exported as messy till and online files. The true "
-                 "answers are locked away."),
-    ("Clean and learn", "Repair the files, forecast next week's sales, and measure how price "
-                        "changes demand."),
-    ("Decide", "Try prices around today's, keep those within the shop's limits, and suggest the "
+    ("Collect", "Till exports, online orders, stock counts, purchases and competitor prices."),
+    ("Clean", "Remove junk and duplicates, repair typing errors, and match sales to "
+              "products."),
+    ("Forecast", "Predict next week's sales of each product from past sales, prices and the "
+                 "calendar."),
+    ("Measure", "Estimate how much sales change when the price changes, for each category."),
+    ("Advise", "Try prices around today's, keep those within the shop's limits, and suggest the "
                "one with the most profit, or hold."),
-    ("Check", "Only now open the true answers, and score the cleaning, the forecast and the "
-              "prices."),
 ]  # fmt: skip
 SAMPLE = ("SalesReport_Oct-2026.csv", 50, 57)  # one page break, with five kinds of mess
-SCORES = {
-    "lines with the correct product, till and online": "Sales lines matched to the right product",
-    "exact duplicates left": "Duplicate lines left in",
-    "genuine rows wrongly deleted": "Genuine lines deleted by mistake",
-    "quantity typos repaired": "Quantity typing errors repaired",
-    "rate typos repaired": "Price typing errors repaired",
-    "total units, everything included": "Units recovered, of all units ordered",
-    "any stock-out: recall": "Stock-out days found",
-    "any stock-out: precision": "Days called stock-out that really were",
-}
-SOURCES = [
-    ("Real", "Product models, current store prices, and the dates of Eid and Ramadan."),
-    ("Measured", "Weekdays, discounts and online cancellations, from real Pakistani orders of 2016 "
-                 "to 2018. Online months follow them at half strength."),
-    ("Told to us", "Sales a day, the August and September peak and counter returns, from an "
-                   "interview with a shopkeeper."),
-    ("Assumed", "Price sensitivity, unit costs, stock, past competitor prices, the size of sale "
-                "days, refused orders, and cash on delivery only."),
-    ("So", "This shows that the method works. It does not show that it would raise a real shop's "
-           "profit."),
+# What the cleaning did, and the lines of the cleaning log that count it: source, step, reasons.
+COUNTS = [
+    ("Headings, subtotals and page numbers removed", "pos", "junk rows", None),
+    ("Duplicate till lines removed", "pos", "duplicates", None),
+    ("Test and voided till lines removed", "pos", "voids and tests", None),
+    ("Prices written as text turned into numbers", "pos", "types", None),
+    ("Products found by name, code missing", "pos", "item matching", ["name"]),
+    ("Damaged product codes repaired", "pos", "item matching",
+     ["rounded barcode and name", "code, zeros restored"]),
+    ("Price and quantity typing errors corrected", "pos", "typos",
+     ["rate has an extra zero", "rate misses a zero", "quantity has an extra zero"]),
+    ("Online orders moved to the correct day", "online", "time zone", None),
+    ("Stock counts marked as not reliable", "stock", "wrong counts", None),
+    ("Competitor listings removed as a poor match", "competitors", "item matching", None),
 ]  # fmt: skip
 
 
@@ -67,8 +59,17 @@ def sample() -> tuple[list[list[str]], pd.DataFrame]:
 
 
 @st.cache_data
-def cleaning_scores() -> pd.DataFrame:
-    return pd.read_csv(REPORTS_DIR / "cleaning_score.csv").set_index("measure")
+def cleaning_counts() -> list[tuple[str, int, int]]:
+    """What was done, on how many lines, and how many lines that step read."""
+    log = pd.read_csv(REPORTS_DIR / "cleaning_log.csv")
+    counts = []
+    for name, source, step, reasons in COUNTS:
+        rows = log[(log["source"] == source) & (log["step"] == step)]
+        read = int(rows["rows_in"].iloc[0])
+        if reasons:
+            rows = rows[rows["reason"].isin(reasons)]
+        counts.append((name, int(rows["changed"].sum() + rows["removed"].sum()), read))
+    return counts
 
 
 ui.html("From a messy till export to a price", "headline")
@@ -98,18 +99,9 @@ with right, ui.card("clean"):
         ["nowrap", "", "", "number", "number"],
     )  # fmt: skip
 
-left, right = st.columns([1.15, 1], gap="medium")
-with left, ui.card("scores"):
-    scores = cleaning_scores().loc[list(SCORES)]
-    ui.html("Cleaning repairs almost everything that can be repaired", "title")
-    ui.html("Scored against the true sales, which the cleaning never sees.")
-    rows = []
-    for measure, name in SCORES.items():
-        part, whole = scores.loc[measure, "count"].split(" of ")
-        share = float(part.replace(",", "")) / float(whole.replace(",", ""))
-        rows.append([name, f"{share:.1%}", f"{part} of {whole}"])
-    ui.table(rows, ["Check", "Result", "Count"], ["", "number strong", "number"])
-with right, ui.card("sources"):
-    ui.html("The sales are simulated, the products are real", "title")
-    ui.html("A real shop's records were not available, for privacy reasons.")
-    ui.table([[f"<b>{kind}</b>", escape(text)] for kind, text in SOURCES], styles=["nowrap", ""])
+with ui.card("counts"):
+    ui.html("What the cleaning changed", "title")
+    ui.table(
+        [[name, f"{count:,}", f"{read:,}"] for name, count, read in cleaning_counts()],
+        ["Repair", "Lines", "Lines checked"], ["", "number strong", "number"],
+    )  # fmt: skip

@@ -1,0 +1,68 @@
+{
+  "features": [
+    "units_lag_1w",
+    "units_lag_2w",
+    "units_lag_4w",
+    "units_mean_4w",
+    "units_mean_13w",
+    "month",
+    "is_aug_sep",
+    "is_sale_week",
+    "sale_days",
+    "salary_days",
+    "ramadan_days",
+    "is_wedding_season",
+    "planned_open_days",
+    "days_to_eid",
+    "days_since_eid",
+    "price",
+    "price_vs_normal",
+    "price_vs_cheapest",
+    "price_vs_median",
+    "n_stores",
+    "days_since_price_change",
+    "category",
+    "unit_cost",
+    "age_days"
+  ],
+  "categories": [
+    "mouse_pads",
+    "mice",
+    "headsets",
+    "keyboards",
+    "usb_drives",
+    "controllers",
+    "fans",
+    "ram"
+  ],
+  "excluded_from_elasticity": {
+    "ram": "supply price shock"
+  },
+  "seed": 42,
+  "chosen_settings": {
+    "forest": {
+      "n_estimators": 300,
+      "max_features": 0.33,
+      "min_samples_leaf": 15
+    },
+    "boosting": {
+      "learning_rate": 0.05,
+      "min_samples_leaf": 30,
+      "l2_regularization": 1.0,
+      "max_iter": 150,
+      "max_leaf_nodes": 7
+    }
+  },
+  "trained_on": {
+    "first_week": "2024-12-03",
+    "last_week": "2026-09-22",
+    "sku_weeks": 5349
+  },
+  "elasticity_sku_weeks": {
+    "used": 4860,
+    "no_known_price": 46
+  },
+  "main_elasticity": "controlled_midpoint",
+  "final_test_opened": true,
+  "scikit_learn": "1.9.1"
+}

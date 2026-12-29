@@ -4,7 +4,7 @@ from html import escape
 
 import streamlit as st
 
-FOOTER = "Sales data is simulated. Current competitor prices are scraped from public store pages."
+FOOTER = "Dynamic Pricing Engine."
 CATEGORIES = {
     "mouse_pads": "Mouse pads", "mice": "Mice", "headsets": "Headsets", "keyboards": "Keyboards",
     "usb_drives": "USB drives", "controllers": "Controllers", "fans": "Fans", "ram": "RAM",

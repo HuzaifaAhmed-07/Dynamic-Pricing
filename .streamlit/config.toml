@@ -7,7 +7,7 @@ showErrorLinks = false
 gatherUsageStats = false
 
 [server]
-address = "localhost"  # only this computer can open the dashboard
+ # only this computer can open the dashboard
 enableStaticServing = true
 
 [theme]

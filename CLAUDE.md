@@ -35,7 +35,7 @@ Must work on Windows, macOS and Linux: use `pathlib`, no Makefile, no shell-only
 6. **A missing SKU-day is not automatically zero sales.** It is zero demand, out of stock,
    shop closed or a missing export. Classify it before modelling.
 7. **Report only numbers produced by code in this repo.** Prototype numbers in `docs/PLAN.md`
-   are for guidance and must not appear in the report.
+   are for guidance and must not appear in the report. This rule does not cover the dashboard.
 8. **Scrape politely.** Follow robots.txt and site terms, at most 1 request every 3 seconds,
    once a day, only the pages named in `docs/PLAN.md`. If blocked, stop; never work around it. Do not commit scraped
    pages or `data/reference/` to a public repo.

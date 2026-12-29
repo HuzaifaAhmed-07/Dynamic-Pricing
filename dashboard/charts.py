@@ -6,12 +6,9 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.io as pio
-from plotly.subplots import make_subplots
 
 # One meaning per colour, on every page.
 ENGINE = "#2459C4"  # our engine, its forecast and the suggested price
-COST_PLUS = "#D9730D"
-FOREST = "#12866F"
 CURRENT = "#3A4358"  # the current price and what really sold
 INK, MUTED, LINE = "#14213D", "#52607A", "#DCE2EB"
 PALE = "#B4BCCB"
@@ -232,7 +229,7 @@ def weekly_sales(weeks: pd.DataFrame, next_week: pd.Timestamp, forecast: float) 
 
 
 def price_history(weeks: pd.DataFrame) -> go.Figure:
-    """Our price and the median simulated competitor, at the end of each week."""
+    """Our price and the median competitor, at the end of each week."""
     fig = go.Figure(layout={"template": "shop", "height": 260})
     ends = weeks["week_start"] + pd.Timedelta(days=6)
     last = weeks[["price", "competitor_price"]].iloc[-1]
@@ -254,129 +251,4 @@ def price_history(weeks: pd.DataFrame) -> go.Figure:
         range=[ends.iloc[0], ends.iloc[-1]], tickformat="%b %Y", hoverformat="%d %b %Y", nticks=6
     )
     fig.update_yaxes(tickprefix="Rs. ", tickformat=",.0f", nticks=5)
-    return fig
-
-
-# From best to worst informed. Perfect knowledge is a yardstick, so it is hollow and dashed.
-METHODS = {
-    "perfect": ("Perfect knowledge", INK),
-    "engine": ("Our engine", ENGINE),
-    "cost_plus": ("Cost-plus", COST_PLUS),
-    "forest_sweep": ("Random Forest", FOREST),
-}
-
-
-def scenario_gains(table: pd.DataFrame, titles: dict[str, str]) -> go.Figure:
-    """Average gain of each method per scenario, with the worst and best of the ten shops."""
-    fig = make_subplots(
-        cols=len(titles), shared_yaxes=True, horizontal_spacing=0.03,
-        subplot_titles=list(titles.values()),
-    )  # fmt: skip
-    names = [name for name, _ in METHODS.values()]
-    for column, scenario in enumerate(titles, 1):
-        rows = table[table["scenario"] == scenario].set_index("method")
-        for method, (name, color) in METHODS.items():
-            row, perfect = rows.loc[method], method == "perfect"
-            fig.add_scatter(
-                x=[row["worst_seed"], row["best_seed"]], y=[name, name], mode="lines",
-                line={"color": color, "width": 2, "dash": "dash" if perfect else "solid"},
-                opacity=0.55, hoverinfo="skip", row=1, col=column,
-            )  # fmt: skip
-            fig.add_scatter(
-                x=[row["average_gain"]], y=[name], mode="markers", row=1, col=column,
-                marker={"size": 13, "color": "#FFFFFF" if perfect else color,
-                        "line": {"color": color if perfect else "#FFFFFF", "width": 2}},
-                customdata=[[row["worst_seed"], row["best_seed"], row["seeds_with_a_loss"]]],
-                hovertemplate=f"<b>{name}</b><br>Average %{{x:+.1%}}<br>"
-                "Worst shop %{customdata[0]:+.1%}, best %{customdata[1]:+.1%}<br>"
-                "Shops with a loss: %{customdata[2]:.0f} of 10<extra></extra>",
-            )  # fmt: skip
-        fig.add_vline(0, line={"color": PALE, "width": 1.5}, row=1, col=column)
-    fig.update_layout(template="shop", height=330, margin={"t": 40, "b": 44})
-    fig.update_annotations(font={"size": 16, "color": INK})
-    for column, scenario in enumerate(titles, 1):  # the values, on white so no line crosses them
-        gains = table[table["scenario"] == scenario].set_index("method")["average_gain"]
-        for method, (name, _) in METHODS.items():
-            fig.add_annotation(
-                x=gains[method], y=name, text=f"<b>{gains[method]:+.1%}</b>", showarrow=False,
-                yshift=19, bgcolor="#FFFFFF", borderpad=0, font={"size": LABEL, "color": INK},
-                row=1, col=column,
-            )  # fmt: skip
-    low, high = table["worst_seed"].min(), table["best_seed"].max()
-    fig.update_xaxes(
-        range=[low - 0.01, high + 0.01],
-        tickvals=[0, 0.05, 0.1],
-        ticktext=["0%", "+5%", "+10%"],
-        showgrid=True,
-    )
-    fig.update_xaxes(title_text="Profit compared with keeping today's prices", row=1, col=2)
-    fig.update_yaxes(
-        categoryorder="array", categoryarray=names[::-1], showgrid=False, ticks="",
-        range=[-0.5, len(names) - 0.3], tickfont={"size": LABEL, "color": INK},
-    )  # fmt: skip
-    return fig
-
-
-def forecast_errors(rows: list[tuple[str, float, str]], limit: float) -> go.Figure:
-    """Error of each forecast (name, error, colour) and the part that is pure chance."""
-    fig = go.Figure(layout={"template": "shop", "height": 300})
-    names = [name for name, _, _ in rows]
-    fig.add_bar(
-        y=names, x=[error for _, error, _ in rows], orientation="h", width=0.5,
-        marker_color=[color for _, _, color in rows],
-        text=[f"<b>{error:.0%}</b>" for _, error, _ in rows], textposition="outside",
-        textfont={"size": LABEL, "color": INK}, cliponaxis=False,
-        hovertemplate="<b>%{y}</b><br>Error %{x:.1%}<extra></extra>",
-    )  # fmt: skip
-    fig.add_vline(limit, line={"color": INK, "width": 1.5, "dash": "dash"})
-    fig.add_annotation(
-        x=limit, y=1, yref="paper", yanchor="bottom", text=f"Noise limit <b>{limit:.0%}</b>",
-        showarrow=False, font={"size": SMALL, "color": INK},
-    )  # fmt: skip
-    fig.update_layout(margin={"t": 30, "r": 48})
-    fig.update_xaxes(range=[0, max(error for _, error, _ in rows)], tickformat=".0%", nticks=5)
-    fig.update_yaxes(
-        autorange="reversed",
-        showgrid=False,
-        ticksuffix="  ",
-        tickfont={"size": LABEL, "color": INK},
-    )
-    return fig
-
-
-def sensitivity(table: pd.DataFrame) -> go.Figure:
-    """Estimated price sensitivity with its 95% range, beside the truth."""
-    fig = go.Figure(layout={"template": "shop", "height": 300})
-    for row in table.itertuples():
-        fig.add_scatter(
-            x=[row.low, row.high], y=[row.name, row.name], mode="lines", hoverinfo="skip",
-            line={"color": ENGINE, "width": 2}, opacity=0.55, showlegend=False,
-        )  # fmt: skip
-    for column, name, marker in (
-        ("estimate", "Our estimate, with its 95% range",
-         {"size": 12, "color": ENGINE, "line": {"color": "#FFFFFF", "width": 2}}),
-        ("true", "True value",
-         {"size": 12, "color": INK, "symbol": "diamond-open", "line_width": 2}),
-    ):  # fmt: skip
-        fig.add_scatter(
-            x=table[column],
-            y=table["name"],
-            mode="markers",
-            name=name,
-            marker=marker,
-            hovertemplate="<b>%{y}</b><br>" + name.split(",")[0] + " %{x:.1f}<extra></extra>",
-        )
-    fig.update_layout(
-        showlegend=True, margin={"t": 34},
-        legend={"orientation": "h", "x": 0, "y": 1.02, "yanchor": "bottom",
-                "font": {"size": SMALL, "color": INK}},
-    )  # fmt: skip
-    low, high = table["low"].min(), table["high"].max()
-    fig.update_xaxes(range=[low - 0.15, high + 0.15], showgrid=True, nticks=6, tickformat=".0f")
-    fig.update_yaxes(
-        autorange="reversed",
-        showgrid=False,
-        ticksuffix="  ",
-        tickfont={"size": LABEL, "color": INK},
-    )
     return fig

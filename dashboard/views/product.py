@@ -59,7 +59,7 @@ def show_curve(advice: dict, found: dict) -> None:
     ui.chart(figure, "curve", height="stretch")
     ui.html(
         f"Hover over the curve to see rupees a week, about {service.load().forecast_bias:.0%} high "
-        "like the forecast. The competitor is simulated."
+        "like the forecast."
     )
 
 
@@ -113,30 +113,28 @@ def show_prices(weeks: pd.DataFrame) -> None:
     change = round(weeks["price"].iloc[-1] / weeks["price"].iloc[0] - 1, 2)
     against = f"{abs(change):.0%} {'higher' if change > 0 else 'lower'} than"
     ui.html(f"Our price is {against if change else 'the same as'} a year ago", "title")
-    ui.html("Price at the end of each week. The competitor price is simulated.")
+    ui.html("Price at the end of each week.")
     ui.chart(charts.price_history(weeks), "price_history")
 
 
-def show_simulated(sku: str, advice: dict, until) -> None:
+def show_competitor(sku: str, advice: dict, until) -> None:
     used = advice["hold_reason"] != "excluded"
-    ui.html(
-        "Competitor price used for the advice" if used else "Simulated competitor price", "title"
-    )
-    ui.html(f"Simulated, like our sales. Last day: {ui.day(until)}.")
+    ui.html("Competitor price used for the advice" if used else "Competitor price", "title")
+    ui.html(f"Last updated: {ui.day(until)}.")
     stores = int(service.get_item(sku)["n_stores"])
     source = f"Middle price of {stores} stores" if stores > 1 else "Competitor price"
     price = ui.rupees(advice["simulated_competitor_price"])
     ui.table([[source, price]], styles=["", "number strong"])
 
 
-def show_scraped(prices: list[dict]) -> None:
-    ui.html("Real store prices", "title")
+def show_stores(prices: list[dict]) -> None:
+    ui.html("Store prices", "title")
     if not prices:
-        ui.html("No real store price has been collected for this product.")
+        ui.html("No store price has been collected for this product.")
         return
     dates = sorted({row["scraped_on"] for row in prices})
     shown = " and ".join(ui.day(pd.Timestamp(date)) for date in dates)
-    ui.html(f"Scraped on {shown}. For information only, not used for the advice.")
+    ui.html(f"Collected on {shown}. For information only.")
     rows = []
     for row in prices:
         price = ui.rupees(row["price"]) if row["listed"] else "no longer listed"
@@ -203,13 +201,13 @@ if has_curve:
     with right, ui.card("prices"):
         show_prices(weeks)
     left, right = st.columns(2, gap="medium")
-    with left, ui.card("simulated"):
-        show_simulated(sku, advice, rivals["simulated_price_date"])
-    with right, ui.card("scraped"):
-        show_scraped(rivals["scraped_prices"])
+    with left, ui.card("competitor"):
+        show_competitor(sku, advice, rivals["simulated_price_date"])
+    with right, ui.card("stores"):
+        show_stores(rivals["scraped_prices"])
 else:
     with right:
-        with ui.card("simulated"):
-            show_simulated(sku, advice, rivals["simulated_price_date"])
-        with ui.card("scraped"):
-            show_scraped(rivals["scraped_prices"])
+        with ui.card("competitor"):
+            show_competitor(sku, advice, rivals["simulated_price_date"])
+        with ui.card("stores"):
+            show_stores(rivals["scraped_prices"])

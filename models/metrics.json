@@ -1,0 +1,1378 @@
+{
+  "forecast": [
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "1",
+      "model": "last_week",
+      "sku_weeks": 505,
+      "units": 877.0,
+      "wape": 0.7681786179477571,
+      "bias": 0.0013352465309997008
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "1",
+      "model": "average_4w",
+      "sku_weeks": 505,
+      "units": 877.0,
+      "wape": 0.6528483119592707,
+      "bias": 0.04917126530703886
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "1",
+      "model": "forest",
+      "sku_weeks": 505,
+      "units": 877.0,
+      "wape": 0.639695760494762,
+      "bias": 0.15648544442884504
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "1",
+      "model": "boosting",
+      "sku_weeks": 505,
+      "units": 877.0,
+      "wape": 0.645916180594608,
+      "bias": 0.19168641602409786
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "2",
+      "model": "last_week",
+      "sku_weeks": 489,
+      "units": 821.0,
+      "wape": 0.8426460945108056,
+      "bias": 0.0055237019127438725
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "2",
+      "model": "average_4w",
+      "sku_weeks": 489,
+      "units": 821.0,
+      "wape": 0.6969623707928282,
+      "bias": 0.032278055855870624
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "2",
+      "model": "forest",
+      "sku_weeks": 489,
+      "units": 821.0,
+      "wape": 0.6356348194774398,
+      "bias": 0.05979485726771405
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "2",
+      "model": "boosting",
+      "sku_weeks": 489,
+      "units": 821.0,
+      "wape": 0.6362058437330299,
+      "bias": 0.012336178922979002
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "3",
+      "model": "last_week",
+      "sku_weeks": 505,
+      "units": 993.0,
+      "wape": 0.7936362084224995,
+      "bias": 0.03695705157077245
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "3",
+      "model": "average_4w",
+      "sku_weeks": 505,
+      "units": 993.0,
+      "wape": 0.6820447511851608,
+      "bias": 0.02394382373882653
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "3",
+      "model": "forest",
+      "sku_weeks": 505,
+      "units": 993.0,
+      "wape": 0.633928160620455,
+      "bias": -0.05472456132976866
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "3",
+      "model": "boosting",
+      "sku_weeks": 505,
+      "units": 993.0,
+      "wape": 0.6317224466371035,
+      "bias": -0.10324531480274635
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "4",
+      "model": "last_week",
+      "sku_weeks": 504,
+      "units": 1431.0,
+      "wape": 0.6392814000151794,
+      "bias": -0.06770085703048001
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "4",
+      "model": "average_4w",
+      "sku_weeks": 504,
+      "units": 1431.0,
+      "wape": 0.5318900923334813,
+      "bias": -0.08183850849850327
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "4",
+      "model": "forest",
+      "sku_weeks": 504,
+      "units": 1431.0,
+      "wape": 0.5029617600190895,
+      "bias": -0.16067553781608301
+    },
+    {
+      "period": "validation",
+      "view": "fold",
+      "group": "4",
+      "model": "boosting",
+      "sku_weeks": 504,
+      "units": 1431.0,
+      "wape": 0.48607024995180115,
+      "bias": -0.09343290099230284
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "mouse_pads",
+      "model": "last_week",
+      "sku_weeks": 334,
+      "units": 932.0,
+      "wape": 0.689282340379259,
+      "bias": -0.030313163144326083
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "mouse_pads",
+      "model": "average_4w",
+      "sku_weeks": 334,
+      "units": 932.0,
+      "wape": 0.5754997639769153,
+      "bias": -0.007345926019160287
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "mouse_pads",
+      "model": "forest",
+      "sku_weeks": 334,
+      "units": 932.0,
+      "wape": 0.5360543155882891,
+      "bias": -0.008269790593796733
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "mouse_pads",
+      "model": "boosting",
+      "sku_weeks": 334,
+      "units": 932.0,
+      "wape": 0.5111408473545016,
+      "bias": -0.012604027506153526
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "mice",
+      "model": "last_week",
+      "sku_weeks": 405,
+      "units": 967.0,
+      "wape": 0.6597936282028731,
+      "bias": -0.023340804642609236
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "mice",
+      "model": "average_4w",
+      "sku_weeks": 405,
+      "units": 967.0,
+      "wape": 0.5732393335583053,
+      "bias": -0.017486441127396612
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "mice",
+      "model": "forest",
+      "sku_weeks": 405,
+      "units": 967.0,
+      "wape": 0.5424634274239245,
+      "bias": -0.06857794578228982
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "mice",
+      "model": "boosting",
+      "sku_weeks": 405,
+      "units": 967.0,
+      "wape": 0.5483660681790675,
+      "bias": -0.04245730283301974
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "headsets",
+      "model": "last_week",
+      "sku_weeks": 265,
+      "units": 454.0,
+      "wape": 0.941499346613843,
+      "bias": -0.023454550443578137
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "headsets",
+      "model": "average_4w",
+      "sku_weeks": 265,
+      "units": 454.0,
+      "wape": 0.7754851949106049,
+      "bias": -0.03992149395130873
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "headsets",
+      "model": "forest",
+      "sku_weeks": 265,
+      "units": 454.0,
+      "wape": 0.7148976975888598,
+      "bias": -0.02851428684896995
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "headsets",
+      "model": "boosting",
+      "sku_weeks": 265,
+      "units": 454.0,
+      "wape": 0.6994670379354819,
+      "bias": -0.013849954429018818
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "keyboards",
+      "model": "last_week",
+      "sku_weeks": 271,
+      "units": 399.0,
+      "wape": 0.7406129529793953,
+      "bias": -0.005687321516367971
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "keyboards",
+      "model": "average_4w",
+      "sku_weeks": 271,
+      "units": 399.0,
+      "wape": 0.6474709408481852,
+      "bias": -0.0063649903327100965
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "keyboards",
+      "model": "forest",
+      "sku_weeks": 271,
+      "units": 399.0,
+      "wape": 0.6220516721281919,
+      "bias": 0.0064679742290392195
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "keyboards",
+      "model": "boosting",
+      "sku_weeks": 271,
+      "units": 399.0,
+      "wape": 0.623521877462096,
+      "bias": -0.002883431171294415
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "usb_drives",
+      "model": "last_week",
+      "sku_weeks": 199,
+      "units": 453.0,
+      "wape": 0.6504949250515446,
+      "bias": 0.02408872942057272
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "usb_drives",
+      "model": "average_4w",
+      "sku_weeks": 199,
+      "units": 453.0,
+      "wape": 0.5308319788406998,
+      "bias": 0.022781701096834306
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "usb_drives",
+      "model": "forest",
+      "sku_weeks": 199,
+      "units": 453.0,
+      "wape": 0.5096747527748633,
+      "bias": -0.03889973252620227
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "usb_drives",
+      "model": "boosting",
+      "sku_weeks": 199,
+      "units": 453.0,
+      "wape": 0.5128132261218107,
+      "bias": -0.007375537852868708
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "controllers",
+      "model": "last_week",
+      "sku_weeks": 198,
+      "units": 279.0,
+      "wape": 0.9245451107563695,
+      "bias": -0.03350233761365973
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "controllers",
+      "model": "average_4w",
+      "sku_weeks": 198,
+      "units": 279.0,
+      "wape": 0.779900725159705,
+      "bias": -0.013078119414326905
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "controllers",
+      "model": "forest",
+      "sku_weeks": 198,
+      "units": 279.0,
+      "wape": 0.7178065045180447,
+      "bias": -0.014706999270898136
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "controllers",
+      "model": "boosting",
+      "sku_weeks": 198,
+      "units": 279.0,
+      "wape": 0.7203146714512733,
+      "bias": -0.0016546250096597381
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "fans",
+      "model": "last_week",
+      "sku_weeks": 169,
+      "units": 323.0,
+      "wape": 0.8844221108455865,
+      "bias": 0.0057659260916764765
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "fans",
+      "model": "average_4w",
+      "sku_weeks": 169,
+      "units": 323.0,
+      "wape": 0.7358143031910007,
+      "bias": 0.04060906651060625
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "fans",
+      "model": "forest",
+      "sku_weeks": 169,
+      "units": 323.0,
+      "wape": 0.6875861154733681,
+      "bias": 0.04365090818626438
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "fans",
+      "model": "boosting",
+      "sku_weeks": 169,
+      "units": 323.0,
+      "wape": 0.7020468455099536,
+      "bias": 0.06444546912898508
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "ram",
+      "model": "last_week",
+      "sku_weeks": 162,
+      "units": 315.0,
+      "wape": 0.7197779360609711,
+      "bias": 0.018530137278158332
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "ram",
+      "model": "average_4w",
+      "sku_weeks": 162,
+      "units": 315.0,
+      "wape": 0.591532152174521,
+      "bias": 0.0029223241166356217
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "ram",
+      "model": "forest",
+      "sku_weeks": 162,
+      "units": 315.0,
+      "wape": 0.5775567918449405,
+      "bias": -0.01881333406558594
+    },
+    {
+      "period": "validation",
+      "view": "category",
+      "group": "ram",
+      "model": "boosting",
+      "sku_weeks": 162,
+      "units": 315.0,
+      "wape": 0.5670811664016522,
+      "bias": -0.046856136033157525
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "mouse_pads",
+      "model": "last_week",
+      "sku_weeks": 86,
+      "units": 302.0,
+      "wape": 0.614225509589748,
+      "bias": -0.046628537025887984
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "mouse_pads",
+      "model": "average_4w",
+      "sku_weeks": 86,
+      "units": 302.0,
+      "wape": 0.4734607624151019,
+      "bias": -0.06641048403334915
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "mouse_pads",
+      "model": "forest",
+      "sku_weeks": 86,
+      "units": 302.0,
+      "wape": 0.444590595175465,
+      "bias": -0.02955999178663793
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "mouse_pads",
+      "model": "boosting",
+      "sku_weeks": 86,
+      "units": 302.0,
+      "wape": 0.3939219458148337,
+      "bias": -0.06565654489622774
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "mice",
+      "model": "last_week",
+      "sku_weeks": 105,
+      "units": 258.0,
+      "wape": 0.801641586867305,
+      "bias": 0.03419972640218871
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "mice",
+      "model": "average_4w",
+      "sku_weeks": 105,
+      "units": 258.0,
+      "wape": 0.6532374896556383,
+      "bias": 0.10454467919812216
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "mice",
+      "model": "forest",
+      "sku_weeks": 105,
+      "units": 258.0,
+      "wape": 0.6173293479942953,
+      "bias": 0.21027900725425153
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "mice",
+      "model": "boosting",
+      "sku_weeks": 105,
+      "units": 258.0,
+      "wape": 0.5775317257448509,
+      "bias": 0.17675570299370635
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "headsets",
+      "model": "last_week",
+      "sku_weeks": 67,
+      "units": 143.0,
+      "wape": 0.7544885455102173,
+      "bias": 0.008199746589839352
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "headsets",
+      "model": "average_4w",
+      "sku_weeks": 67,
+      "units": 143.0,
+      "wape": 0.6789590903425884,
+      "bias": 0.12351989016654596
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "headsets",
+      "model": "forest",
+      "sku_weeks": 67,
+      "units": 143.0,
+      "wape": 0.6000189052153118,
+      "bias": 0.1478221374333808
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "headsets",
+      "model": "boosting",
+      "sku_weeks": 67,
+      "units": 143.0,
+      "wape": 0.5613146318164124,
+      "bias": 0.15524263051930887
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "keyboards",
+      "model": "last_week",
+      "sku_weeks": 68,
+      "units": 134.0,
+      "wape": 0.7204105522806137,
+      "bias": -0.02976713073289028
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "keyboards",
+      "model": "average_4w",
+      "sku_weeks": 68,
+      "units": 134.0,
+      "wape": 0.5996044056096735,
+      "bias": -0.0032712952511020355
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "keyboards",
+      "model": "forest",
+      "sku_weeks": 68,
+      "units": 134.0,
+      "wape": 0.5888729769888276,
+      "bias": -0.03341323310206479
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "keyboards",
+      "model": "boosting",
+      "sku_weeks": 68,
+      "units": 134.0,
+      "wape": 0.5486074660193466,
+      "bias": -0.09074766336319096
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "usb_drives",
+      "model": "last_week",
+      "sku_weeks": 49,
+      "units": 101.0,
+      "wape": 0.7480807413856784,
+      "bias": -0.036405226008053404
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "usb_drives",
+      "model": "average_4w",
+      "sku_weeks": 49,
+      "units": 101.0,
+      "wape": 0.6214594662195647,
+      "bias": 0.0034397313704124244
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "usb_drives",
+      "model": "forest",
+      "sku_weeks": 49,
+      "units": 101.0,
+      "wape": 0.6374646285183472,
+      "bias": 0.10381080386708841
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "usb_drives",
+      "model": "boosting",
+      "sku_weeks": 49,
+      "units": 101.0,
+      "wape": 0.6149488051916002,
+      "bias": 0.04301201887167405
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "controllers",
+      "model": "last_week",
+      "sku_weeks": 52,
+      "units": 71.0,
+      "wape": 0.8960124382659593,
+      "bias": 0.033565026522772934
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "controllers",
+      "model": "average_4w",
+      "sku_weeks": 52,
+      "units": 71.0,
+      "wape": 0.9501575180846461,
+      "bias": 0.17619387088156224
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "controllers",
+      "model": "forest",
+      "sku_weeks": 52,
+      "units": 71.0,
+      "wape": 0.9158997203888912,
+      "bias": 0.41255287567402554
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "controllers",
+      "model": "boosting",
+      "sku_weeks": 52,
+      "units": 71.0,
+      "wape": 0.8480631143823885,
+      "bias": 0.3140103751106005
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "fans",
+      "model": "last_week",
+      "sku_weeks": 41,
+      "units": 64.0,
+      "wape": 0.827734375,
+      "bias": -0.05507812499999998
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "fans",
+      "model": "average_4w",
+      "sku_weeks": 41,
+      "units": 64.0,
+      "wape": 0.716105485949236,
+      "bias": -0.11449903684278684
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "fans",
+      "model": "forest",
+      "sku_weeks": 41,
+      "units": 64.0,
+      "wape": 0.6792774439001271,
+      "bias": 0.2668488083765317
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "fans",
+      "model": "boosting",
+      "sku_weeks": 41,
+      "units": 64.0,
+      "wape": 0.6504676269631023,
+      "bias": 0.2009920920429511
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "ram",
+      "model": "last_week",
+      "sku_weeks": 44,
+      "units": 70.0,
+      "wape": 0.7008163265306123,
+      "bias": 0.0681632653061226
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "ram",
+      "model": "average_4w",
+      "sku_weeks": 44,
+      "units": 70.0,
+      "wape": 0.7104282054702223,
+      "bias": 0.2765192572755599
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "ram",
+      "model": "forest",
+      "sku_weeks": 44,
+      "units": 70.0,
+      "wape": 0.6458783774588842,
+      "bias": 0.40395050955245915
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "category",
+      "group": "ram",
+      "model": "boosting",
+      "sku_weeks": 44,
+      "units": 70.0,
+      "wape": 0.658855139772365,
+      "bias": 0.3932347814074848
+    },
+    {
+      "period": "validation",
+      "view": "volume",
+      "group": "fast",
+      "model": "last_week",
+      "sku_weeks": 410,
+      "units": 1980.0,
+      "wape": 0.5615374742677731,
+      "bias": 0.010715557566409739
+    },
+    {
+      "period": "validation",
+      "view": "volume",
+      "group": "fast",
+      "model": "average_4w",
+      "sku_weeks": 410,
+      "units": 1980.0,
+      "wape": 0.46206611997251734,
+      "bias": 0.014006727134316055
+    },
+    {
+      "period": "validation",
+      "view": "volume",
+      "group": "fast",
+      "model": "forest",
+      "sku_weeks": 410,
+      "units": 1980.0,
+      "wape": 0.4271163105184088,
+      "bias": -0.06732778242546378
+    },
+    {
+      "period": "validation",
+      "view": "volume",
+      "group": "fast",
+      "model": "boosting",
+      "sku_weeks": 410,
+      "units": 1980.0,
+      "wape": 0.416718608691634,
+      "bias": -0.05257574985664759
+    },
+    {
+      "period": "validation",
+      "view": "volume",
+      "group": "medium",
+      "model": "last_week",
+      "sku_weeks": 973,
+      "units": 1679.0,
+      "wape": 0.8596834071741104,
+      "bias": 0.010328295925999154
+    },
+    {
+      "period": "validation",
+      "view": "volume",
+      "group": "medium",
+      "model": "average_4w",
+      "sku_weeks": 973,
+      "units": 1679.0,
+      "wape": 0.7249500578775522,
+      "bias": 0.021040057491737763
+    },
+    {
+      "period": "validation",
+      "view": "volume",
+      "group": "medium",
+      "model": "forest",
+      "sku_weeks": 973,
+      "units": 1679.0,
+      "wape": 0.6739767618210404,
+      "bias": 0.011671584125288126
+    },
+    {
+      "period": "validation",
+      "view": "volume",
+      "group": "medium",
+      "model": "boosting",
+      "sku_weeks": 973,
+      "units": 1679.0,
+      "wape": 0.6772475970107978,
+      "bias": 0.029863031835508425
+    },
+    {
+      "period": "validation",
+      "view": "volume",
+      "group": "slow",
+      "model": "last_week",
+      "sku_weeks": 620,
+      "units": 463.0,
+      "wape": 1.1083042985384357,
+      "bias": -0.20093653685536617
+    },
+    {
+      "period": "validation",
+      "view": "volume",
+      "group": "slow",
+      "model": "average_4w",
+      "sku_weeks": 620,
+      "units": 463.0,
+      "wape": 0.974248750201456,
+      "bias": -0.18740989505687755
+    },
+    {
+      "period": "validation",
+      "view": "volume",
+      "group": "slow",
+      "model": "forest",
+      "sku_weeks": 620,
+      "units": 463.0,
+      "wape": 0.9822916477415484,
+      "bias": 0.03406813827575528
+    },
+    {
+      "period": "validation",
+      "view": "volume",
+      "group": "slow",
+      "model": "boosting",
+      "sku_weeks": 620,
+      "units": 463.0,
+      "wape": 0.970753444249233,
+      "bias": -0.008700075390646322
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "volume",
+      "group": "fast",
+      "model": "last_week",
+      "sku_weeks": 163,
+      "units": 727.0,
+      "wape": 0.6103238380223829,
+      "bias": 0.04329071187827416
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "volume",
+      "group": "fast",
+      "model": "average_4w",
+      "sku_weeks": 163,
+      "units": 727.0,
+      "wape": 0.4935990671408834,
+      "bias": 0.10251970194365811
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "volume",
+      "group": "fast",
+      "model": "forest",
+      "sku_weeks": 163,
+      "units": 727.0,
+      "wape": 0.46297986846970096,
+      "bias": 0.07077561355154094
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "volume",
+      "group": "fast",
+      "model": "boosting",
+      "sku_weeks": 163,
+      "units": 727.0,
+      "wape": 0.42687341697947173,
+      "bias": 0.02921674777960459
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "volume",
+      "group": "medium",
+      "model": "last_week",
+      "sku_weeks": 234,
+      "units": 349.0,
+      "wape": 0.880305450623786,
+      "bias": -0.0876321062143891
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "volume",
+      "group": "medium",
+      "model": "average_4w",
+      "sku_weeks": 234,
+      "units": 349.0,
+      "wape": 0.7819390825980852,
+      "bias": -0.05961349369284141
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "volume",
+      "group": "medium",
+      "model": "forest",
+      "sku_weeks": 234,
+      "units": 349.0,
+      "wape": 0.7227650096391574,
+      "bias": 0.19605578863207285
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "volume",
+      "group": "medium",
+      "model": "boosting",
+      "sku_weeks": 234,
+      "units": 349.0,
+      "wape": 0.6778199409517327,
+      "bias": 0.15886328470820765
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "volume",
+      "group": "slow",
+      "model": "last_week",
+      "sku_weeks": 115,
+      "units": 67.0,
+      "wape": 1.298800860678175,
+      "bias": -0.1344872442517211
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "volume",
+      "group": "slow",
+      "model": "average_4w",
+      "sku_weeks": 115,
+      "units": 67.0,
+      "wape": 1.2388748741626934,
+      "bias": -0.07014290860704564
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "volume",
+      "group": "slow",
+      "model": "forest",
+      "sku_weeks": 115,
+      "units": 67.0,
+      "wape": 1.3062046508353278,
+      "bias": 0.40656301870100364
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "volume",
+      "group": "slow",
+      "model": "boosting",
+      "sku_weeks": 115,
+      "units": 67.0,
+      "wape": 1.267536873038289,
+      "bias": 0.39043613756024675
+    },
+    {
+      "period": "validation",
+      "view": "all",
+      "group": "all",
+      "model": "last_week",
+      "sku_weeks": 2003,
+      "units": 4122.0,
+      "wape": 0.7443953250652153,
+      "bias": -0.013215818467440688
+    },
+    {
+      "period": "validation",
+      "view": "all",
+      "group": "all",
+      "model": "average_4w",
+      "sku_weeks": 2003,
+      "units": 4122.0,
+      "wape": 0.6266761853627532,
+      "bias": -0.00575235447762279
+    },
+    {
+      "period": "validation",
+      "view": "all",
+      "group": "all",
+      "model": "forest",
+      "sku_weeks": 2003,
+      "units": 4122.0,
+      "wape": 0.5900287022873152,
+      "bias": -0.02376003673808469
+    },
+    {
+      "period": "validation",
+      "view": "all",
+      "group": "all",
+      "model": "boosting",
+      "sku_weeks": 2003,
+      "units": 4122.0,
+      "wape": 0.5850704525177002,
+      "bias": -0.01406794982295323
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "all",
+      "group": "all",
+      "model": "last_week",
+      "sku_weeks": 512,
+      "units": 1143.0,
+      "wape": 0.7331160893923109,
+      "bias": -0.007105776813807307
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "all",
+      "group": "all",
+      "model": "average_4w",
+      "sku_weeks": 512,
+      "units": 1143.0,
+      "wape": 0.625326227652716,
+      "bias": 0.04289338507223617
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "all",
+      "group": "all",
+      "model": "forest",
+      "sku_weeks": 512,
+      "units": 1143.0,
+      "wape": 0.5917297150896811,
+      "bias": 0.12871134167763
+    },
+    {
+      "period": "final 9 weeks",
+      "view": "all",
+      "group": "all",
+      "model": "boosting",
+      "sku_weeks": 512,
+      "units": 1143.0,
+      "wape": 0.5527743692299177,
+      "bias": 0.08997645075719474
+    }
+  ],
+  "tuning": [
+    {
+      "model": "forest",
+      "setting": 0,
+      "min_samples_leaf": 5.0,
+      "fold": 1,
+      "wape": 0.6436655949,
+      "max_iter": null,
+      "max_leaf_nodes": null
+    },
+    {
+      "model": "forest",
+      "setting": 1,
+      "min_samples_leaf": 15.0,
+      "fold": 1,
+      "wape": 0.6396957605,
+      "max_iter": null,
+      "max_leaf_nodes": null
+    },
+    {
+      "model": "forest",
+      "setting": 2,
+      "min_samples_leaf": 30.0,
+      "fold": 1,
+      "wape": 0.6400753597,
+      "max_iter": null,
+      "max_leaf_nodes": null
+    },
+    {
+      "model": "boosting",
+      "setting": 0,
+      "min_samples_leaf": null,
+      "fold": 1,
+      "wape": 0.6349258356,
+      "max_iter": 75.0,
+      "max_leaf_nodes": 7.0
+    },
+    {
+      "model": "boosting",
+      "setting": 1,
+      "min_samples_leaf": null,
+      "fold": 1,
+      "wape": 0.6459161806,
+      "max_iter": 150.0,
+      "max_leaf_nodes": 7.0
+    },
+    {
+      "model": "boosting",
+      "setting": 2,
+      "min_samples_leaf": null,
+      "fold": 1,
+      "wape": 0.6417802042,
+      "max_iter": 75.0,
+      "max_leaf_nodes": 15.0
+    },
+    {
+      "model": "boosting",
+      "setting": 3,
+      "min_samples_leaf": null,
+      "fold": 1,
+      "wape": 0.6704468214,
+      "max_iter": 150.0,
+      "max_leaf_nodes": 15.0
+    },
+    {
+      "model": "forest",
+      "setting": 0,
+      "min_samples_leaf": 5.0,
+      "fold": 2,
+      "wape": 0.6373905522,
+      "max_iter": null,
+      "max_leaf_nodes": null
+    },
+    {
+      "model": "forest",
+      "setting": 1,
+      "min_samples_leaf": 15.0,
+      "fold": 2,
+      "wape": 0.6356348195,
+      "max_iter": null,
+      "max_leaf_nodes": null
+    },
+    {
+      "model": "forest",
+      "setting": 2,
+      "min_samples_leaf": 30.0,
+      "fold": 2,
+      "wape": 0.6397054951,
+      "max_iter": null,
+      "max_leaf_nodes": null
+    },
+    {
+      "model": "boosting",
+      "setting": 0,
+      "min_samples_leaf": null,
+      "fold": 2,
+      "wape": 0.6390024855,
+      "max_iter": 75.0,
+      "max_leaf_nodes": 7.0
+    },
+    {
+      "model": "boosting",
+      "setting": 1,
+      "min_samples_leaf": null,
+      "fold": 2,
+      "wape": 0.6362058437,
+      "max_iter": 150.0,
+      "max_leaf_nodes": 7.0
+    },
+    {
+      "model": "boosting",
+      "setting": 2,
+      "min_samples_leaf": null,
+      "fold": 2,
+      "wape": 0.6411821267,
+      "max_iter": 75.0,
+      "max_leaf_nodes": 15.0
+    },
+    {
+      "model": "boosting",
+      "setting": 3,
+      "min_samples_leaf": null,
+      "fold": 2,
+      "wape": 0.6400972994,
+      "max_iter": 150.0,
+      "max_leaf_nodes": 15.0
+    },
+    {
+      "model": "forest",
+      "setting": 0,
+      "min_samples_leaf": 5.0,
+      "fold": 3,
+      "wape": 0.6343013646,
+      "max_iter": null,
+      "max_leaf_nodes": null
+    },
+    {
+      "model": "forest",
+      "setting": 1,
+      "min_samples_leaf": 15.0,
+      "fold": 3,
+      "wape": 0.6339281606,
+      "max_iter": null,
+      "max_leaf_nodes": null
+    },
+    {
+      "model": "forest",
+      "setting": 2,
+      "min_samples_leaf": 30.0,
+      "fold": 3,
+      "wape": 0.6350614363,
+      "max_iter": null,
+      "max_leaf_nodes": null
+    },
+    {
+      "model": "boosting",
+      "setting": 0,
+      "min_samples_leaf": null,
+      "fold": 3,
+      "wape": 0.6346823246,
+      "max_iter": 75.0,
+      "max_leaf_nodes": 7.0
+    },
+    {
+      "model": "boosting",
+      "setting": 1,
+      "min_samples_leaf": null,
+      "fold": 3,
+      "wape": 0.6317224466,
+      "max_iter": 150.0,
+      "max_leaf_nodes": 7.0
+    },
+    {
+      "model": "boosting",
+      "setting": 2,
+      "min_samples_leaf": null,
+      "fold": 3,
+      "wape": 0.6323402372,
+      "max_iter": 75.0,
+      "max_leaf_nodes": 15.0
+    },
+    {
+      "model": "boosting",
+      "setting": 3,
+      "min_samples_leaf": null,
+      "fold": 3,
+      "wape": 0.6409040767,
+      "max_iter": 150.0,
+      "max_leaf_nodes": 15.0
+    },
+    {
+      "model": "forest",
+      "setting": 0,
+      "min_samples_leaf": 5.0,
+      "fold": 4,
+      "wape": 0.500937713,
+      "max_iter": null,
+      "max_leaf_nodes": null
+    },
+    {
+      "model": "forest",
+      "setting": 1,
+      "min_samples_leaf": 15.0,
+      "fold": 4,
+      "wape": 0.50296176,
+      "max_iter": null,
+      "max_leaf_nodes": null
+    },
+    {
+      "model": "forest",
+      "setting": 2,
+      "min_samples_leaf": 30.0,
+      "fold": 4,
+      "wape": 0.5055553021,
+      "max_iter": null,
+      "max_leaf_nodes": null
+    },
+    {
+      "model": "boosting",
+      "setting": 0,
+      "min_samples_leaf": null,
+      "fold": 4,
+      "wape": 0.4917611555,
+      "max_iter": 75.0,
+      "max_leaf_nodes": 7.0
+    },
+    {
+      "model": "boosting",
+      "setting": 1,
+      "min_samples_leaf": null,
+      "fold": 4,
+      "wape": 0.48607025,
+      "max_iter": 150.0,
+      "max_leaf_nodes": 7.0
+    },
+    {
+      "model": "boosting",
+      "setting": 2,
+      "min_samples_leaf": null,
+      "fold": 4,
+      "wape": 0.4906058245,
+      "max_iter": 75.0,
+      "max_leaf_nodes": 15.0
+    },
+    {
+      "model": "boosting",
+      "setting": 3,
+      "min_samples_leaf": null,
+      "fold": 4,
+      "wape": 0.492291247,
+      "max_iter": 150.0,
+      "max_leaf_nodes": 15.0
+    }
+  ]
+}

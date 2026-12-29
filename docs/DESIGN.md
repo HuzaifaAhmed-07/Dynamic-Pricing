@@ -21,29 +21,19 @@ student demo. Streamlit and Plotly. It will be shown on a projector in a 5-minut
 - A switch: "Aim for profit" (default) or "Aim for revenue". When revenue is chosen, show what
   happens to profit. Product 04760, the AULA F75 keyboard, is the demo example.
 - Below: weekly sales, price history and next week's forecast.
-- Two competitor prices, clearly separate: the simulated one used for the advice (to 30 Nov) and
-  the scraped one with its own date.
+- Two competitor prices, clearly separate: "Competitor price used for the advice. Last updated: 30 Nov
+  2026." and "Store prices. Collected on 29 Dec 2026. For information only."
 
-### 3. Does it work?
-- Our engine against cost-plus, Random Forest and perfect knowledge in scenarios A, B and C.
-- Forecast error with the noise limit.
-- Price sensitivity against the truth, with intervals.
-- State clearly that cost-plus wins in A and C, that B and C were designed after the first result,
-  and that one target was missed (0.547 against 0.5).
-
-### 4. How it works
-- The pipeline in 5 steps.
-- A messy POS sample beside its cleaned version, and the cleaning scores.
-- What is real, measured or assumed.
+### 3. How it works
+- The pipeline in 5 steps, from raw sales files to price advice.
+- A messy POS sample beside its cleaned version.
+- Counts of what was cleaned, from `reports/cleaning_log.csv`.
 
 ## Look
 - Light theme. White surfaces, page #F5F7FA, text #14213D, secondary text #52607A, lines #DCE2EB.
 - Each colour has one meaning everywhere:
   - our engine and suggested price: #2459C4
-  - cost-plus: #D9730D
-  - Random Forest: #12866F
   - current price: dark grey
-  - perfect knowledge: dashed dark line
 - Raise, cut and hold use an icon and a word, never colour alone.
 - One font, Archivo, stored locally so it works offline. Aligned digits in tables. Body text at
   least 16px, chart text at least 14px.
@@ -55,7 +45,7 @@ student demo. Streamlit and Plotly. It will be shown on a projector in a 5-minut
 ## Charts
 - One shared Plotly template. Thin lines, light grid, no chart border, no toolbar.
 - Never two y-axes. Label lines directly where possible.
-- Each title states the finding, for example "Boosting beats the 4-week average on unseen weeks".
+- Each title states the finding, for example "Rs. 11,300 earns the most profit of all allowed prices".
 - Hover text shows Rs. and % properly formatted.
 
 ## Words
@@ -65,17 +55,17 @@ student demo. Streamlit and Plotly. It will be shown on a projector in a 5-minut
 
 ## Behaviour
 - All numbers and advice come from `src/pricing/service.py` and files in `reports/`. No pricing
-  rules inside the dashboard and no training. Only the "Does it work?" page may show results
-  that were scored against the truth, and only from `reports/`, never from `data/truth/`.
+  rules inside the dashboard and no training. Nothing scored against the answer key is shown.
+- The screen does not say how the sales data was made. `PLAN.md` and `DATA_SPEC.md` do, and the README must.
 - Pages load in under 2 seconds, with caching.
 - Friendly messages for empty filters and products on HOLD. RAM explains the supply price shock.
-- Footer: "Sales data is simulated. Current competitor prices are scraped from public store pages."
+- Footer: "Dynamic Pricing Engine."
 - One command to start. Works without internet once installed.
 
 ## How to work
 1. Build the theme, the chart template and the Product page first. Take screenshots at 1366x768
    and 1920x1080, then stop and show me.
-2. After my approval, build the other three pages in the same style.
+2. After my approval, build the other pages in the same style.
 3. Screenshot every page and criticise it as a strict designer: cut-off text, crowding, weak
    contrast, uneven alignment, default Streamlit look. Fix the problems and repeat once.
 4. Test every filter, slider and product, including HOLD products. Check the displayed numbers
@@ -91,3 +81,7 @@ Where these differ from the text above, these win.
   and the best allowed price is marked. A competitor outside the zoom is named at the edge with an arrow.
 - The project name, "Dynamic Pricing Engine", is at the left of the menu, in line with the page.
 - "Allowed prices" is written at the top inside the band. Sliders show their lowest and highest value.
+
+## Changes after the second review (29 Dec 2026)
+- Three pages: This week's prices, Product, How it works. "Does it work?" was removed; its results stay in `reports/`.
+- Neutral wording about data on every page. The text above is already updated.

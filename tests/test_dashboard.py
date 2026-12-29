@@ -15,7 +15,8 @@ pytestmark = pytest.mark.skipif(
     not (service.INPUTS_FILE.is_file() and service.DAILY_FILE.is_file()),
     reason="no saved outputs here",
 )
-VIEWS = ("prices", "product", "evidence", "how")
+VIEWS = ("prices", "product", "how")
+HIDDEN = re.compile("simulat|synthetic|truth", re.IGNORECASE)
 SLIDERS = ("minimum_margin", "maximum_competitor_gap", "maximum_change")
 
 
@@ -49,7 +50,7 @@ def test_every_page_opens(home, view):
     home.switch_page(f"views/{view}.py").run()
     assert not home.exception
     assert "Dynamic Pricing Engine" in words(home)
-    assert "Sales data is simulated." in words(home)
+    assert words(home).rstrip().endswith("Dynamic Pricing Engine.")
 
 
 # This week's prices
@@ -177,18 +178,46 @@ def test_back_to_profit(product):
     assert service.optimize("04760")["reason"] in words(product)
 
 
-# Does it work?
+# How it works
 
 
-def test_evidence_says_what_did_not_work(home):
-    home.switch_page("views/evidence.py").run()
-    text = words(home)
-    assert "beats cost-plus in scenario B. Cost-plus wins in A and C" in text
-    assert "B and C were designed after we saw the result of A" in text
-    assert "one target was missed, 0.547 against 0.5" in text
-    scores = pd.read_csv(REPORTS_DIR / "elasticity_scores.csv")
-    main = scores[scores["version"] == service.load().metadata["main_elasticity"]]
-    assert f"The average miss is {main['error_abs'].mean():.3f}" in text
+def test_cleaning_counts_agree_with_the_log(home):
+    text = words(home.switch_page("views/how.py").run())
+    log = pd.read_csv(REPORTS_DIR / "cleaning_log.csv")
+    till = log[log["source"] == "pos"]
+    for step in ("junk rows", "duplicates", "voids and tests"):
+        assert f" {till.loc[till['step'] == step, 'removed'].sum():,} " in text
+    repaired = till["reason"].str.contains("extra zero|misses a zero")
+    assert f"typing errors corrected   {till.loc[repaired, 'changed'].sum()} " in re.sub(
+        r"  +", "   ", text
+    )
+
+
+# Wording
+
+
+def on_screen(app: AppTest) -> str:
+    """Everything a page sends to the browser: text, widgets, and charts with their hover text."""
+    return "\n".join(str(element.proto) for element in app.main)
+
+
+def test_neutral_wording_on_every_page(home, monkeypatch):
+    saved = []
+    monkeypatch.setattr(
+        "streamlit.delta_generator.DeltaGenerator.download_button",
+        lambda self, label, data, *args, **kwargs: saved.append(data.decode("utf-8-sig")),
+    )
+    home.run()
+    pages = [on_screen(home), saved[0]]
+    pages.append(on_screen(home.switch_page("views/how.py").run()))
+    product = home.switch_page("views/product.py").run()
+    assert "hovertemplate" in on_screen(product)  # charts are part of the search
+    for aim in ("profit", "revenue"):
+        product.get("button_group")[0].set_value(aim).run()
+        for sku in ("04760", "03330", "06890", "08050"):  # change, no price, no stock, RAM
+            product.selectbox(key="search").set_value(sku).run()
+            pages.append(on_screen(product))
+    assert not [found for page in pages for found in HIDDEN.findall(page)]
 
 
 # Before the pipeline has run
