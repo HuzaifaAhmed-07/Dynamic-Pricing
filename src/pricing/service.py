@@ -35,7 +35,9 @@ LIMIT_RANGES: dict[str, tuple[float, float]] = {
 OBJECTIVES = ("profit", "revenue")
 # The optimiser's short names, as the names a user sets. "price_history" cannot be set.
 LIMIT_NAMES = {"competitor_gap": "maximum_competitor_gap", "stock_cover": "minimum_cover_days"}
-SIMULATED = "Sales are simulated. Product models and scraped prices are real."
+DATA_NOTE = (
+    "The sales data was created for this project. Product models and scraped prices are real."
+)
 
 
 class UnknownProduct(LookupError):
@@ -147,12 +149,12 @@ def status() -> dict[str, Any]:
         "sales_data_until": first["forecast_day"].date(),
         "forecast_week_from": first["week_start"].date(),
         "trained_until_week": saved.metadata["trained_on"]["last_week"],
-        "note": SIMULATED,
+        "note": DATA_NOTE,
     }
 
 
 def products() -> list[dict[str, Any]]:
-    """Every product with its current simulated price."""
+    """Every product with its current price."""
     return [
         {
             "sku": sku,
@@ -219,7 +221,7 @@ def optimize(
         "week_from": item["week_start"].date(),
         "action": found["action"],
         "current_price": number(item["price"]),
-        "simulated_competitor_price": number(item["competitor_price"]),
+        "competitor_price": number(item["competitor_price"]),
         **{name: number(found[name]) for name in counts},
         "reason": found["reason"],
         "hold_reason": found["hold_reason"],
@@ -300,7 +302,7 @@ def curve(
 
 @cache
 def clean_history() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Clean daily table, and the median simulated competitor price known on each day."""
+    """Clean daily table, and the median competitor price known on each day."""
     for path in (DAILY_FILE, COMPETITORS_FILE):
         if not path.is_file():
             raise NotReady(f"{path.name} is missing. Run `pricing.cli clean`.")
@@ -341,7 +343,7 @@ def store_prices() -> pd.DataFrame:
 
 
 def competitors(sku: str) -> dict[str, Any]:
-    """Latest real store prices, kept apart from the simulated price and its older date."""
+    """Latest real store prices, kept apart from our own price and its older date."""
     item, table = get_item(sku), store_prices()
     stock_words = {"yes": True, "no": False}  # anything else means unknown
     prices = [
@@ -358,9 +360,9 @@ def competitors(sku: str) -> dict[str, Any]:
     return {
         "sku": sku,
         "name": item["name"],
-        "simulated_price": number(item["price"]),
-        "simulated_price_date": item["forecast_day"].date(),
+        "our_price": number(item["price"]),
+        "our_price_date": item["forecast_day"].date(),
         "scraped_prices": prices,
         "note": "The two dates differ, so scraped prices are for information only. "
-        "The recommendation uses simulated competitor prices instead.",
+        "The recommendation uses the competitor prices of the sales data instead.",
     }

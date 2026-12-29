@@ -40,12 +40,6 @@ def delivered_shares(daily: pd.DataFrame) -> pd.Series:
     return (units * pd.Series(kept)).sum(axis=1) / units.sum(axis=1)
 
 
-def usual_markups(table: pd.DataFrame) -> pd.Series:
-    """Median price / cost per category in the training weeks."""
-    train = table[~table["is_test"]]
-    return (train["price"] / train["unit_cost"]).groupby(train["category"]).median()
-
-
 def decision_inputs(
     rows: pd.DataFrame, daily: pd.DataFrame, boosting, elasticity: pd.DataFrame,
     settings: dict, train_end: pd.Timestamp,

@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from pricing import real_data as rd
 from pricing.config import load_config
-from pricing.evaluate import real_data as rd
 from pricing.features.features import FEATURES, week_starts
 from pricing.models import elasticity as el
 from pricing.models import forecast as fc
@@ -87,3 +87,16 @@ def test_known_elasticity_is_recovered_and_models_run_without_stock_or_competito
         model = fc.fit(kind, table[~table["is_test"]], setting, ["Books"], seed=1)
         final = table[table["is_test"] & table["usable"]]
         assert np.isfinite(fc.predict_rate(kind, model, final, ["Books"])).all()
+
+
+def test_sale_spikes_are_found():
+    daily = pd.Series(100.0, index=DAYS)
+    daily["2017-11-24"] = 2000
+    spikes = rd.find_sale_spikes(daily, window=91, times_median=3)
+    assert spikes[spikes].index.tolist() == [pd.Timestamp("2017-11-24")]
+
+
+def test_missing_download_is_a_clear_error(tmp_path):
+    (tmp_path / "orders.csv").touch()
+    with pytest.raises(FileNotFoundError, match="Kaggle"):
+        rd.find_reference_file(tmp_path)

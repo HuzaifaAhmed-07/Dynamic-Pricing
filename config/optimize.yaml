@@ -1,4 +1,4 @@
-# Phase 5 rules. Fixed on 29 Dec 2026, before any price was compared with the answer key.
+# Fixed on 29 Dec 2026, before any price was scored.
 objective: profit            # or revenue
 limits:
   minimum_margin: 0.10       # (price - cost) / price
@@ -12,7 +12,3 @@ hold:
   highest_elasticity: -1.0   # the category's 95% interval must stay below this
   minimum_price_changes: 10
   minimum_gain: 0.005        # expected, as a share of the profit at the current price
-
-# Compared methods. Cost plus markup uses each category's median price / cost before the final weeks.
-sensitivity_version: controlled_carry_forward
-seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]   # the frozen dataset is seed 42

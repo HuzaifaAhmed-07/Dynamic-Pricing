@@ -1,4 +1,4 @@
-"""Recommend prices within business limits (Phase 5)."""
+"""Recommend prices within business limits."""
 
 from pricing.paths import MODELS_DIR
 

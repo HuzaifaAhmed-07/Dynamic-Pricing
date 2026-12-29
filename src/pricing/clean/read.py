@@ -115,7 +115,7 @@ def read_purchases(path: Path) -> pd.DataFrame:
 
 
 def read_competitors(folder: Path) -> pd.DataFrame:
-    """Simulated price history of competitors A, B and C. Really scraped prices stay apart."""
+    """Price history of competitors A, B and C. Scraped store prices stay apart."""
     paths = sorted(folder.glob("snapshots_*.csv"))
     if not paths:
         raise FileNotFoundError(f"No snapshots in {folder}")

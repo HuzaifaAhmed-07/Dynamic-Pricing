@@ -1,6 +1,0 @@
-step,rows_in,removed,reason
-blank rows,1048575,464051,completely empty lines at the end of the file
-category,584524,568591,not in Computing
-missing key,15933,0,"no date, SKU, id"
-bad quantity,15933,0,quantity missing or not positive
-bad price,15933,31,"price missing, zero or negative"

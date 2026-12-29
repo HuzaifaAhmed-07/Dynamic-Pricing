@@ -1,1 +1,1 @@
-"""Build leakage-free features from clean data (Phase 3)."""
+"""Build leakage-free features from clean data."""

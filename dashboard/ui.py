@@ -4,7 +4,9 @@ from html import escape
 
 import streamlit as st
 
-FOOTER = "Dynamic Pricing Engine."
+from pricing import service
+
+FOOTER = f"Dynamic Pricing Engine. {service.DATA_NOTE}"
 CATEGORIES = {
     "mouse_pads": "Mouse pads", "mice": "Mice", "headsets": "Headsets", "keyboards": "Keyboards",
     "usb_drives": "USB drives", "controllers": "Controllers", "fans": "Fans", "ram": "RAM",

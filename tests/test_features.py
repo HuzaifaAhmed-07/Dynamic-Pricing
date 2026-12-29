@@ -1,4 +1,4 @@
-"""Phase 3 gate: nothing that happens after the forecast day may reach a feature."""
+"""Nothing that happens after the forecast day may reach a feature."""
 
 import numpy as np
 import pandas as pd

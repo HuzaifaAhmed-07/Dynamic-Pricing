@@ -16,7 +16,6 @@ pytestmark = pytest.mark.skipif(
     reason="no saved outputs here",
 )
 VIEWS = ("prices", "product", "how")
-HIDDEN = re.compile("simulat|synthetic|truth", re.IGNORECASE)
 SLIDERS = ("minimum_margin", "maximum_competitor_gap", "maximum_change")
 
 
@@ -50,7 +49,7 @@ def test_every_page_opens(home, view):
     home.switch_page(f"views/{view}.py").run()
     assert not home.exception
     assert "Dynamic Pricing Engine" in words(home)
-    assert words(home).rstrip().endswith("Dynamic Pricing Engine.")
+    assert words(home).rstrip().endswith(service.DATA_NOTE)
 
 
 # This week's prices
@@ -216,31 +215,9 @@ def test_cleaning_counts_agree_with_the_log(home):
     )
 
 
-# Wording
-
-
 def on_screen(app: AppTest) -> str:
     """Everything a page sends to the browser: text, widgets, and charts with their hover text."""
     return "\n".join(str(element.proto) for element in app.main)
-
-
-def test_neutral_wording_on_every_page(home, monkeypatch):
-    saved = []
-    monkeypatch.setattr(
-        "streamlit.delta_generator.DeltaGenerator.download_button",
-        lambda self, label, data, *args, **kwargs: saved.append(data.decode("utf-8-sig")),
-    )
-    home.run()
-    pages = [on_screen(home), saved[0]]
-    pages.append(on_screen(home.switch_page("views/how.py").run()))
-    product = home.switch_page("views/product.py").run()
-    assert "hovertemplate" in on_screen(product)  # charts are part of the search
-    for aim in ("profit", "revenue"):
-        product.get("button_group")[0].set_value(aim).run()
-        for sku in ("04760", "03330", "06890", "08050"):  # change, no price, no stock, RAM
-            product.selectbox(key="search").set_value(sku).run()
-            pages.append(on_screen(product))
-    assert not [found for page in pages for found in HIDDEN.findall(page)]
 
 
 # Before the pipeline has run

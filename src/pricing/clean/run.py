@@ -40,7 +40,7 @@ def unmatched_items(pos: pd.DataFrame, items: pd.DataFrame, log: CleaningLog) ->
 def clean(raw_dir: Path, config: dict, calendar: dict, settings: dict) -> Cleaned:
     """Clean one raw folder. Nothing is written."""
     log = CleaningLog()
-    period = settings["simulation"]
+    period = settings["sales_period"]
     days = pd.date_range(period["start_date"], period["end_date"])
     closed = pd.DatetimeIndex(pd.to_datetime(calendar["closed_days"]))
     items = read.read_items(raw_dir / "catalog" / "item_list.csv")

@@ -9,7 +9,7 @@ import plotly.io as pio
 
 # One meaning per colour, on every page.
 ENGINE = "#2459C4"  # our engine, its forecast and the suggested price
-CURRENT = "#3A4358"  # the current price and what really sold
+CURRENT = "#3A4358"  # the current price and what was sold
 INK, MUTED, LINE = "#14213D", "#52607A", "#DCE2EB"
 PALE = "#B4BCCB"
 BAND = "rgba(36, 89, 196, 0.09)"

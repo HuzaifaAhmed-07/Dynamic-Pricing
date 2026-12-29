@@ -1,7 +1,7 @@
 [project]
 name = "pricing"
 version = "0.1.0"
-description = "Demand forecasting and price recommendation on simulated shop data"
+description = "Demand forecasting and price recommendation for gaming accessories"
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "beautifulsoup4>=4.15.0",

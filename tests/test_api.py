@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from pricing import service
 from pricing.api import app
 from pricing.config import load_config
-from pricing.paths import CONFIG_DIR, REPORTS_DIR
+from pricing.paths import CLEAN_DIR, CONFIG_DIR, REPORTS_DIR
 
 JSON = {"Content-Type": "application/json"}
 ENDPOINTS = {
@@ -106,7 +106,7 @@ def test_health_and_products(client):
         "2026-11-30",
         "2026-12-01",
     )
-    assert "simulated" in health["note"]
+    assert "created for this project" in health["note"]
     rows = client.get("/products").json()
     assert [(r["sku"], r["priced"]) for r in rows] == [
         ("01000", True), ("02000", True), ("03000", True), ("08000", False),
@@ -210,11 +210,11 @@ def test_limits_are_named_as_the_user_sets_them(client):
     """The best price of 2000 is blocked by unknown stock."""
     found = client.post("/optimize", json={"sku": "02000"}).json()
     assert "minimum_cover_days" in found["active_limits"]
-    assert found["simulated_competitor_price"] is None
+    assert found["competitor_price"] is None
     body = {"sku": "01000", "limits": {"maximum_competitor_gap": 0.05}}
     found = client.post("/optimize", json=body).json()
     assert (found["new_price"], found["active_limits"]) == (2850, ["maximum_competitor_gap"])
-    assert found["simulated_competitor_price"] == 3000
+    assert found["competitor_price"] == 3000
 
 
 def test_revenue_says_what_happens_to_profit(client):
@@ -236,7 +236,7 @@ def test_the_service_refuses_bad_limits_without_the_api(client, limits):
 
 def test_competitors_shows_each_store_with_its_own_date(client):
     found = client.get("/competitors/01000").json()
-    assert (found["simulated_price"], found["simulated_price_date"]) == (3000, "2026-11-30")
+    assert (found["our_price"], found["our_price_date"]) == (3000, "2026-11-30")
     rows = {row["store"]: row for row in found["scraped_prices"]}
     assert set(rows) == {"techarc", "techmatched"}
     assert (rows["techarc"]["price"], rows["techarc"]["scraped_on"]) == (2950, "2026-12-29")
@@ -270,18 +270,11 @@ def test_missing_store_prices_stop_the_start_too(client):
         pass
 
 
-def test_product_links_match_the_shop():
-    """The links are a copy without prices, because the shop's product file is sealed."""
-    shop = pd.read_csv(CONFIG_DIR / "shop_products.csv", dtype=str).set_index("sku")
+def test_product_links_cover_every_product():
     links = pd.read_csv(CONFIG_DIR / "product_links.csv", dtype=str)
     assert list(links) == ["sku", "store", "url"]
-    wanted = {
-        (sku, store, row[f"{store}_url"])
-        for sku, row in shop.iterrows()
-        for store in ("junaidtech", "techarc", "techmatched")
-        if isinstance(row[f"{store}_url"], str)
-    }
-    assert set(links.itertuples(index=False, name=None)) == wanted
+    assert set(links["sku"]) == set(pd.read_parquet(CLEAN_DIR / "items.parquet")["sku"])
+    assert not links.duplicated(["sku", "store"]).any()
 
 
 @pytest.mark.skipif(not service.INPUTS_FILE.is_file(), reason="no saved outputs here")

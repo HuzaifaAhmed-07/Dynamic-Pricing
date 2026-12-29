@@ -1,4 +1,4 @@
-"""Train everything of Phase 4 and save models, metadata and metrics together in `models/`."""
+"""Train the models and save models, metadata and metrics together in `models/`."""
 
 import json
 from pathlib import Path
@@ -115,4 +115,8 @@ def run() -> None:
     for kind, setting in result["chosen"].items():
         print(f"  {kind}: {setting}")
     print(f"Elasticity SKU-weeks: {result['elasticity_rows']}")
-    print(f"Saved in {MODELS_DIR.name}/. Scores: run `pricing.cli evaluate`.")
+    scores = score_forecasts(result["forecasts"], fc.MODELS)
+    scores = scores[scores["view"].isin(["fold", "all"])]
+    wide = scores.pivot_table(index=["period", "group"], columns="model", values="wape")
+    print(f"\nWeekly forecast error (WAPE):\n{wide[fc.MODELS].round(3).to_string()}")
+    print(f"Saved in {MODELS_DIR.name}/.")
