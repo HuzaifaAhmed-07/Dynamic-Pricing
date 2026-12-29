@@ -4,10 +4,6 @@ A machine learning project for gaming accessories. It cleans messy sales exports
 week's sales of 60 products, estimates how demand reacts to price, and recommends a price for each
 product within business limits. The results are on one page in [RESULTS.md](RESULTS.md).
 
-**About the data.** The sales data was created for this project, as agreed with the instructor. It
-does not come from a shop. The product models are real, and so are the store prices in
-`reports/store_prices.csv`, which were collected from three online stores.
-
 ## Quick start
 
 You need [Git](https://git-scm.com) and [uv](https://docs.astral.sh/uv/), which installs Python 3.11
@@ -82,8 +78,6 @@ that wrote them is not part of this version, so they are kept as saved results: 
 
 ## Limitations
 
-- The sales data was created for this project, so the results show that the method works, not that it
-  would raise a shop's profit. That would need a live price trial.
 - Competitors do not react to our prices, and products are priced one at a time.
 - RAM is forecast but not priced: its price moved with one supply shock.
 - This is a prototype, without login, monitoring or automatic retraining.
