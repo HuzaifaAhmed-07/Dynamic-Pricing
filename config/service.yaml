@@ -1,0 +1,8 @@
+# What a user of the API or the dashboard may change. The defaults are in optimize.yaml.
+# Lowest and highest accepted value; anything else is refused with a clear message.
+limit_ranges:
+  minimum_margin: [0.0, 0.9]
+  maximum_change: [0.0, 0.3]
+  maximum_competitor_gap: [0.0, 1.0]
+  minimum_cover_days: [0, 60]
+search_beyond_change: 0.05   # look this much further than the maximum change, as optimize.yaml does

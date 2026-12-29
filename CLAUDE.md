@@ -1,6 +1,7 @@
 # Dynamic Pricing & Demand Forecasting Engine
 
-ML semester project. Due Wednesday 30 Dec 2026. One developer working with Claude Code.
+ML semester project. No submission, only a viva on Thursday morning, 31 Dec 2026. Code freeze:
+Wednesday 30 Dec, 5 pm. One developer working with Claude Code.
 Business setting: a simulated Faisalabad gaming accessories shop, selling over the counter
 (POS) and online (cash on delivery). Product models and current prices are real (scraped);
 demand patterns are calibrated on real Pakistani orders; sales are simulated.

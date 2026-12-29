@@ -9,6 +9,8 @@ from pricing.optimize.engine import recommend
 from pricing.optimize.inputs import decision_inputs, next_week_features
 from pricing.paths import CLEAN_DIR, MODELS_DIR, REPORTS_DIR
 
+INPUTS_FILE = MODELS_DIR / "decision_inputs.parquet"  # read by pricing.service
+
 
 def recommend_all(inputs: pd.DataFrame, rules: dict) -> pd.DataFrame:
     """The inputs with the recommendation beside them, percentages before rupees."""
@@ -33,8 +35,9 @@ def run() -> None:
     train_end = features.loc[~features["is_test"], "week_start"].max() + pd.Timedelta(days=WEEK - 1)
     boosting = joblib.load(MODELS_DIR / "forecast_boosting.joblib")
     inputs = decision_inputs(rows, daily, boosting, main, settings, train_end)
+    inputs.insert(1, "name", inputs["sku"].map(items.set_index("sku")["name"]))
+    inputs.to_parquet(INPUTS_FILE, index=False)
     table = recommend_all(inputs, rules)
-    table.insert(1, "name", table["sku"].map(items.set_index("sku")["name"]))
     table.to_csv(
         REPORTS_DIR / "recommendations.csv", index=False, float_format="%.4f", lineterminator="\n"
     )

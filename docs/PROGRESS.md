@@ -9,10 +9,14 @@
 | 3 Exploration and features | Done, 29 Dec 2026 | Passed |
 | 4 Forecast and elasticity | Done, 29 Dec 2026 | 3 of 4 checks passed; **elasticity error failed: 0.547, limit 0.5** (accepted) |
 | 5 Price optimiser | Done, 29 Dec 2026 | Passed; cost plus markup beats our engine, see below |
-| 6 API | | |
+| 6 API | Done, 29 Dec 2026 | Passed |
 | 7 Dashboard | | |
-| 8 Packaging and report | | |
-| 9 Viva and submission | | |
+| 8 Real-data check, README, one-page results | Wrong-assumption check done, 29 Dec 2026 | |
+| 9 Viva | | |
+
+**Deadline:** there is no submission, only a viva on Thursday morning, 31 Dec 2026. Tue 29 Dec: phases 6 and 7.
+Wed 30 Dec: Kaggle real-data check, README, one-page results, code freeze at 5 pm, then viva practice. Docker
+only if everything else is done.
 
 ## Phase 0: Setup
 **Built:** `uv` project on Python 3.11, package folders, `config/settings.yaml`,
@@ -513,6 +517,59 @@ Change during the run, before any result was seen: in C, seed 6 had one product 
 for 3 to 6 stock-outs, and the simulator stopped. That product now keeps the closest attempt, 1 away from
 the target. The normal simulator still stops with an error, and seed 42 still rebuilds the frozen files.
 
+## Phase 6: API (29 Dec 2026)
+
+### Built
+- `src/pricing/service.py`: loads the saved outputs once and re-runs the optimiser with the user's limits.
+  **The dashboard must use it too**, so the two can never give different answers.
+- `src/pricing/api.py`: the six planned endpoints and nothing else. It only checks input and calls `service`.
+  Start it with `uv run uvicorn pricing.api:app` and open `/docs`; every endpoint has an example.
+- `optimize` now also saves `models/decision_inputs.parquet`, what the engine knows about each product. The
+  recommendations did not change.
+- `config/service.yaml`: the lowest and highest value a user may give each limit.
+- `config/product_links.csv`: 132 store links for the 60 products, without prices. It is a copy of the links in
+  `shop_products.csv`, which stays sealed because it holds the simulator's prices. A test compares the two.
+
+### Behaviour
+| Input | Answer |
+|---|---|
+| Unknown product | 404, says how a SKU looks and where the list is |
+| Limit out of range, misspelled or not a number | 422, names the field |
+| RAM in `/optimize` | 200, HOLD, "supply price shock", whatever the limits |
+| RAM in `/elasticity` | 200, no estimate, same reason. RAM is still forecast |
+| Saved outputs missing | The API does not start and says which command to run |
+
+- Scraped prices carry their own date (29 Dec 2026) beside the simulated price of 30 Nov 2026. They are not used
+  in the recommendation.
+
+### Gate
+| Check | Result |
+|---|---|
+| API tests, with bad input | Passed |
+| Scraper tests on saved pages, with a missing price and an out-of-stock product | Passed. All 1,358 real listings of 29 Dec are in stock with a price, so those two cases use small invented pages |
+| All 60 products give the same action, price and reason as `recommendations.csv` | Passed |
+
+### Independent review
+Fixed: NaN or Infinity in a request crashed with a 500, and the first test for it passed for the wrong reason;
+with the revenue objective the reason did not say that profit can fall; limits were named differently in the
+answer and in the request; the simulated competitor price behind the competitor limit was not shown.
+
+The optimiser's code changed (reason text for revenue, saving its inputs), so the 30 shops of the seed runs were
+run again with the same settings. All prices and decisions are identical, true profit agrees to 13 digits, and no
+report changed.
+
+### Known limits
+- Expected units and profit are demand. They ignore stock, also for a product that is out of stock.
+- One weekly error (55%) is shown for every product. Slow products are much worse, fast ones better.
+- The price history limit and the HOLD rules cannot be changed by the user, on purpose.
+- After running the pipeline again, restart the API: outputs are read once.
+- No login, as stated in the plan.
+
+### Notes for Phase 7
+- Call `service.optimize(sku, limits, objective)`; it raises `InvalidLimit` and `UnknownProduct`.
+  `service.LIMIT_RANGES` gives the ends of the sliders.
+- The design brief for the dashboard was not received, so `docs/DESIGN.md` does not exist yet.
+
 ## Open issues
 - Closed: one letter in `data/raw/pos/SalesReport_Oct-2026.csv` was changed by accident on 29 Dec. The file
   was restored from a rebuild that matches the manifest. No result had used the changed file.
@@ -520,7 +577,7 @@ the target. The normal simulator still stops with an error, and seed 42 still re
   most of all for fans and controllers.
 - Work started on 28 Dec, about one day behind the schedule in `PLAN.md`.
 - Instructor approval for simulated data: not confirmed yet.
-- Docker was not found on the development laptop. It is needed for Phase 8.
+- Docker was not found on the development laptop. It is optional now: only if everything else is done.
 - Run the scraper on 29 and 30 Dec as well. Missed days cannot be collected later.
 - Git: use a **private** GitHub repo. The Kaggle file, scraped files and saved pages must never be
   pushed. `reports/dropped_products.csv` holds 18 real store prices, so remove it, from the history

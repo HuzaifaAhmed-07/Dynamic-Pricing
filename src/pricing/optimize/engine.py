@@ -50,7 +50,7 @@ def hold_before_search(item: Mapping[str, Any], rules: Mapping[str, Any]) -> str
     return None
 
 
-def explain(result: dict, item: Mapping[str, Any]) -> str:
+def explain(result: dict, item: Mapping[str, Any], objective: str) -> str:
     """One or two plain sentences for the shopkeeper."""
     names = " and ".join(LIMITS[name] for name in result["active_limits"])
     if result["action"] == "HOLD":
@@ -68,6 +68,15 @@ def explain(result: dict, item: Mapping[str, Any]) -> str:
             if change < 0
             else "a larger margin should outweigh the lost sales"
         )
+        if objective == "revenue":  # more revenue can mean less profit, so say what happens to it
+            now, new = value([item["price"], result["new_price"]], item, "profit")
+            profit = relative_gain(new, now)
+            effect = (
+                f"but profit should fall by {-profit:.0%}"
+                if profit < 0
+                else f"and profit should rise by {profit:.0%}"
+            )
+            why = f"revenue should rise by {result['expected_gain']:.0%}, {effect}"
         text = (
             f"{'Lower' if change < 0 else 'Raise'} by {abs(change):.1%} to "
             f"{money(result['new_price'])}: demand should {'rise' if demand > 0 else 'fall'} by "
@@ -119,5 +128,5 @@ def recommend(item: Mapping[str, Any], rules: Mapping[str, Any]) -> dict[str, An
     result["expected_profit_new"] = (
         new_units * (result["new_price"] - item["unit_cost"]) * item["delivered_share"]
     )
-    result["reason"] = explain(result, item)
+    result["reason"] = explain(result, item, objective)
     return result

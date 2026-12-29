@@ -2,7 +2,8 @@
 
 **Goal:** for a gaming accessories shop, turn messy sales exports and competitor prices into a
 7-day demand forecast, a price elasticity estimate, and a recommended price per product that
-respects business limits. Deliver it as a tested pipeline, API, dashboard, Docker setup and report.
+respects business limits. Deliver it as a tested pipeline, API, dashboard and one-page results.
+Docker only if everything else is done.
 
 ## 1. What changes from the submitted proposal
 
@@ -60,7 +61,7 @@ A rough estimate of the noise limit is 54% per product per week and over 100% pe
 ```
 
 Packages under `src/pricing/`: `scrape`, `calibrate`, `simulate`, `clean`, `features`, `models`, `optimize` and `evaluate`,
-plus `api.py` and `cli.py`. The API and dashboard only load saved outputs; they
+plus `service.py`, `api.py` and `cli.py`. The API and dashboard only load saved outputs; they
 never train.
 
 ## 3. Schedule
@@ -70,9 +71,12 @@ never train.
 | Sun 27 Dec, afternoon and evening | 0, 1A, 1B | Repo, first real price snapshot, calibration, messy dataset |
 | Mon 28 Dec, morning | 2 | Scored cleaning pipeline |
 | Mon 28 Dec, afternoon and evening | 3, 4 | Features, forecasts, elasticity |
-| Tue 29 Dec, morning | 5, 6 | Optimiser, API |
-| Tue 29 Dec, afternoon and evening | 7, 8 | Dashboard, Docker, report draft. **Code freeze** |
-| Wed 30 Dec | 9 | Rehearsal, final checks, submit. No new features |
+| Tue 29 Dec | 5, 6, 7 | Optimiser, API, dashboard |
+| Wed 30 Dec, until 5 pm | 8 | Kaggle real-data check, README, one-page results. **Code freeze at 5 pm** |
+| Wed 30 Dec, evening | 9 | Viva practice. No new features |
+| Thu 31 Dec, morning | | **Viva** |
+
+There is no submission, only the viva. Docker is built only if everything else is done.
 
 **If you fall behind, cut in this order:** dashboard extras, JunaidTech in the scraper,
 Docker polish, API extras. **Never cut** calibration, the realism test, data mess, cleaning score, time-based
@@ -147,7 +151,7 @@ Build: `git init`, `uv` project on Python 3.11, folder structure, config files, 
 
 **Gate:** at least 300 real products saved from 2 stores; at least 25 models found in
 at least 2 stores, with 20 of them checked by hand; every calibration value has a source and row count; the
-scraper runs again tomorrow with one command. **Run it once every day until submission.**
+scraper runs again tomorrow with one command. **Run it once every day until the viva.**
 
 ### Phase 1B: Simulated dataset
 Build everything in `docs/DATA_SPEC.md`: world simulator, shop operations, exporter, then
@@ -278,7 +282,9 @@ over 10 seeds in a separate folder without changing the frozen dataset.
 
 ### Phase 6: API
 - FastAPI: `GET /health`, `GET /products`, `POST /forecast`, `GET /elasticity/{sku}`,
-  `POST /optimize`. Pydantic validation, useful 404 and 422 errors, models loaded once.
+  `POST /optimize`. Pydantic validation, useful 404 and 422 errors, saved outputs loaded once.
+- Loading saved outputs and re-running the optimiser with new limits live in one shared module,
+  `src/pricing/service.py`. The API and the dashboard both use it, so they never give different answers.
 - `GET /competitors/{sku}` returns the latest scraped prices with their date.
 - Simulated sales end on 30 Nov 2026 and scraped prices start on 27 Dec 2026. Recommendations use
   the last simulated date. Show scraped prices beside them with their own date; never merge the two.
@@ -297,11 +303,12 @@ Streamlit and Plotly, with four pages:
 The footer says the data is simulated.
 **Gate:** every page opens without errors and changing a limit updates the recommendation.
 
-### Phase 8: Packaging and report
-- `docker compose up` starts the API and dashboard with data already prepared.
+### Phase 8: Real-data check, README and one-page results
+- Only if everything else is done: `docker compose up` starts the API and dashboard with data already
+  prepared.
 - README: what it is, a screenshot, quick start, results, limitations.
-- Report: problem, data, cleaning with scores, method, results, limits,
-  future work. Generate figures and tables from `reports/`.
+- One-page results: problem, data, cleaning scores, method, results and limits. Take every number from
+  `reports/`.
 - Real-data check: run the forecast and elasticity code on the Kaggle orders themselves, for SKUs
   with enough sales and at least 3 different prices. Report the result even if it is weak:
   promotions are mixed with price there, so the elasticity cannot be fully trusted.
@@ -325,10 +332,10 @@ The footer says the data is simulated.
     lists below 1.02 x cost, so such a category may have few price changes. In C the line has slope e at the
     market price, so the markup 1 / |e| is still the best one there and cost plus keeps its advantage. C
     tests our engine's demand formula, not the luck of cost plus.
-**Gate:** a fresh clone runs using only the README, and each number in the report matches a file
+**Gate:** a fresh clone runs using only the README, and each number in the one-page results matches a file
 in `reports/`.
 
-### Phase 9: Viva and submission
+### Phase 9: Viva
 - A 5-minute demo: messy CSV, cleaning score, model comparison, one product's profit curve, one
   HOLD case, API call.
 - Screen-record the demo in case something fails.

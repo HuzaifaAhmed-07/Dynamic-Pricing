@@ -139,7 +139,8 @@ def package_of(path: Path) -> str:
 
 def test_scan_covers_the_code():
     scanned = set(scanned_files())
-    assert PACKAGE / "cli.py" in scanned
+    for name in ("cli.py", "api.py", "service.py"):
+        assert PACKAGE / name in scanned
     for name in ("scrape", "calibrate", "clean", "features", "models", "optimize"):
         assert PACKAGE / name / "__init__.py" in scanned
 
