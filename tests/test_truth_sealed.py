@@ -14,8 +14,6 @@ import pytest
 from pricing.paths import ROOT
 
 PACKAGE = ROOT / "src" / "pricing"
-# Shows the finished scores to the reader. It gives no advice, so nothing can leak into a price.
-EVIDENCE_PAGE = ROOT / "dashboard" / "views" / "evidence.py"
 SEALED = ("simulate", "evaluate")
 SCANNED_DIRS = ("src", "dashboard", "notebooks")
 
@@ -82,7 +80,6 @@ def find_violations(
     package: str = "pricing.clean",
     may_import_sealed: bool = False,
     may_build_data_paths: bool = False,
-    may_read_elasticity_scores: bool = False,
 ) -> list[str]:
     """List rule 1 violations in `code`, which belongs to `package`."""
     tree = ast.parse(code)
@@ -117,11 +114,7 @@ def find_violations(
             for text in texts
         ):
             found.append(f"line {line}: reads what the simulator knows")
-        elif any(
-            re.search(r"elasticity(_sku)?_(scores|summary)", text)
-            and not (may_read_elasticity_scores and text == "elasticity_scores.csv")
-            for text in texts
-        ):
+        elif any(re.search(r"elasticity(_sku)?_(scores|summary)", text) for text in texts):
             found.append(f"line {line}: reads a report that holds true elasticities")
         elif not may_import_sealed and any(is_sealed_module(m) for m in modules):
             found.append(f"line {line}: uses a sealed package")
@@ -162,7 +155,6 @@ def test_only_sealed_packages_reach_truth():
             package=package_of(path),
             may_import_sealed=path == PACKAGE / "cli.py",
             may_build_data_paths=path == PACKAGE / "paths.py",
-            may_read_elasticity_scores=path == EVIDENCE_PAGE,
         )
     ]
     assert not problems, "\n".join(problems)
@@ -210,19 +202,6 @@ def test_scan_catches_violations(code):
 )
 def test_scan_accepts_normal_code(code):
     assert not find_violations(code)
-
-
-def test_only_the_evidence_page_may_read_one_report_with_true_elasticities():
-    assert EVIDENCE_PAGE in scanned_files()
-    allowed = 'pd.read_csv(REPORTS_DIR / "elasticity_scores.csv")'
-    assert not find_violations(allowed, may_read_elasticity_scores=True)
-    assert find_violations(allowed)
-    for code in (
-        'pd.read_csv(REPORTS_DIR / "elasticity_sku_scores.csv")',
-        'open("data/truth/elasticity_scores.csv")',
-        "import pricing.evaluate",
-    ):
-        assert find_violations(code, may_read_elasticity_scores=True)
 
 
 def test_cli_may_import_sealed_packages_but_not_truth():
