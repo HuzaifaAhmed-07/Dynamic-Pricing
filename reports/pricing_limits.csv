@@ -1,0 +1,51 @@
+dataset,method,limit,prices,share
+frozen,cost_plus,minimum_margin,0,0
+frozen,cost_plus,maximum_change,184,0.4
+frozen,cost_plus,competitor_gap,0,0
+frozen,cost_plus,stock_cover,0,0
+frozen,cost_plus,price_history,34,0.073913
+frozen,engine,minimum_margin,0,0
+frozen,engine,maximum_change,171,0.476323
+frozen,engine,competitor_gap,20,0.0557103
+frozen,engine,stock_cover,0,0
+frozen,engine,price_history,28,0.0779944
+frozen,engine_carry_forward,minimum_margin,0,0
+frozen,engine_carry_forward,maximum_change,175,0.531915
+frozen,engine_carry_forward,competitor_gap,12,0.0364742
+frozen,engine_carry_forward,stock_cover,0,0
+frozen,engine_carry_forward,price_history,33,0.100304
+frozen,forest_sweep,minimum_margin,0,0
+frozen,forest_sweep,maximum_change,243,0.537611
+frozen,forest_sweep,competitor_gap,78,0.172566
+frozen,forest_sweep,stock_cover,2,0.00442478
+frozen,forest_sweep,price_history,172,0.380531
+frozen,perfect,minimum_margin,0,0
+frozen,perfect,maximum_change,177,0.393333
+frozen,perfect,competitor_gap,0,0
+frozen,perfect,stock_cover,0,0
+frozen,perfect,price_history,76,0.168889
+all seeds,cost_plus,minimum_margin,0,0
+all seeds,cost_plus,maximum_change,971,0.213032
+all seeds,cost_plus,competitor_gap,21,0.00460728
+all seeds,cost_plus,stock_cover,0,0
+all seeds,cost_plus,price_history,514,0.112769
+all seeds,engine,minimum_margin,0,0
+all seeds,engine,maximum_change,1428,0.451185
+all seeds,engine,competitor_gap,139,0.0439179
+all seeds,engine,stock_cover,0,0
+all seeds,engine,price_history,843,0.266351
+all seeds,engine_carry_forward,minimum_margin,0,0
+all seeds,engine_carry_forward,maximum_change,1434,0.4441
+all seeds,engine_carry_forward,competitor_gap,199,0.061629
+all seeds,engine_carry_forward,stock_cover,0,0
+all seeds,engine_carry_forward,price_history,1115,0.345308
+all seeds,forest_sweep,minimum_margin,0,0
+all seeds,forest_sweep,maximum_change,1858,0.447064
+all seeds,forest_sweep,competitor_gap,753,0.181184
+all seeds,forest_sweep,stock_cover,5,0.00120308
+all seeds,forest_sweep,price_history,2067,0.497353
+all seeds,perfect,minimum_margin,0,0
+all seeds,perfect,maximum_change,1040,0.231471
+all seeds,perfect,competitor_gap,0,0
+all seeds,perfect,stock_cover,0,0
+all seeds,perfect,price_history,754,0.167817

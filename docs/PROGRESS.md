@@ -8,7 +8,7 @@
 | 2 Cleaning | Done, 29 Dec 2026 | Passed |
 | 3 Exploration and features | Done, 29 Dec 2026 | Passed |
 | 4 Forecast and elasticity | Done, 29 Dec 2026 | 3 of 4 checks passed; **elasticity error failed: 0.547, limit 0.5** (accepted) |
-| 5 Price optimiser | | |
+| 5 Price optimiser | Done, 29 Dec 2026 | Passed; cost plus markup beats our engine, see below |
 | 6 API | | |
 | 7 Dashboard | | |
 | 8 Packaging and report | | |
@@ -392,7 +392,97 @@ called a strict minimum. The rule 1 test now also blocks the reports that hold t
 - The forecast is units per 7 available days. Multiply by `planned_open_days` / 7 for the coming week.
 - `models/` may be read by the optimiser. `reports/elasticity_*` may not: they hold the truth.
 
+## Phase 5: Price optimiser (29 Dec 2026)
+
+### Decisions by the owner
+Written in `PLAN.md` and `config/optimize.yaml` and committed (`eda6bbf`) before any price was scored:
+- One midpoint elasticity per category. Carry-forward is a sensitivity check only.
+- HOLD below 10 seen price changes, besides the rules already in the plan.
+- Each product in each of the final 9 weeks is a separate decision. 10 other seeds instead of 5.
+- The gate needs more profit than keeping prices on the frozen dataset **and** on average over the seeds.
+- The forecast bias of the final weeks is not corrected.
+
+### Built
+- `optimize`: limits, engine, inputs and `run.py`. `uv run python -m pricing.cli optimize` writes
+  `reports/recommendations.csv` for the week from 1 Dec 2026.
+- `evaluate/pricing.py`: true profit from the simulator's own formula, with the competitor-price drop,
+  bargaining, online discounts, cancelled, refused and returned orders. Stock-outs are ignored for all.
+- `evaluate/seeds.py`: whole pipeline on 10 other shops, about 100 seconds, in `data/truth/seeds/`.
+  `evaluate` reruns seeds made with older rules. Model settings come from the frozen dataset.
+
+### Measured: true profit against keeping current prices
+Whole shop, RAM included at its current price. Sources: `pricing_comparison.csv` and `pricing_seeds.csv`.
+
+| Method | Frozen | Share of possible gain | Seeds: average | Worst | Best | Seeds with a loss |
+|---|---|---|---|---|---|---|
+| Keep current price | 0% | 0% | 0% | 0% | 0% | 0 |
+| Cost plus fixed markup | +4.56% | 84% | +3.42% | +1.90% | +4.92% | 0 of 10 |
+| Random Forest sweep | +2.95% | 54% | +0.57% | -0.43% | +1.51% | 3 of 10 |
+| **Our engine** | **+2.19%** | 40% | **+2.01%** | -0.26% | +4.20% | 1 of 10 |
+| Our engine, carry-forward (sensitivity only) | +3.26% | 60% | +1.67% | -0.43% | +3.18% | 2 of 10 |
+| Perfect knowledge | +5.44% | 100% | +4.42% | +2.96% | +5.42% | 0 of 10 |
+
+- In rupees, on the frozen dataset over 9 weeks: Rs. 2,700,078 kept, Rs. 2,759,164 with our engine.
+- Changed prices that lowered true profit: engine 41%, forest 30%, cost plus 20% (frozen); engine 33%,
+  forest 43%, cost plus 26% (seeds).
+- Our engine beats the forest sweep in 9 of 10 seeds, but not on the frozen dataset.
+
+### Cost plus fixed markup beats our engine, in all 10 seeds and on the frozen dataset
+This must be said openly in the report. Explanation, **found after the result**:
+- The simulator sets every cost so that the best margin is 1 / |elasticity|, and prices vary around that
+  point at random. So the shop's usual markup is already almost the best one: 1.83 against a true best of
+  1.82 for mouse pads, 1.40 against 1.42 for mice. A real shop has no such guarantee.
+- Our elasticities are too steep (Phase 4), so the engine asks for too small a markup: 1.51 for mouse pads
+  and 1.33 for mice. Of its 248 price cuts 59% lowered
+  true profit, against 0% of its 111 rises.
+- Nothing was changed after seeing this.
+
+### HOLD and limits (`pricing_holds.csv`, `pricing_limits.csv`)
+| Outcome of our engine | Frozen (540 decisions) | 10 seeds (5,400) |
+|---|---|---|
+| Price changed | 359 | 3,165 |
+| HOLD: gain under 0.5% | 131 | 1,388 |
+| HOLD: RAM | 45 | 450 |
+| HOLD: interval reaches above -1 | 0 | 342 |
+| HOLD: no price satisfies all limits | 5 | 46 |
+| HOLD: fewer than 10 price changes | 0 | 9 |
+
+- On the frozen dataset, 58% of the engine's changed prices sit at a limit: 48% at the 10% maximum change,
+  8% at the price history and 6% at the competitor gap. Over the seeds it is 72%.
+- 51 more frozen decisions are HOLD although a better price was blocked, 32 of them by the low-stock rule.
+- Next week (from 1 Dec 2026): 41 products change, 19 HOLD (13 small gain, 5 RAM, 1 no allowed price).
+
+### Gate
+| Check | Result |
+|---|---|
+| No limit is ever broken: 10,000 random products for the engine, 3,000 for the other methods, all real decisions | Passed, 0 broken |
+| Engine above "keep" on the frozen dataset | Passed, +2.19% |
+| Engine above "keep" on average over 10 seeds | Passed, +2.01% |
+
+### Independent review
+Done before any true profit was seen. It found no error in prices or profit; a separate calculation of true
+profit agreed in 180 of 180 cases. Fixed: prices blocked by two limits together were not counted as at a
+limit, some HOLD reasons claimed a better price that did not exist, and products were counted wrongly
+across seeds.
+
+### Known limits
+- **Forecast bias:** boosting forecast 9% too much in the final weeks. It is not corrected, so rupee amounts
+  are too high. The chosen price and the percentage gain do not depend on the forecast level.
+- Expected rupees use the listed price, without bargaining and online discounts. True profit has both.
+- Expected gains rest on elasticities that are too steep on average, so gains from cuts can be too hopeful.
+- Each week is a separate decision. The gain of following the engine for months was not measured.
+- A price outside a limit stays there when moving it back is not expected to gain 0.5%. The reason says so.
+
+### Notes for later phases
+- 6 and 7: call `recommend(item, rules)` for one product; `rules` may carry the user's own limits.
+- 7: show percentages first and rupees second.
+- 8: tell the cost plus result and its explanation. The wrong-assumption check should also use costs that do
+  **not** follow 1 / |elasticity|: there the usual markup should lose its advantage.
+
 ## Open issues
+- `data/raw/pos/SalesReport_Oct-2026.csv` was edited by accident on 29 Dec at 15:16: one letter on bill
+  INV-01968. `test_raw_files_are_unchanged` fails until it is restored. All cleaned data is older than
+  the edit, so no result is affected. Do not run `clean` or `evaluate` before it is restored.
 - With about 13,000 units, forecasts and elasticities will be noisier than in the first plan,
   most of all for fans and controllers.
 - Work started on 28 Dec, about one day behind the schedule in `PLAN.md`.
