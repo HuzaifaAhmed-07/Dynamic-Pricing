@@ -476,8 +476,42 @@ across seeds.
 ### Notes for later phases
 - 6 and 7: call `recommend(item, rules)` for one product; `rules` may carry the user's own limits.
 - 7: show percentages first and rupees second.
-- 8: tell the cost plus result and its explanation. The wrong-assumption check should also use costs that do
-  **not** follow 1 / |elasticity|: there the usual markup should lose its advantage.
+- 8: tell the cost plus result, its explanation and the wrong-assumption check below.
+
+## Wrong-assumption check (29 Dec 2026, part of Phase 8)
+**B and C were designed after seeing the Phase 5 result.** The design was committed before any code (`d7cf25a`),
+each scenario was run once, and nothing was tuned afterwards. The frozen data and the engine did not change.
+Command: `uv run python -m pricing.evaluate.scenarios`. Sources: `reports/wrong_assumptions.csv` and
+`wrong_assumptions_by_seed.csv`.
+
+- **A:** current simulator, the Phase 5 result.
+- **B:** each category's usual markup is off by a random share (sd 15%, limit 30%). Costs move, prices do not.
+- **C:** straight-line demand instead of constant elasticity, with the original markups.
+
+True profit against keeping current prices, 10 seeds each: average (worst to best), seeds with a loss.
+
+| Method | A. Current | B. Wrong markups | C. Straight-line demand |
+|---|---|---|---|
+| Cost plus fixed markup | +3.42% (+1.90 to +4.92), 0 | +3.45% (+1.61 to +6.15), 0 | +6.68% (+3.58 to +9.83), 0 |
+| Random Forest sweep | +0.57% (-0.43 to +1.51), 3 | +1.23% (-1.04 to +5.00), 5 | +0.38% (-1.34 to +1.64), 3 |
+| **Our engine** | +2.01% (-0.26 to +4.20), 1 | **+4.49%** (+2.40 to +6.23), 0 | +3.17% (-2.15 to +8.90), 2 |
+| Our engine, carry-forward (sensitivity) | +1.67% (-0.43 to +3.18), 2 | +3.51% (+1.30 to +5.44), 0 | +2.30% (-2.81 to +7.37), 2 |
+| Perfect knowledge | +4.42% (+2.96 to +5.42), 0 | +6.36% (+4.71 to +10.72), 0 | +8.06% (+5.01 to +11.26), 0 |
+| **Our engine beats cost plus in** | 0 of 10 | 7 of 10 | 0 of 10 |
+| **Our engine beats the forest in** | 9 of 10 | 9 of 10 | 9 of 10 |
+
+What it means:
+- Cost plus wins when the shop's usual markup is already right (A and C). When it is not (B), our engine is
+  better on average and in 7 of 10 seeds. Seven of ten alone is not strong evidence.
+- In C the engine uses the wrong demand curve. It still gains on average, but it is less safe: 2 seeds lose, and
+  it gets 38% of the possible gain, against 45% in A and 72% in B.
+- Separate elasticity beats the forest sweep in 9 of 10 seeds in all three scenarios.
+- B was built to remove the advantage of cost plus, so it shows *when* our engine helps, not that it is
+  better in general. How far real markups are from the best ones is not known.
+
+Change during the run, before any result was seen: in C, seed 6 had one product (02630) with too little demand
+for 3 to 6 stock-outs, and the simulator stopped. That product now keeps the closest attempt, 1 away from
+the target. The normal simulator still stops with an error, and seed 42 still rebuilds the frozen files.
 
 ## Open issues
 - Closed: one letter in `data/raw/pos/SalesReport_Oct-2026.csv` was changed by accident on 29 Dec. The file

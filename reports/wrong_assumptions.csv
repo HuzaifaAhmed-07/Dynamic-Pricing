@@ -1,0 +1,19 @@
+scenario,description,note,method,seeds,average_gain,worst_seed,best_seed,seeds_with_a_loss,average_share_of_possible,average_revenue_change,average_changes_that_lose,average_changed,average_at_a_limit,limits_broken,engine_better_in_seeds
+A,"Current simulator (Phase 5 result, for reference)","Phase 5 result, for reference",keep,10,0,0,0,0,0,0,,0,,0,9
+A,"Current simulator (Phase 5 result, for reference)","Phase 5 result, for reference",cost_plus,10,0.034199,0.019001,0.0491797,0,0.768149,-0.00699685,0.257085,0.920808,0.321284,0,0
+A,"Current simulator (Phase 5 result, for reference)","Phase 5 result, for reference",forest_sweep,10,0.00574925,-0.00432475,0.0151089,3,0.134734,-0.0861408,0.425002,0.839596,0.949422,0,9
+A,"Current simulator (Phase 5 result, for reference)","Phase 5 result, for reference",engine,10,0.0200906,-0.00260468,0.041995,1,0.45313,-0.0368189,0.332153,0.639394,0.718566,0,
+A,"Current simulator (Phase 5 result, for reference)","Phase 5 result, for reference",engine_carry_forward,10,0.0167273,-0.00426283,0.0318273,2,0.366127,-0.0554712,0.35836,0.652323,0.806946,0,8
+A,"Current simulator (Phase 5 result, for reference)","Phase 5 result, for reference",perfect,10,0.0441718,0.029641,0.0541544,0,1,-0.0168034,0,0.907677,0.389904,0,0
+B,Wrong markups: margin no longer follows elasticity,designed after seeing the Phase 5 result,keep,10,0,0,0,0,0,0,,0,,0,10
+B,Wrong markups: margin no longer follows elasticity,designed after seeing the Phase 5 result,cost_plus,10,0.034539,0.0161107,0.0615332,0,0.549343,-0.00612612,0.369405,0.905455,0.320377,0,7
+B,Wrong markups: margin no longer follows elasticity,designed after seeing the Phase 5 result,forest_sweep,10,0.0123021,-0.0104099,0.0499575,5,0.195709,-0.0851881,0.468346,0.832323,0.948236,0,9
+B,Wrong markups: margin no longer follows elasticity,designed after seeing the Phase 5 result,engine,10,0.0449263,0.0240125,0.0622806,0,0.723466,-0.0152675,0.255736,0.653737,0.820945,0,
+B,Wrong markups: margin no longer follows elasticity,designed after seeing the Phase 5 result,engine_carry_forward,10,0.035128,0.0129517,0.0544397,0,0.579625,-0.0320357,0.304214,0.602828,0.844263,0,10
+B,Wrong markups: margin no longer follows elasticity,designed after seeing the Phase 5 result,perfect,10,0.0635811,0.047095,0.107157,0,1,0.00867439,0,0.886667,0.528145,0,0
+C,"Straight-line demand, original markups",designed after seeing the Phase 5 result,keep,10,0,0,0,0,0,0,,0,,0,8
+C,"Straight-line demand, original markups",designed after seeing the Phase 5 result,cost_plus,10,0.0667505,0.0358374,0.098344,0,0.82358,0.0189729,0.224112,0.915556,0.32629,0,0
+C,"Straight-line demand, original markups",designed after seeing the Phase 5 result,forest_sweep,10,0.00384728,-0.0134065,0.0164162,3,0.0428043,-0.0813117,0.425794,0.849091,0.919926,0,9
+C,"Straight-line demand, original markups",designed after seeing the Phase 5 result,engine,10,0.0316628,-0.0215133,0.0890284,2,0.383142,-0.0246011,0.364678,0.645253,0.769446,0,
+C,"Straight-line demand, original markups",designed after seeing the Phase 5 result,engine_carry_forward,10,0.0229814,-0.0280744,0.0737282,2,0.258944,-0.0386779,0.409498,0.60303,0.819093,0,9
+C,"Straight-line demand, original markups",designed after seeing the Phase 5 result,perfect,10,0.0806286,0.0501243,0.112593,0,1,0.0262519,0,0.914949,0.355805,0,0
