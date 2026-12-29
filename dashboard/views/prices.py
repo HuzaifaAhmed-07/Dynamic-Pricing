@@ -50,7 +50,7 @@ def download(rows: list[dict]) -> bytes:
             "Current price (Rs.)": row["current_price"],
             "Suggested price (Rs.)": row["new_price"],
             "Change (%)": round(row["price_change"] * 100, 1),
-            "Competitor price (Rs.)": row["simulated_competitor_price"],
+            "Competitor price (Rs.)": row["competitor_price"],
             "Expected profit gain (%)": round(row["expected_gain"] * 100, 1),
             "Reason": row["reason"],
         }
@@ -69,7 +69,7 @@ def cells(row: dict) -> list[str]:
         ui.rupees(row["current_price"]),
         f"<b>{ui.rupees(row['new_price'])}</b>",
         f"{icon} {word}" if hold else f"{icon} {word} {abs(row['price_change']):.1%}",
-        ui.rupees(row["simulated_competitor_price"]),
+        ui.rupees(row["competitor_price"]),
         "0%" if hold else ui.percent(row["expected_gain"]),
         escape(short_reason(row)),
     ]

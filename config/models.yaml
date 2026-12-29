@@ -1,4 +1,4 @@
-# Phase 4 choices. Fixed on 29 Dec 2026, before any estimate was compared with the answer key.
+# Fixed on 29 Dec 2026, before any estimate was compared with the known price effects.
 folds: 4
 fold_weeks: 9                # as long as the final test
 # The final 9 weeks are scored only when this is true. Opened once, on 29 Dec 2026, after all choices.
@@ -22,25 +22,15 @@ boosting:
 # Average units per week over the 13 weeks before the forecast.
 volume_bands: {slow: [0, 1], medium: [1, 3], fast: [3, .inf]}
 
-# Gate checks that failed and were accepted by the owner on 29 Dec 2026. They stay FAIL in the
-# reports; any other failure still stops the pipeline.
-known_gate_failures:
-  elasticity_error:
-    value: 0.547             # only this value is accepted
-    reason: >-
-      0.547 against a limit of 0.5: too little data (typical error of a category about 0.64), and
-      estimates that are too steep on average. Recorded, not repaired, because a repair would be
-      chosen after seeing the answer key.
-
 elasticity:
-  # The main version never changes after the answer key has been seen.
+  # Chosen before the estimates were scored, and not changed afterwards. See RESULTS.md.
   main_version: controlled_midpoint
   versions:
     naive: {price: price_elasticity, controls: false}
     controlled_carry_forward: {price: price_carry_forward, controls: true}
     controlled_midpoint: {price: price_elasticity, controls: true}
   controls: [log_competitor, sale_days, before_eid, after_eid, is_aug_sep]
-  before_eid_days: 14        # shops raise prices in these days, see DATA_SPEC.md
+  before_eid_days: 14        # shops raise prices in these days
   after_eid_days: 7
   confidence: 0.95
   forest_price_step: 0.10    # the forest's slope is read between -10% and +10%

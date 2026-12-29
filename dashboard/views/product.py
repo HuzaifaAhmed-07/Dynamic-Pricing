@@ -50,8 +50,8 @@ def show_curve(advice: dict, found: dict) -> None:
         title = TITLES[advice["hold_reason"]]
     ui.html(title, "title")
     marks = [("Current" if change else "Keep", advice["current_price"], charts.CURRENT)]
-    if advice["simulated_competitor_price"] is not None:
-        marks.append(("Competitor", advice["simulated_competitor_price"], charts.MUTED))
+    if advice["competitor_price"] is not None:
+        marks.append(("Competitor", advice["competitor_price"], charts.MUTED))
     if change:  # last, so it stays on top if two prices are equal
         marks.append(("Suggested", advice["new_price"], charts.ENGINE))
     band = (found["allowed_low"], found["allowed_high"])
@@ -123,7 +123,7 @@ def show_competitor(sku: str, advice: dict, until) -> None:
     ui.html(f"Last updated: {ui.day(until)}.")
     stores = int(service.get_item(sku)["n_stores"])
     source = f"Middle price of {stores} stores" if stores > 1 else "Competitor price"
-    price = ui.rupees(advice["simulated_competitor_price"])
+    price = ui.rupees(advice["competitor_price"])
     ui.table([[source, price]], styles=["", "number strong"])
 
 
@@ -202,12 +202,12 @@ if has_curve:
         show_prices(weeks)
     left, right = st.columns(2, gap="medium")
     with left, ui.card("competitor"):
-        show_competitor(sku, advice, rivals["simulated_price_date"])
+        show_competitor(sku, advice, rivals["our_price_date"])
     with right, ui.card("stores"):
         show_stores(rivals["scraped_prices"])
 else:
     with right:
         with ui.card("competitor"):
-            show_competitor(sku, advice, rivals["simulated_price_date"])
+            show_competitor(sku, advice, rivals["our_price_date"])
         with ui.card("stores"):
             show_stores(rivals["scraped_prices"])

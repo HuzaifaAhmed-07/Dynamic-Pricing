@@ -8,27 +8,14 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Command:
-    """One pipeline step. `run` stays None until its phase is built."""
+    """One pipeline step."""
 
     help: str
-    phase: str
-    run: Callable[[], int | None] | None = None  # returns an exit code, None means success
+    run: Callable[[], int | None]  # returns an exit code, None means success
 
 
 def run_scrape() -> int:
     from pricing.scrape.run import run
-
-    return run()
-
-
-def run_calibrate() -> None:
-    from pricing.calibrate.run import run
-
-    run()
-
-
-def run_generate() -> int:
-    from pricing.simulate.run import run
 
     return run()
 
@@ -51,12 +38,6 @@ def run_train() -> None:
     run()
 
 
-def run_evaluate() -> int:
-    from pricing.evaluate import cleaning, models, pricing
-
-    return max(cleaning.run(), models.run(), pricing.run())
-
-
 def run_optimize() -> None:
     from pricing.optimize.run import run
 
@@ -65,14 +46,11 @@ def run_optimize() -> None:
 
 # In pipeline order, which is also the order used by `all`.
 COMMANDS: dict[str, Command] = {
-    "scrape": Command("collect today's competitor prices", "1A", run_scrape),
-    "calibrate": Command("measure demand patterns on the reference orders", "1A", run_calibrate),
-    "generate": Command("simulate the shop and write data/raw", "1B", run_generate),
-    "clean": Command("turn data/raw into data/clean", "2", run_clean),
-    "features": Command("build the feature table", "3", run_features),
-    "train": Command("train the forecast and elasticity models", "4", run_train),
-    "evaluate": Command("score cleaning, forecasts, elasticities and prices", "2", run_evaluate),
-    "optimize": Command("recommend prices", "5", run_optimize),
+    "scrape": Command("collect today's competitor prices", run_scrape),
+    "clean": Command("turn data/raw into data/clean", run_clean),
+    "features": Command("build the feature table", run_features),
+    "train": Command("train the forecast and elasticity models", run_train),
+    "optimize": Command("recommend prices", run_optimize),
 }
 
 
@@ -90,13 +68,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Run the chosen command and return the exit code."""
     chosen = build_parser().parse_args(argv).command
     names = list(COMMANDS) if chosen == "all" else [chosen]
-
-    # Check first, so `all` never stops halfway because a step does not exist.
-    missing = [name for name in names if COMMANDS[name].run is None]
-    if missing:
-        for name in missing:
-            print(f"{name}: not built yet (Phase {COMMANDS[name].phase})", file=sys.stderr)
-        return 1
 
     for name in names:
         code = COMMANDS[name].run() or 0

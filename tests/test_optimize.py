@@ -1,14 +1,15 @@
-"""The price engine on made-up products, and the Phase 5 gate: no limit is ever broken."""
+"""The price engine: no limit is ever broken, on made-up and on real products."""
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from pricing.config import load_config
-from pricing.evaluate.pricing import count_holds, simple_choice
+from pricing.features.features import FEATURES, build_features
 from pricing.optimize.engine import HOLD_REASONS, recommend
-from pricing.optimize.inputs import delivered_shares, usual_markups
+from pricing.optimize.inputs import delivered_shares, next_week_features
 from pricing.optimize.limits import LIMITS, best_allowed, candidate_prices, limit_checks
+from pricing.paths import CLEAN_DIR
 
 RULES = load_config("optimize")
 ROUNDING = RULES["rounding"]
@@ -183,43 +184,13 @@ def test_a_blocked_price_worse_than_today_is_not_called_better():
     assert best_allowed(score, checks, now=6.0) == (0, [])
 
 
-def test_every_other_method_respects_the_limits_too():
-    """Cost plus, forest sweep and perfect knowledge all choose with `simple_choice`."""
-    rng, changed = np.random.default_rng(1), 0
-    for _ in range(3000):
-        x = random_item(rng)
-        grid = candidate_prices(x["price"], RULES["search_width"], ROUNDING)
-        checks = limit_checks(grid, x, RULES["limits"])
-        price, _, _ = simple_choice(rng.normal(size=len(grid)), 0.0, grid, checks, None)
-        if price is not None:
-            changed += 1
-            assert not broken_limits(x, price)
-    assert changed > 1000
-
-
-def test_delivered_share_and_markup():
+def test_delivered_share():
     daily = pd.DataFrame(
         {"category": ["mice"], "units_counter": [60.0], "units_online": [40.0],
          "units_returned_counter": [0.0], "units_cancelled_online": [6.0],
          "units_refused_or_returned_online": [2.0]}
     )  # fmt: skip
     assert delivered_shares(daily)["mice"] == pytest.approx(0.6 + 0.4 * 0.8)
-    table = pd.DataFrame(
-        {"category": "mice", "price": [120.0, 130.0, 140.0, 900.0], "unit_cost": 100.0,
-         "is_test": [False, False, False, True]}
-    )  # fmt: skip
-    assert usual_markups(table)["mice"] == pytest.approx(1.3)
-
-
-def test_holds_are_counted_per_product_and_seed():
-    rows = [("a", 1, True, ""), ("a", 1, False, "small_gain"), ("b", 1, False, "excluded"),
-            ("b", 1, False, "excluded"), ("b", 2, False, "excluded")]  # fmt: skip
-    table = pd.DataFrame(rows, columns=["sku", "seed", "changed", "hold_reason"])
-    found = count_holds(table.assign(method="engine"), "x").set_index("outcome")
-    assert found.loc["excluded", ["decisions", "products_in_some_week"]].tolist() == [3, 2]
-    assert found["products_in_every_week"].to_dict() == {
-        "excluded": 2, "price changed": 0, "small_gain": 0,
-    }  # fmt: skip
 
 
 def test_limits_treat_every_method_alike():
@@ -227,3 +198,20 @@ def test_limits_treat_every_method_alike():
     checks = limit_checks(np.array([2990.0, 3000.0, 3010.0]), x, RULES["limits"])
     assert set(checks) == set(LIMITS)
     assert checks["stock_cover"].tolist() == [False, True, True]
+
+
+def test_next_week_equals_the_normal_features():
+    """Cut the last week off and rebuild it as the unknown future: the same features."""
+    names = ("sku_day", "competitor_prices", "items")
+    daily, competitors, items = (pd.read_parquet(CLEAN_DIR / f"{n}.parquet") for n in names)
+    calendar, config = load_config("calendar"), load_config("features")
+    full = build_features(daily, competitors, items, calendar, config)
+    start = full["week_start"].max()
+    ahead = next_week_features(
+        daily[daily["date"] < start], competitors[competitors["date"] < start], items, calendar,
+        config,
+    )  # fmt: skip
+    wanted = full[full["week_start"] == start].reset_index(drop=True)
+    pd.testing.assert_frame_equal(
+        ahead[["sku", *FEATURES]], wanted[["sku", *FEATURES]], check_dtype=False
+    )

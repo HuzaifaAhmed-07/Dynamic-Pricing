@@ -1,14 +1,15 @@
-# Data is never committed: it is licensed, scraped, sealed or can be regenerated
-/data/**
-!/data/*/
-!/data/*/.gitkeep
-
-# Saved store pages (test fixtures and demo backup)
+# Scraped files and the Kaggle download: not ours to share
+/data/raw/competitors/live/
+/data/clean/competitor_matches.csv
+/data/clean/match_check.csv
+/data/reference/*
+!/data/reference/.gitkeep
+/reports/dropped_products.csv
 *.html
 *.htm
 
-# Trained models
-/models/
+# Written by the notebook
+/reports/figures/
 
 # Python
 .venv/
@@ -21,5 +22,4 @@ __pycache__/
 
 # Local settings and secrets
 .env
-.claude/settings.local.json
-.claude/worktrees/
+.claude/

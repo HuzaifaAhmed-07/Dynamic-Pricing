@@ -1,8 +1,4 @@
-"""Project folders.
-
-The sealed answer key is left out on purpose. Its path lives in `pricing.simulate`, so that
-cleaning, modelling and the apps have no ready-made way to reach it.
-"""
+"""Project folders."""
 
 from pathlib import Path
 

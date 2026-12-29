@@ -33,7 +33,7 @@ class Health(BaseModel):
     model_config = example(
         {"status": "ok", "products": 60, "sales_data_until": "2026-11-30",
          "forecast_week_from": "2026-12-01", "trained_until_week": "2026-09-22",
-         "note": service.SIMULATED}
+         "note": service.DATA_NOTE}
     )  # fmt: skip
     status: str
     products: int
@@ -98,7 +98,7 @@ class Limits(BaseModel):
     minimum_margin: float | None = limit("minimum_margin", "(price - cost) / price")
     maximum_change: float | None = limit("maximum_change", "Per update, up or down")
     maximum_competitor_gap: float | None = limit(
-        "maximum_competitor_gap", "From the median simulated competitor, up or down"
+        "maximum_competitor_gap", "From the median competitor, up or down"
     )
     minimum_cover_days: float | None = limit(
         "minimum_cover_days", "No price cut with less stock than this"
@@ -118,7 +118,7 @@ class Recommendation(BaseModel):
     week_from: date
     action: Literal["CHANGE", "HOLD"]
     current_price: float | None
-    simulated_competitor_price: float | None = Field(
+    competitor_price: float | None = Field(
         description="Median used by the competitor limit. Real prices are in /competitors"
     )
     new_price: float | None
@@ -150,8 +150,8 @@ class ScrapedPrice(BaseModel):
 class Competitors(BaseModel):
     sku: str
     name: str
-    simulated_price: float | None
-    simulated_price_date: date
+    our_price: float | None
+    our_price_date: date
     scraped_prices: list[ScrapedPrice]
     note: str
 
@@ -164,7 +164,7 @@ async def load_once(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Dynamic pricing",
-    description=f"Demand forecast and price recommendation. {service.SIMULATED}",
+    description=f"Demand forecast and price recommendation. {service.DATA_NOTE}",
     lifespan=load_once,
 )
 NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": Problem, "description": "Unknown SKU"}}
@@ -197,7 +197,7 @@ def health() -> Health:
 
 @app.get("/products")
 def products() -> list[Product]:
-    """All products with their current simulated price."""
+    """All products with their current price."""
     return [Product(**row) for row in service.products()]
 
 

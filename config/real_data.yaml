@@ -1,4 +1,4 @@
-# Real-data check, Phase 8 in docs/PLAN.md. Fixed on 29 Dec 2026 after looking only at how many
+# Check on the Kaggle orders. Fixed on 29 Dec 2026 after looking only at how many
 # products and prices there are, and before any forecast or elasticity was run on these orders.
 # Folds, model settings, elasticity versions and feature rules are those of models.yaml and features.yaml.
 not_a_category: ["\\N", Others]
@@ -9,7 +9,9 @@ product:                     # counted on past weeks only
   min_weeks_with_orders: 8
   max_price_ratio: 3         # highest / lowest price; above this the SKU has placeholder prices
 min_products_per_category: 10   # for an elasticity
-# Ramadan in Pakistan during these orders; the Eid dates are in calendar.yaml.
+# A day with over 3 times the 91-day centred median of order lines is a sale day.
+sale_spike: {window_days: 91, times_median: 3}
+# Ramadan and Eid in Pakistan during these orders.
 ramadan_start: [2016-06-07, 2017-05-28, 2018-05-17]
 eid_ul_fitr: [2016-07-06, 2017-06-26, 2018-06-16]
 eid_ul_adha: [2016-09-13, 2017-09-02, 2018-08-22]

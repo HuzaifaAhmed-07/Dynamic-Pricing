@@ -1,4 +1,4 @@
-# Real dates in Pakistan, from docs/DATA_SPEC.md section 2.
+# Real dates in Pakistan.
 events:
   ramadan_start:
     - 2025-03-02
@@ -10,7 +10,7 @@ events:
     - 2025-06-07
     - 2026-05-27
 
-# Days the shop is closed, counter and online (decided for the simulation).
+# Days the shop is closed, counter and online.
 closed_days:
   - 2025-03-31
   - 2025-04-01
@@ -51,12 +51,3 @@ online_sale_days:
   - 2026-11-27
   - 2026-11-28
   - 2026-11-29
-
-# Eid dates during the reference orders, used only to measure the monthly pattern.
-reference_period_eid:
-  - 2016-07-06
-  - 2016-09-13
-  - 2017-06-26
-  - 2017-09-02
-  - 2018-06-16
-  - 2018-08-22

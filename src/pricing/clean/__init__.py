@@ -1,1 +1,1 @@
-"""Turn data/raw into data/clean, logging every change (Phase 2)."""
+"""Turn data/raw into data/clean, logging every change."""

@@ -28,7 +28,7 @@ def remove_repeats(pos: pd.DataFrame, log: CleaningLog) -> pd.DataFrame:
     """Lines that overlapping exports contain twice.
 
     Copies are counted per file and the largest count is kept: a line that stands twice in one
-    file and twice in the other was really sold twice. The copy in the file of its own month stays.
+    file and twice in the other was sold twice. The copy in the file of its own month stays.
     """
     copy = pos.groupby(["file", *POS_TEXT]).cumcount()
     own_file = "SalesReport_" + parse_when(pos).dt.strftime("%b-%Y") + ".csv"

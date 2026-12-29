@@ -1,0 +1,2 @@
+# Sales files are messy on purpose (encodings, line ends): keep every byte as it is.
+/data/raw/** -text

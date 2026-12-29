@@ -1,4 +1,4 @@
-# Polite scraping, see rule 8 in CLAUDE.md.
+# Polite scraping: follow robots.txt, one visit a day, stop if blocked.
 min_seconds_between_requests: 3
 user_agent: "pricing-student-project/0.1 (university coursework; one visit per day)"
 

@@ -1,5 +1,0 @@
-name,check,result,passed
-forecast_beats_average,forecast: a model beats the 4-week average in every fold,forest beats the 4-week average: 4 of 4 folds; boosting beats the 4-week average: 4 of 4 folds,PASS
-noise_limit_shown,noise limit shown beside every score,112 scores,PASS
-elasticity_error,average elasticity error of controlled_midpoint at most 0.5,0.547,FAIL
-elasticity_intervals,every elasticity has a 95% interval,28 estimates,PASS

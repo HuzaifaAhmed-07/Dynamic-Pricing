@@ -1,4 +1,4 @@
-"""Collect current prices from real stores (Phase 1A)."""
+"""Collect current prices from real stores."""
 
 from pricing.paths import REPORTS_DIR
 
