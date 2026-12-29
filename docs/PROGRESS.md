@@ -480,9 +480,8 @@ across seeds.
   **not** follow 1 / |elasticity|: there the usual markup should lose its advantage.
 
 ## Open issues
-- `data/raw/pos/SalesReport_Oct-2026.csv` was edited by accident on 29 Dec at 15:16: one letter on bill
-  INV-01968. `test_raw_files_are_unchanged` fails until it is restored. All cleaned data is older than
-  the edit, so no result is affected. Do not run `clean` or `evaluate` before it is restored.
+- Closed: one letter in `data/raw/pos/SalesReport_Oct-2026.csv` was changed by accident on 29 Dec. The file
+  was restored from a rebuild that matches the manifest. No result had used the changed file.
 - With about 13,000 units, forecasts and elasticities will be noisier than in the first plan,
   most of all for fans and controllers.
 - Work started on 28 Dec, about one day behind the schedule in `PLAN.md`.
