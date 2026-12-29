@@ -175,36 +175,60 @@ exact duplicates all removed, wrongly deleted genuine rows below 0.5%, stock-out
 precision and recall reported. `MISC ITEM` units are reported separately as unrecoverable.
 
 ### Phase 3: Exploration and features
-Build: one notebook, 6 to 8 useful charts, and `features.py`.
-- Sales history: units 7, 14 and 28 days ago; averages over 7, 28 and 90 days ending 7 days ago.
-- Calendar: weekday, month, salary days, days to and from Eid, Ramadan, wedding season.
+**Design fixed on 29 Dec 2026, before any model was run.**
+
+1. **One row per SKU and week; forecast next week.** Weeks run Tuesday to Monday, so that the last one
+   ends on 30 Nov 2026: 104 full weeks. The forecast is made at the end of the day before the week.
+   - Lags and averages use full past weeks only.
+   - `available_days` counts the days on which sales show demand. Not available: closed, missing
+     export, no stock all day, and untrusted stock count. A day on which stock ran out *during* the day
+     stays available: leaving out those days would remove mostly good selling days.
+   - Units are summed over available days, and models adjust for the number of days.
+   - Weeks with fewer than 4 available days are left out as targets. Report how many.
+2. **Forecast price: the last price known on the forecast day.** Nothing from inside the target week is
+   used. The listed price is only seen when something sells, so a price from inside the week would tell
+   the model that there was a sale. For the same reason `price_seen` is never a feature.
+3. **Elasticity price: a separate column, `price_elasticity`.** In weeks with a sale it is the listed
+   price. In weeks without one it is the midpoint of the last and the next seen log price. It never
+   enters the forecast features, and training rows never use a price from the test period.
+   - Reason: a separate simulation, outside this repo, gave an average elasticity error of 0.35 for the
+     midpoint, 0.41 for carry-forward and 0.58 when uncertain weeks are dropped. Guidance only: these
+     numbers must not appear in the report.
+
+Build: `features.py`, the leakage test and one notebook with at most 6 charts, which leave out the test
+period.
+- Sales history: units per available day 1, 2 and 4 weeks ago; averages over 4 and 13 weeks.
+- Calendar: month, August-September, sale weeks, salary days, days to and from Eid, Ramadan, wedding
+  season, planned open days.
 - Price: price against the SKU's own normal price, price against the cheapest and median
   competitor, days since last price change.
 - Product: category, unit cost, age.
 
 Past "normal price" must use only past data. Competitor prices are carried forward for at most
-7 days. Stock-out, closed and missing-export days are excluded as targets and treated as missing
-in averages, never as zero.
+7 days. Days that are not available are treated as missing in averages, never as zero.
 **Gate:** a leakage test passes: changing all sales after day T leaves features for days up to
-T+7 unchanged.
+T+7 unchanged. T is the forecast day, the last day before a week.
 
 ### Phase 4: Forecast and elasticity models
-**A. Forecast (7 days ahead)**
-- Baselines: same weekday last week, 28-day average.
+**A. Forecast (next week)**
+- Baselines: last week's sales, average of the last 4 weeks (28 days).
 - Random Forest (from the proposal) and gradient boosting (`HistGradientBoostingRegressor`,
   Poisson loss, demand forced not to rise with price).
-- Expanding-window validation with 4 folds. The final 60 days stay untouched until the end.
-- Metrics: WAPE per day and per week, bias, results by category and by sales volume. Avoid
+- Expanding-window validation with 4 folds. The final 9 weeks (from 29 Sep 2026, which covers the
+  final 60 days) stay untouched until the end.
+- Metrics: WAPE per week, bias, results by category and by sales volume. Avoid
   MAPE because it fails when sales are zero.
 
 **B. Elasticity**
-- Poisson regression per category: SKU effects, log price, log competitor price, weekday,
-  month and events. Cluster standard errors by SKU.
+- Poisson regression per category: SKU effects, log price, log competitor price,
+  month and events, adjusted for available days. Cluster standard errors by SKU.
 - **Leave RAM out**: its price moved with one supply shock (`excluded_categories` in
   `config/settings.yaml`). RAM sales are still forecast, and their error is shown separately.
 - Pull noisy SKU estimates towards the category mean.
 - Compare three versions: naive (price only), controlled, and the slope implied by the Random
   Forest. This shows the pre-Eid trap.
+- Use `price_elasticity`. Report the controlled version with the carry-forward price
+  (`price_carry_forward`) beside it for comparison. The choice was made in Phase 3 and does not change.
 
 **Gate:** gradient boosting or Random Forest beats the 28-day average in all 4 folds; the noise
 limit is shown next to it; the average error of category elasticities is at most 0.5; every
