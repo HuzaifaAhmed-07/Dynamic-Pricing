@@ -188,10 +188,12 @@ def check(path: Path) -> dict[str, pd.DataFrame]:
         ("products for elasticity", rows["sku"].nunique()),
         ("share of elasticity weeks without an order", round((rows["units"] == 0).mean(), 3)),
     ]
+    # A group without a single unit has no WAPE or bias: blank, not infinite.
+    scores = score_forecasts(forecasts, fc.MODELS).replace([np.inf, -np.inf], np.nan)
     return {
         "real_data_log": log,
-        "real_data_size": pd.DataFrame(size, columns=["what", "value"]),
-        "real_data_forecast": score_forecasts(forecasts, fc.MODELS),
+        "real_data_size": pd.DataFrame(size, columns=["what", "value"], dtype=object),
+        "real_data_forecast": scores,
         "real_data_elasticity": describe(el.category_estimates(rows, config["elasticity"])),
     }
 

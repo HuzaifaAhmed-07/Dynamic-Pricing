@@ -1,0 +1,6 @@
+step,rows_in,removed,rows_out,reason
+blank rows,1048575,464051,584524,completely empty lines
+missing key,584524,20,584504,no date or SKU
+bad numbers,584504,2215,582289,"price or quantity missing, zero or negative"
+bulk orders,582289,367,581922,more than 20 units in one line
+no category,581922,37079,544843,unknown or 'Others'

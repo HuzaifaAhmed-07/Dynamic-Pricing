@@ -1,0 +1,141 @@
+period,view,group,model,sku_weeks,units,wape,bias
+validation,fold,1,last_week,1596,1042.0000,2.2073,1.5010
+validation,fold,1,average_4w,1596,1042.0000,2.6960,2.0593
+validation,fold,1,forest,1596,1042.0000,2.5603,1.6719
+validation,fold,1,boosting,1596,1042.0000,1.7169,0.3237
+validation,fold,2,last_week,871,886.0000,1.3567,0.3454
+validation,fold,2,average_4w,871,886.0000,2.8727,1.9687
+validation,fold,2,forest,871,886.0000,1.8954,1.0000
+validation,fold,2,boosting,871,886.0000,1.3902,0.2980
+validation,fold,3,last_week,1126,2530.0000,1.3253,0.2810
+validation,fold,3,average_4w,1126,2530.0000,1.3095,0.4128
+validation,fold,3,forest,1126,2530.0000,1.0022,-0.0896
+validation,fold,3,boosting,1126,2530.0000,0.9941,-0.2840
+validation,fold,4,last_week,1140,3201.0000,1.2846,0.2368
+validation,fold,4,average_4w,1140,3201.0000,1.6390,0.5098
+validation,fold,4,forest,1140,3201.0000,1.1386,-0.0756
+validation,fold,4,boosting,1140,3201.0000,1.0013,-0.3709
+validation,category,Mobiles & Tablets,last_week,1330,2901.0000,1.5746,0.5267
+validation,category,Mobiles & Tablets,average_4w,1330,2901.0000,2.2660,1.1521
+validation,category,Mobiles & Tablets,forest,1330,2901.0000,1.4471,0.1901
+validation,category,Mobiles & Tablets,boosting,1330,2901.0000,1.2264,-0.2566
+validation,category,Computing,last_week,184,169.0000,1.6805,0.4142
+validation,category,Computing,average_4w,184,169.0000,1.9305,0.8269
+validation,category,Computing,forest,184,169.0000,1.7462,0.6697
+validation,category,Computing,boosting,184,169.0000,1.3292,0.0922
+validation,category,Women's Fashion,last_week,10,0.0000,,
+validation,category,Women's Fashion,average_4w,10,0.0000,,
+validation,category,Women's Fashion,forest,10,0.0000,,
+validation,category,Women's Fashion,boosting,10,0.0000,,
+validation,category,Men's Fashion,last_week,628,364.0000,1.3297,0.4725
+validation,category,Men's Fashion,average_4w,628,364.0000,2.0611,1.3578
+validation,category,Men's Fashion,forest,628,364.0000,1.7874,1.1111
+validation,category,Men's Fashion,boosting,628,364.0000,1.2752,0.2395
+validation,category,Entertainment,last_week,279,386.0000,1.9974,1.2098
+validation,category,Entertainment,average_4w,279,386.0000,2.2973,1.5680
+validation,category,Entertainment,forest,279,386.0000,1.4182,0.5368
+validation,category,Entertainment,boosting,279,386.0000,1.0758,-0.1872
+validation,category,Appliances,last_week,795,1347.0000,1.0074,0.1893
+validation,category,Appliances,average_4w,795,1347.0000,1.2691,0.3712
+validation,category,Appliances,forest,795,1347.0000,1.1165,0.1265
+validation,category,Appliances,boosting,795,1347.0000,1.0078,-0.1144
+validation,category,Soghaat,last_week,335,86.0000,1.9070,0.6744
+validation,category,Soghaat,average_4w,335,86.0000,2.4360,1.3837
+validation,category,Soghaat,forest,335,86.0000,3.9686,2.7948
+validation,category,Soghaat,boosting,335,86.0000,2.0806,0.7159
+validation,category,Home & Living,last_week,361,438.0000,2.1256,1.1027
+validation,category,Home & Living,average_4w,361,438.0000,2.6153,1.6187
+validation,category,Home & Living,forest,361,438.0000,1.7266,0.7075
+validation,category,Home & Living,boosting,361,438.0000,1.4265,0.2138
+validation,category,Health & Sports,last_week,185,389.0000,1.3059,0.3445
+validation,category,Health & Sports,average_4w,185,389.0000,1.4640,0.6825
+validation,category,Health & Sports,forest,185,389.0000,1.1838,0.1997
+validation,category,Health & Sports,boosting,185,389.0000,0.9358,-0.4532
+validation,category,Beauty & Grooming,last_week,322,248.0000,1.2016,-0.1290
+validation,category,Beauty & Grooming,average_4w,322,248.0000,1.4294,0.2157
+validation,category,Beauty & Grooming,forest,322,248.0000,1.6918,0.4375
+validation,category,Beauty & Grooming,boosting,322,248.0000,1.1497,-0.2846
+validation,category,Kids & Baby,last_week,99,10.0000,2.4000,1.8000
+validation,category,Kids & Baby,average_4w,99,10.0000,4.6000,3.3500
+validation,category,Kids & Baby,forest,99,10.0000,8.4476,7.7124
+validation,category,Kids & Baby,boosting,99,10.0000,4.1759,3.2359
+validation,category,Superstore,last_week,205,1321.0000,1.1945,0.1408
+validation,category,Superstore,average_4w,205,1321.0000,1.0163,0.2305
+validation,category,Superstore,forest,205,1321.0000,0.9569,-0.0811
+validation,category,Superstore,boosting,205,1321.0000,0.9270,-0.2872
+final 9 weeks,category,Appliances,last_week,363,367.0000,1.4332,0.5831
+final 9 weeks,category,Appliances,average_4w,363,367.0000,1.4700,0.6717
+final 9 weeks,category,Appliances,forest,363,367.0000,1.5035,0.7264
+final 9 weeks,category,Appliances,boosting,363,367.0000,1.3652,0.3221
+final 9 weeks,category,Beauty & Grooming,last_week,92,65.0000,3.2308,2.1231
+final 9 weeks,category,Beauty & Grooming,average_4w,92,65.0000,2.9615,1.6923
+final 9 weeks,category,Beauty & Grooming,forest,92,65.0000,2.4572,1.3103
+final 9 weeks,category,Beauty & Grooming,boosting,92,65.0000,1.9707,0.7511
+final 9 weeks,category,Superstore,last_week,113,165.0000,1.8242,0.4061
+final 9 weeks,category,Superstore,average_4w,113,165.0000,1.6061,0.1727
+final 9 weeks,category,Superstore,forest,113,165.0000,1.6127,0.3360
+final 9 weeks,category,Superstore,boosting,113,165.0000,1.3921,-0.0171
+final 9 weeks,category,Computing,last_week,94,10.0000,1.9000,0.9000
+final 9 weeks,category,Computing,average_4w,94,10.0000,2.5250,1.4250
+final 9 weeks,category,Computing,forest,94,10.0000,4.5958,3.6429
+final 9 weeks,category,Computing,boosting,94,10.0000,3.4150,2.2515
+final 9 weeks,category,Entertainment,last_week,183,966.0000,1.2298,0.0373
+final 9 weeks,category,Entertainment,average_4w,183,966.0000,1.1162,-0.4154
+final 9 weeks,category,Entertainment,forest,183,966.0000,1.0354,-0.5664
+final 9 weeks,category,Entertainment,boosting,183,966.0000,1.0182,-0.7655
+final 9 weeks,category,Home & Living,last_week,89,124.0000,1.0726,0.2177
+final 9 weeks,category,Home & Living,average_4w,89,124.0000,1.3347,0.1653
+final 9 weeks,category,Home & Living,forest,89,124.0000,1.2332,0.1371
+final 9 weeks,category,Home & Living,boosting,89,124.0000,1.1361,0.1428
+final 9 weeks,category,Health & Sports,last_week,123,118.0000,1.3898,0.0508
+final 9 weeks,category,Health & Sports,average_4w,123,118.0000,1.5254,0.3305
+final 9 weeks,category,Health & Sports,forest,123,118.0000,1.4833,0.3336
+final 9 weeks,category,Health & Sports,boosting,123,118.0000,1.3200,0.0681
+final 9 weeks,category,Kids & Baby,last_week,8,0.0000,,
+final 9 weeks,category,Kids & Baby,average_4w,8,0.0000,,
+final 9 weeks,category,Kids & Baby,forest,8,0.0000,,
+final 9 weeks,category,Kids & Baby,boosting,8,0.0000,,
+final 9 weeks,category,Mobiles & Tablets,last_week,333,627.0000,1.1276,0.4577
+final 9 weeks,category,Mobiles & Tablets,average_4w,333,627.0000,1.4968,0.7105
+final 9 weeks,category,Mobiles & Tablets,forest,333,627.0000,1.4089,0.6475
+final 9 weeks,category,Mobiles & Tablets,boosting,333,627.0000,1.2946,0.1147
+final 9 weeks,category,Men's Fashion,last_week,79,23.0000,1.8696,0.3913
+final 9 weeks,category,Men's Fashion,average_4w,79,23.0000,1.6196,0.2500
+final 9 weeks,category,Men's Fashion,forest,79,23.0000,2.2908,1.0610
+final 9 weeks,category,Men's Fashion,boosting,79,23.0000,1.6462,0.1590
+final 9 weeks,category,Soghaat,last_week,82,50.0000,1.2200,0.1000
+final 9 weeks,category,Soghaat,average_4w,82,50.0000,1.2700,-0.1400
+final 9 weeks,category,Soghaat,forest,82,50.0000,1.6254,0.3416
+final 9 weeks,category,Soghaat,boosting,82,50.0000,1.4523,-0.1046
+validation,volume,medium,last_week,1144,726.0000,1.3251,0.1019
+validation,volume,medium,average_4w,1144,726.0000,1.4442,0.2789
+validation,volume,medium,forest,1144,726.0000,1.6246,0.4000
+validation,volume,medium,boosting,1144,726.0000,1.3678,0.0597
+validation,volume,slow,last_week,2025,292.0000,1.3253,-0.2568
+validation,volume,slow,average_4w,2025,292.0000,1.4204,-0.2252
+validation,volume,slow,forest,2025,292.0000,4.4917,2.9889
+validation,volume,slow,boosting,2025,292.0000,2.2393,0.6317
+validation,volume,fast,last_week,1564,6641.0000,1.4483,0.5029
+validation,volume,fast,average_4w,1564,6641.0000,1.8748,0.9682
+validation,volume,fast,forest,1564,6641.0000,1.2101,0.1500
+validation,volume,fast,boosting,1564,6641.0000,1.0682,-0.2307
+final 9 weeks,volume,fast,last_week,557,1789.0000,1.3192,0.4707
+final 9 weeks,volume,fast,average_4w,557,1789.0000,1.4022,0.3454
+final 9 weeks,volume,fast,forest,557,1789.0000,1.2551,0.1752
+final 9 weeks,volume,fast,boosting,557,1789.0000,1.1798,-0.1946
+final 9 weeks,volume,slow,last_week,607,358.0000,1.1955,-0.5642
+final 9 weeks,volume,slow,average_4w,607,358.0000,1.1704,-0.6075
+final 9 weeks,volume,slow,forest,607,358.0000,1.5480,-0.1351
+final 9 weeks,volume,slow,boosting,607,358.0000,1.3816,-0.3789
+final 9 weeks,volume,medium,last_week,395,368.0000,1.5326,0.4293
+final 9 weeks,volume,medium,average_4w,395,368.0000,1.5156,0.2751
+final 9 weeks,volume,medium,forest,395,368.0000,1.5559,0.3758
+final 9 weeks,volume,medium,boosting,395,368.0000,1.3386,0.0805
+validation,all,all,last_week,4733,7659.0000,1.4319,0.4360
+validation,all,all,average_4w,4733,7659.0000,1.8167,0.8574
+validation,all,all,forest,4733,7659.0000,1.3745,0.2819
+validation,all,all,boosting,4733,7659.0000,1.1413,-0.1703
+final 9 weeks,all,all,last_week,1559,2515.0000,1.3328,0.3173
+final 9 weeks,all,all,average_4w,1559,2515.0000,1.3858,0.1995
+final 9 weeks,all,all,forest,1559,2515.0000,1.3408,0.1604
+final 9 weeks,all,all,boosting,1559,2515.0000,1.2318,-0.1806

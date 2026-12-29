@@ -11,7 +11,7 @@
 | 5 Price optimiser | Done, 29 Dec 2026 | Passed; cost plus markup beats our engine, see below |
 | 6 API | Done, 29 Dec 2026 | Passed |
 | 7 Dashboard | | |
-| 8 Real-data check, README, one-page results | Wrong-assumption check done, 29 Dec 2026 | |
+| 8 Real-data check, README, one-page results | Wrong-assumption and real-data checks done, 29 Dec 2026; README and one-page results open | |
 | 9 Viva | | |
 
 **Deadline:** there is no submission, only a viva on Thursday morning, 31 Dec 2026. Tue 29 Dec: phases 6 and 7.
@@ -516,6 +516,55 @@ What it means:
 Change during the run, before any result was seen: in C, seed 6 had one product (02630) with too little demand
 for 3 to 6 stock-outs, and the simulator stopped. That product now keeps the closest attempt, 1 away from
 the target. The normal simulator still stops with an error, and seed 42 still rebuilds the frozen files.
+
+## Real-data check (29 Dec 2026, part of Phase 8)
+Our own feature, forecast and elasticity code on the Kaggle orders. The rules were committed before any model was
+run on them (`dcd2329`) and nothing was tuned afterwards. A second run, only to write undefined scores as blank,
+gave identical numbers. Command: `uv run python -m pricing.evaluate.real_data` (about 80 seconds). Settings:
+`config/real_data.yaml`. Sources: `reports/real_data_log.csv`, `real_data_size.csv`, `real_data_forecast.csv` and
+`real_data_elasticity.csv`.
+
+**Data:** 544,843 order lines of all categories. 725 products qualify at some time (30 order lines, 3 prices, 8 weeks
+with orders). The final 9 weeks hold 233 products and 2,515 units.
+
+### Forecast: weak
+Weekly WAPE:
+| Period | Last week | 4-week average | Forest | Boosting |
+|---|---|---|---|---|
+| Fold 1 (Black Friday 2017) | 2.207 | 2.696 | 2.560 | 1.717 |
+| Fold 2 | 1.357 | 2.873 | 1.895 | 1.390 |
+| Fold 3 | 1.325 | 1.309 | 1.002 | 0.994 |
+| Fold 4 | 1.285 | 1.639 | 1.139 | 1.001 |
+| All folds | 1.432 | 1.817 | 1.375 | 1.141 |
+| **Final 9 weeks** | 1.333 | 1.386 | 1.341 | **1.232** |
+
+- Boosting beats the 4-week average in all 4 folds and in the final weeks, as on the simulated shop. It loses to
+  "last week" in fold 2.
+- **Every error in the final weeks is above 1. Forecasting zero for everything would score exactly 1**, so these
+  forecasts are not usable for ordering stock.
+- Boosting forecasts 18% too little in the final weeks, the 4-week average 20% too much.
+- Likely reasons, not tested: demand comes in short sales, products come and go, and the orders hold no stock, no
+  competitor prices and no list of planned sale days. There is no noise limit here, because nobody knows the true
+  demand.
+
+### Elasticity: believable, not proven
+| Version | Average of 11 categories | Lowest to highest | Interval below 0 | Our engine would HOLD |
+|---|---|---|---|---|
+| Naive | -3.67 | -4.94 to -2.01 | 11 of 11 | 1 |
+| Controlled, carry-forward | -3.00 | -3.93 to -2.12 | 11 of 11 | 1 |
+| **Controlled, midpoint (main)** | **-3.28** | -4.29 to -1.85 | 11 of 11 | 1 (Home & Living) |
+
+- Demand falls when the price rises in every category. Computing, the nearest to our shop: -3.53 (-5.44 to -1.62).
+- **These numbers are probably too steep.** A price cut there usually comes with advertising, and the regression
+  gives the price all the credit. Controlling for sale days and Eid moves the average from -3.67 to -3.28, but adverts
+  for a single product are not in the data.
+- The price is only seen when something is ordered, and 47% of the weeks had no order.
+- The results do not show that our simulated elasticities are right, and they were not used to change anything.
+
+### What to say in the viva
+The code runs on real orders and finds a sensible price effect, but on a marketplace with promotions and without
+stock data it cannot forecast single products well. A real shop would have to record stock, planned promotions and
+competitor prices.
 
 ## Phase 6: API (29 Dec 2026)
 
