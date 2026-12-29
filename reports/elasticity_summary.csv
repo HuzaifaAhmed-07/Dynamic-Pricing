@@ -1,0 +1,5 @@
+version,average_error,average_error_before_pulling,too_steep_by,typical_standard_error,intervals_holding_true,categories,error_counting_competitor_drop,note
+naive,1.0010,1.1626,-0.9022,0.6094,5,7,1.1662,"error_counting_competitor_drop: calculated after the result, explanation only"
+controlled_carry_forward,0.3858,0.4751,0.1551,0.6457,7,7,0.3441,"error_counting_competitor_drop: calculated after the result, explanation only"
+controlled_midpoint,0.5473,0.5649,0.3900,0.6352,7,7,0.3652,"error_counting_competitor_drop: calculated after the result, explanation only"
+forest,2.0332,,-2.0332,,0,7,2.2971,"error_counting_competitor_drop: calculated after the result, explanation only"

@@ -7,7 +7,7 @@
 | 1B Simulated dataset | Done, 29 Dec 2026 | Passed; dataset frozen, tag `data-frozen` |
 | 2 Cleaning | Done, 29 Dec 2026 | Passed |
 | 3 Exploration and features | Done, 29 Dec 2026 | Passed |
-| 4 Forecast and elasticity | | |
+| 4 Forecast and elasticity | Done, 29 Dec 2026 | 3 of 4 checks passed; **elasticity error failed: 0.547, limit 0.5** (accepted) |
 | 5 Price optimiser | | |
 | 6 API | | |
 | 7 Dashboard | | |
@@ -300,8 +300,97 @@ in scratch copies of the code (wrong lag, wrong average and similar) are all cau
 ### Notes for Phase 4
 - Early weeks have empty lags, and `unit_cost` is empty before the first delivery.
 - For each validation fold, call `elasticity_prices` again with the first day of that fold.
-- Rule 5 in `CLAUDE.md` still says that sales features are at least 7 days old. The weekly design
-  replaces it: full past weeks, up to the day before the target week.
+- Rule 5 in `CLAUDE.md` was updated in Phase 4 to match the weekly design.
+
+## Phase 4: Forecast and elasticity (29 Dec 2026)
+
+### Decisions by the owner
+- The main elasticity version is `controlled_midpoint`. It was fixed and committed (`31a70c4`) before any
+  estimate was compared with the answer key, and it does not change.
+- The truth for a category is the plain average of its products' true elasticities.
+- Saved models are trained on the weeks before 29 Sep 2026 only, so Phase 5 can test on unseen weeks.
+- **The elasticity gate failed and is recorded as failed.** The limit stays 0.5. Nothing was repaired,
+  because any repair would be chosen after seeing the answers.
+- The choices for the optimiser are written in `PLAN.md`, Phase 5.
+
+### Built
+- `models`: metrics, forecast, elasticity and `run.py`. `uv run python -m pricing.cli train` (about 80
+  seconds) saves models, metadata and metrics in `models/`, which is not in git.
+- `evaluate/models.py`: noise limit, elasticity errors and the gate. `pricing.cli evaluate` writes
+  `forecast_scores.csv`, `elasticity_scores.csv`, `elasticity_summary.csv`, `elasticity_sku_scores.csv` and
+  `phase4_gate.csv` to `reports/`.
+- Settings are in `config/models.yaml`: 3 tried for the forest and 4 for boosting, chosen on the folds.
+- New libraries: `scikit-learn` and `statsmodels`.
+
+### Measured: weekly WAPE (`reports/forecast_scores.csv`)
+| Period | Last week | 4-week average | Forest | Boosting | Noise limit |
+|---|---|---|---|---|---|
+| Fold 1 | 0.768 | 0.653 | 0.640 | 0.646 | 0.569 |
+| Fold 2 | 0.843 | 0.697 | 0.636 | 0.636 | 0.567 |
+| Fold 3 | 0.794 | 0.682 | 0.634 | 0.632 | 0.598 |
+| Fold 4 | 0.639 | 0.532 | 0.503 | 0.486 | 0.438 |
+| All folds | 0.744 | 0.627 | 0.590 | 0.585 | 0.530 |
+| **Final 9 weeks** | 0.733 | 0.625 | 0.592 | **0.553** | 0.475 |
+
+- The final weeks were opened once, after commit `3951e40`. Nothing was changed afterwards.
+- In the final weeks both models forecast too much: boosting 9%, forest 13%, 4-week average 4%.
+- For products under 1 unit a week, no model beats the 4-week average in the final weeks (boosting 1.268,
+  average 1.239, limit 1.117). RAM: boosting 0.659, average 0.710, limit 0.523, and 39% too high.
+
+### Measured: elasticity (`reports/elasticity_scores.csv`)
+| Category | Truth | Naive | Controlled, carry-forward | Controlled, midpoint (main) | Forest |
+|---|---|---|---|---|---|
+| Controllers | -3.93 | -2.11 | -3.12 | -3.38 | -1.28 |
+| Fans | -2.66 | -1.34 | -3.15 | -3.35 | -1.31 |
+| Headsets | -3.26 | -2.28 | -3.34 | -3.58 | -1.29 |
+| Keyboards | -3.67 | -3.76 | -3.74 | -4.08 | -1.09 |
+| Mice | -3.41 | -3.59 | -3.84 | -4.07 | -1.01 |
+| Mouse pads | -2.22 | -2.30 | -2.81 | -2.95 | -0.87 |
+| USB drives | -3.08 | -0.54 | -3.32 | -3.55 | -1.16 |
+| **Average error** | | 1.001 | 0.386 | **0.547** | 2.033 |
+| 95% intervals that hold the truth | | 5 of 7 | 7 of 7 | 7 of 7 | 0 of 7 |
+
+Per product, main version: average error 0.62, and 53 of 55 intervals hold the truth.
+
+### Gate
+| Check | Result |
+|---|---|
+| A model beats the 4-week average in all 4 folds | Passed, both models |
+| Noise limit beside every score | Passed |
+| Average elasticity error at most 0.5 | **Failed: 0.547** |
+| Every estimate has a 95% interval | Passed |
+
+Why it failed:
+- Too little data: before pulling, the standard error of a category is about 0.64 on average, larger than
+  the limit itself.
+- The estimates are too steep by 0.39 on average.
+- **Calculated after the result, explanation only:** demand also falls faster when we are over 10% dearer
+  than the cheapest competitor. Counting that drop in the truth, the error is 0.365. This does not replace
+  the gate's number.
+
+The gate test is a strict known failure: it is reported if the check ever starts to pass. `evaluate`
+accepts only this failure, and only at 0.547.
+
+### Independent review
+No leak or formula error was found. Fixed before the final weeks were opened: price changes were counted
+twice when a price changed inside a week, an empty forecast was skipped silently, and the noise limit was
+called a strict minimum. The rule 1 test now also blocks the reports that hold true elasticities.
+
+### Known limits
+- The settings were chosen on the same folds that are scored, so fold scores are slightly flattering.
+- The noise limit knows the true **mean** demand. Absolute error is lowest at the median, so the limit is a
+  yardstick, not a strict minimum.
+- Eid shares count calendar days, not available days. This moves the main estimates by at most 0.03.
+- The simulator's settings had been read before the models were designed. The design follows `PLAN.md`, and
+  the rule about being 10% dearer was not used.
+
+### Notes for Phase 5
+- **To decide before the first run:** use one elasticity per category, or one per product
+  (`elasticity_sku.parquet`)? The HOLD rule uses the category interval. No category reaches above -1
+  (highest -1.73), but 9 of 55 product intervals do. Per-product values exist for the midpoint version only.
+- Products have 13 to 37 seen price changes in the training weeks (`price_changes`).
+- The forecast is units per 7 available days. Multiply by `planned_open_days` / 7 for the coming week.
+- `models/` may be read by the optimiser. `reports/elasticity_*` may not: they hold the truth.
 
 ## Open issues
 - With about 13,000 units, forecasts and elasticities will be noisier than in the first plan,

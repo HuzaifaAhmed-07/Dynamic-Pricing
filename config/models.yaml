@@ -1,8 +1,8 @@
 # Phase 4 choices. Fixed on 29 Dec 2026, before any estimate was compared with the answer key.
 folds: 4
 fold_weeks: 9                # as long as the final test
-# The final 9 weeks are scored only when this is true. Set it once, after all choices are fixed.
-final_test_opened: false
+# The final 9 weeks are scored only when this is true. Opened once, on 29 Dec 2026, after all choices.
+final_test_opened: true
 
 # Tried on the folds; the lowest average weekly WAPE wins. Kept small on purpose.
 forest:
