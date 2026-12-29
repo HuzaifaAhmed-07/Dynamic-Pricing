@@ -28,6 +28,7 @@ CSS = """
 .st-key-header {margin-bottom: 1.25rem; border-bottom: 1px solid #DCE2EB; padding-bottom: .75rem;}
 .st-key-search [data-baseweb="select"] > div {min-height: 3rem; border-color: #8592A8;}
 .st-key-card_curve [data-testid="stPlotlyChart"] {min-height: 350px;}
+.st-key-price_history [data-testid="stPlotlyChart"] {min-height: 260px;}
 
 .brand {font-size: 1.375rem; font-weight: 700; margin: 0 1.5rem 0 0; white-space: nowrap;}
 .headline {font-size: 2rem; font-weight: 650; margin: 0; line-height: 1.2;}

@@ -16,6 +16,9 @@ BAND = "rgba(36, 89, 196, 0.09)"
 SMALL, LABEL = 14, 15  # text sizes; nothing in a chart is smaller than 14
 ROW = 26  # height of one price label above the plot, in pixels
 
+# Few and short month labels, so they stay horizontal on a narrow screen. The year is below.
+MONTHS = {"tickformat": "%b\n%Y", "dtick": "M3", "tickangle": 0}
+
 axis = {
     "gridcolor": "#EDF0F5", "linecolor": LINE, "zeroline": False, "fixedrange": True,
     "tickfont": {"size": SMALL, "color": MUTED}, "title": {"font": {"size": SMALL, "color": MUTED}},
@@ -221,9 +224,7 @@ def weekly_sales(weeks: pd.DataFrame, next_week: pd.Timestamp, forecast: float) 
     )  # fmt: skip
     fig.update_layout(barmode="overlay", margin_r=84)
     half = pd.Timedelta(days=4)
-    fig.update_xaxes(
-        range=[weeks["week_start"].iloc[0] - half, next_week + half], tickformat="%b %Y", nticks=6
-    )
+    fig.update_xaxes(range=[weeks["week_start"].iloc[0] - half, next_week + half], **MONTHS)
     fig.update_yaxes(title_text="Units a week", rangemode="tozero", nticks=5)
     return fig
 
@@ -247,8 +248,6 @@ def price_history(weeks: pd.DataFrame) -> go.Figure:
             xshift=8, yanchor="bottom" if above else "top", font={"size": SMALL, "color": INK},
         )  # fmt: skip
     fig.update_layout(hovermode="x unified", margin_r=96)
-    fig.update_xaxes(
-        range=[ends.iloc[0], ends.iloc[-1]], tickformat="%b %Y", hoverformat="%d %b %Y", nticks=6
-    )
+    fig.update_xaxes(range=[ends.iloc[0], ends.iloc[-1]], hoverformat="%d %b %Y", **MONTHS)
     fig.update_yaxes(tickprefix="Rs. ", tickformat=",.0f", nticks=5)
     return fig

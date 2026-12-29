@@ -45,11 +45,11 @@ def client(tmp_path, monkeypatch):
     """The API on a tiny shop, so these tests run without the real data."""
     files = {
         "INPUTS_FILE": "inputs.parquet", "ELASTICITY_FILE": "elasticity.parquet",
-        "METADATA_FILE": "metadata.json", "METRICS_FILE": "metrics.json", "LINKS_FILE": "links.csv",
+        "METADATA_FILE": "metadata.json", "METRICS_FILE": "metrics.json",
+        "STORE_PRICES_FILE": "store_prices.csv",
     }  # fmt: skip
     for name, file in files.items():
         monkeypatch.setattr(service, name, tmp_path / file)
-    monkeypatch.setattr(service, "SCRAPED_DIR", tmp_path / "live")
     pd.DataFrame(PRODUCTS).to_parquet(service.INPUTS_FILE)
     pd.DataFrame(
         [
@@ -67,23 +67,15 @@ def client(tmp_path, monkeypatch):
         row | {"period": "final 9 weeks", "wape": 0.5, "bias": 0.1},
     ]}))  # fmt: skip
     pd.DataFrame(
-        [("01000", "techarc", "u1"), ("01000", "techmatched", "u2"), ("01000", "junaidtech", "u3"),
-         ("02000", "techarc", "gone")], columns=["sku", "store", "url"],
-    ).to_csv(service.LINKS_FILE, index=False)  # fmt: skip
-    scrape("2026-12-28", "techarc", [("u1", 2900, "yes")])
-    scrape("2026-12-29", "techarc", [("u1", 2950, "yes")])
-    scrape("2026-12-28", "techmatched", [("u2", None, "no")])
+        [("01000", "techarc", 2950, "yes", "u1", "2026-12-29"),
+         ("01000", "techmatched", None, "no", "u2", "2026-12-28"),
+         ("02000", "techarc", None, "not listed", "gone", "2026-12-29")],
+        columns=["sku", "store", "price", "stock", "url", "scraped_on"],
+    ).to_csv(service.STORE_PRICES_FILE, index=False)  # fmt: skip
     service.load.cache_clear()
     with TestClient(app) as test_client:
         yield test_client
     service.load.cache_clear()
-
-
-def scrape(day: str, store: str, rows: list[tuple]) -> None:
-    folder = service.SCRAPED_DIR / day
-    folder.mkdir(parents=True, exist_ok=True)
-    table = pd.DataFrame(rows, columns=["url", "price", "in_stock"])
-    table.to_csv(folder / f"{store}.csv", index=False)
 
 
 def test_only_the_six_planned_endpoints_exist(client):
@@ -242,11 +234,11 @@ def test_the_service_refuses_bad_limits_without_the_api(client, limits):
         service.optimize("01000", limits)
 
 
-def test_competitors_shows_the_latest_day_of_each_store(client):
+def test_competitors_shows_each_store_with_its_own_date(client):
     found = client.get("/competitors/01000").json()
     assert (found["simulated_price"], found["simulated_price_date"]) == (3000, "2026-11-30")
     rows = {row["store"]: row for row in found["scraped_prices"]}
-    assert set(rows) == {"techarc", "techmatched"}  # junaidtech was never scraped here
+    assert set(rows) == {"techarc", "techmatched"}
     assert (rows["techarc"]["price"], rows["techarc"]["scraped_on"]) == (2950, "2026-12-29")
     # No price and out of stock.
     assert (rows["techmatched"]["price"], rows["techmatched"]["in_stock"]) == (None, False)
@@ -267,6 +259,14 @@ def test_missing_outputs_stop_the_start_and_say_what_to_run(client, tmp_path):
     service.INPUTS_FILE.unlink()
     service.load.cache_clear()
     with pytest.raises(service.NotReady, match="pricing.cli optimize"), TestClient(app):
+        pass
+
+
+def test_missing_store_prices_stop_the_start_too(client):
+    """An empty list would look as if no store sells the product."""
+    service.STORE_PRICES_FILE.unlink()
+    service.load.cache_clear()
+    with pytest.raises(service.NotReady, match="pricing.cli scrape"), TestClient(app):
         pass
 
 

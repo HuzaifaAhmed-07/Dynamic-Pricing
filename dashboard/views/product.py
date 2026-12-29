@@ -114,7 +114,7 @@ def show_prices(weeks: pd.DataFrame) -> None:
     against = f"{abs(change):.0%} {'higher' if change > 0 else 'lower'} than"
     ui.html(f"Our price is {against if change else 'the same as'} a year ago", "title")
     ui.html("Price at the end of each week.")
-    ui.chart(charts.price_history(weeks), "price_history")
+    ui.chart(charts.price_history(weeks), "price_history", height="stretch")
 
 
 def show_competitor(sku: str, advice: dict, until) -> None:

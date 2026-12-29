@@ -9,7 +9,6 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cache
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -20,16 +19,15 @@ from pricing.features.features import WEEK, known_competitors, week_starts
 from pricing.optimize import INPUTS_FILE
 from pricing.optimize.engine import recommend, relative_gain, value
 from pricing.optimize.limits import candidate_prices, limit_checks
-from pricing.paths import CLEAN_DIR, CONFIG_DIR, MODELS_DIR, RAW_DIR
+from pricing.paths import CLEAN_DIR, MODELS_DIR, RAW_DIR
+from pricing.scrape import STORE_PRICES_FILE
 
 ELASTICITY_FILE = MODELS_DIR / "elasticity_category.parquet"
 METADATA_FILE = MODELS_DIR / "metadata.json"
 METRICS_FILE = MODELS_DIR / "metrics.json"
-LINKS_FILE = CONFIG_DIR / "product_links.csv"
 DAILY_FILE = CLEAN_DIR / "sku_day.parquet"
 COMPETITORS_FILE = CLEAN_DIR / "competitor_prices.parquet"
 TILL_FILE = CLEAN_DIR / "pos_lines.parquet"
-SCRAPED_DIR = RAW_DIR / "competitors" / "live"
 
 LIMIT_RANGES: dict[str, tuple[float, float]] = {
     name: (low, high) for name, (low, high) in load_config("service")["limit_ranges"].items()
@@ -58,7 +56,6 @@ class Saved:
 
     items: dict[str, dict[str, Any]]  # what the optimiser knows about each product, by SKU
     elasticities: dict[str, dict[str, Any]]  # by category
-    links: pd.DataFrame  # sku, store, url
     rules: dict[str, Any]
     metadata: dict[str, Any]
     weekly_error: float  # WAPE of the forecast in the final weeks
@@ -86,6 +83,7 @@ def load() -> Saved:
                 f"{path.name} is missing. Run `pricing.cli train`, then `pricing.cli optimize`."
             )
     inputs = pd.read_parquet(INPUTS_FILE)
+    store_prices()  # stop here if it is missing, not on the first product
     metadata = json.loads(METADATA_FILE.read_text(encoding="utf-8"))
     metrics = json.loads(METRICS_FILE.read_text(encoding="utf-8"))
     table = pd.read_parquet(ELASTICITY_FILE)
@@ -93,7 +91,6 @@ def load() -> Saved:
     return Saved(
         items={item["sku"]: item for item in inputs.to_dict("records")},
         elasticities={row["category"]: row for row in table.to_dict("records")},
-        links=pd.read_csv(LINKS_FILE, dtype=str),
         rules=load_config("optimize"),
         metadata=metadata,
         weekly_error=final_score(metrics, "wape"),
@@ -336,35 +333,28 @@ def history(sku: str, weeks: int = 52) -> pd.DataFrame:
     return table.astype({"units": float}).tail(weeks).reset_index()
 
 
-def latest_scraped(store: str) -> tuple[str, pd.DataFrame] | None:
-    """Day and listings of the last finished scrape of a store."""
-    files: list[Path] = sorted(SCRAPED_DIR.glob(f"*/{store}.csv"))
-    # The folder name is the day. A file exists only when the whole store was read.
-    return (files[-1].parts[-2], pd.read_csv(files[-1])) if files else None
+def store_prices() -> pd.DataFrame:
+    """Latest real store price of each product, saved by the scrape command."""
+    if not STORE_PRICES_FILE.is_file():
+        raise NotReady(f"{STORE_PRICES_FILE.name} is missing. Run `pricing.cli scrape`.")
+    return pd.read_csv(STORE_PRICES_FILE, dtype={"sku": str})
 
 
 def competitors(sku: str) -> dict[str, Any]:
     """Latest real store prices, kept apart from the simulated price and its older date."""
-    item, links = get_item(sku), load().links
+    item, table = get_item(sku), store_prices()
     stock_words = {"yes": True, "no": False}  # anything else means unknown
-    prices = []
-    for link in links[links["sku"] == sku].itertuples():
-        latest = latest_scraped(link.store)
-        if latest is None:
-            continue
-        day, listings = latest
-        rows = listings[listings["url"] == link.url]
-        row = rows.iloc[0] if len(rows) else None
-        prices.append(
-            {
-                "store": link.store,
-                "scraped_on": day,
-                "listed": row is not None,
-                "price": None if row is None else number(row["price"]),
-                "in_stock": None if row is None else stock_words.get(row["in_stock"]),
-                "url": link.url,
-            }
-        )
+    prices = [
+        {
+            "store": row.store,
+            "scraped_on": row.scraped_on,
+            "listed": row.stock != "not listed",
+            "price": number(row.price),
+            "in_stock": stock_words.get(row.stock),
+            "url": row.url,
+        }
+        for row in table[table["sku"] == sku].itertuples()
+    ]
     return {
         "sku": sku,
         "name": item["name"],

@@ -19,6 +19,10 @@ def temporary_folders(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "MATCHES", tmp_path / "matches.csv")
     monkeypatch.setattr(run, "MATCH_CHECK", tmp_path / "match_check.csv")
     monkeypatch.setattr(run, "DROPPED", tmp_path / "dropped.csv")
+    monkeypatch.setattr(run, "LINKS", tmp_path / "product_links.csv")
+    monkeypatch.setattr(run, "STORE_PRICES", tmp_path / "store_prices.csv")
+    links = [("01000", "techarc", "a1"), ("01000", "techmatched", "m1"), ("02000", "techarc", "a2")]
+    pd.DataFrame(links, columns=["sku", "store", "url"]).to_csv(run.LINKS, index=False)
 
 
 def row(name="A"):
@@ -63,6 +67,7 @@ def test_one_failing_store_does_not_stop_the_other(monkeypatch):
     monkeypatch.setattr(run, "scrape_junaidtech", lambda day, limit, fetcher: [row()])
     monkeypatch.setattr(run, "now", lambda: run.datetime(2026, 12, 28))
     assert run.run() == 1
+    assert run.STORE_PRICES.exists()  # the command updates it even if one store fails
     assert run.snapshot_path("techmatched", DAY).exists()
     assert run.snapshot_path("junaidtech", DAY).exists()
     assert not run.snapshot_path("techarc", DAY).exists()
@@ -171,3 +176,45 @@ def test_raw_stays_unchanged_and_every_drop_is_logged():
     assert "1.71 times" in cobra["reason"]
     assert (viper["techmatched_price"], viper["reason"]) == (80, "not new: box open")
     assert pd.read_csv(run.MATCHES)["model"].tolist() == ["Razer Basilisk V3 Mouse"]
+
+
+def store_prices() -> dict[tuple[str, str], tuple]:
+    table = pd.read_csv(run.STORE_PRICES, dtype=str, keep_default_na=False)
+    assert list(table) == ["sku", "store", "price", "stock", "url", "scraped_on"]
+    return {(r.sku, r.store): (r.price, r.stock, r.scraped_on) for r in table.itertuples()}
+
+
+def save_listings(day: date, store: str, *products: tuple) -> None:
+    rows = [run.make_row(store, "mice", Product("A", url, price, in_stock=stock))
+            for url, price, stock in products]  # fmt: skip
+    run.save_rows(run.snapshot_path(store, day), rows)
+
+
+def test_store_prices_hold_the_latest_day_of_our_own_products_only():
+    later = date(2026, 12, 29)
+    save_listings(DAY, "techarc", ("a1", 100, True), ("a2", 50, False))
+    save_listings(DAY, "techmatched", ("m1", 110, None))
+    save_listings(later, "techarc", ("a1", 105, True), ("not ours", 9, True))
+    run.write_store_prices()
+    assert store_prices() == {
+        ("01000", "techarc"): ("105", "yes", "2026-12-29"),
+        ("01000", "techmatched"): ("110", "unknown", "2026-12-28"),  # not read on the 29th
+        ("02000", "techarc"): ("", "not listed", "2026-12-29"),
+    }
+
+
+def test_store_prices_survive_on_a_computer_without_the_scraped_files():
+    later = date(2026, 12, 29)
+    save_listings(later, "techarc", ("a1", 105, True), ("a2", 50, True))
+    save_listings(later, "techmatched", ("m1", 110, True))
+    run.write_store_prices()
+    before = store_prices()
+    for path in run.LIVE_DIR.rglob("*.csv"):
+        path.unlink()
+    run.write_store_prices()
+    assert store_prices() == before
+    save_listings(DAY, "techarc", ("a1", 1, True))  # older than the saved table
+    save_listings(date(2026, 12, 30), "techmatched", ("m1", 120, True))
+    run.write_store_prices()
+    expected = {("01000", "techmatched"): ("120", "yes", "2026-12-30")}
+    assert {key: tuple(v) for key, v in store_prices().items()} == before | expected

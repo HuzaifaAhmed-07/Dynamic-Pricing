@@ -178,6 +178,29 @@ def test_back_to_profit(product):
     assert service.optimize("04760")["reason"] in words(product)
 
 
+def test_the_product_page_shows_the_saved_store_prices(product):
+    """The same file for everyone, so a deployed copy shows what this computer shows."""
+    table = pd.read_csv(REPORTS_DIR / "store_prices.csv", dtype={"sku": str})
+    assert set(table["sku"]) == set(service.load().items)
+    for sku in table["sku"].unique()[::6]:
+        product.selectbox(key="search").set_value(sku).run()
+        for row in table[table["sku"] == sku].itertuples():
+            assert row.url in on_screen(product)
+            if row.stock != "not listed":
+                assert f"Rs. {row.price:,.0f}" in on_screen(product)
+
+
+def test_month_labels_stay_horizontal():
+    import charts
+
+    weeks = service.history("04760")
+    for figure in (
+        charts.price_history(weeks),
+        charts.weekly_sales(weeks, weeks["week_start"].iloc[-1], 1.0),
+    ):
+        assert (figure.layout.xaxis.tickangle, figure.layout.xaxis.dtick) == (0, "M3")
+
+
 # How it works
 
 

@@ -12,8 +12,8 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from pricing.config import load_config
-from pricing.paths import CLEAN_DIR, RAW_DIR, REFERENCE_DIR, REPORTS_DIR, ROOT
-from pricing.scrape import junaidtech, techarc, techmatched
+from pricing.paths import CLEAN_DIR, CONFIG_DIR, RAW_DIR, REFERENCE_DIR, REPORTS_DIR, ROOT
+from pricing.scrape import STORE_PRICES_FILE, junaidtech, techarc, techmatched
 from pricing.scrape.fetch import Blocked, PageNotFound, PoliteFetcher, StoreUnavailable
 from pricing.scrape.match import (
     choose_links,
@@ -31,6 +31,8 @@ WATCHLIST = REFERENCE_DIR / "junaidtech_links.json"  # the same pages every day
 MATCHES = CLEAN_DIR / "competitor_matches.csv"
 MATCH_CHECK = CLEAN_DIR / "match_check.csv"  # filled in by a person, never overwritten
 DROPPED = REPORTS_DIR / "dropped_products.csv"
+LINKS = CONFIG_DIR / "product_links.csv"  # the store pages of our 60 products
+STORE_PRICES = STORE_PRICES_FILE
 ADAPTERS = {"techarc": techarc, "techmatched": techmatched}
 MAX_UNREADABLE_SHARE = 0.1  # more than this means the page layout changed
 COLUMNS = [
@@ -226,7 +228,40 @@ def run() -> int:
         fetcher = make_fetcher(settings, config)
         done.append(finish_store("junaidtech", day, lambda: scrape_junaidtech(day, limit, fetcher)))
     write_matches(day)
+    write_store_prices()
     return 0 if all(done) and len(done) == len(ADAPTERS) + 1 else 1
+
+
+def write_store_prices() -> None:
+    """Save the latest price of our own products, one row per store link.
+
+    A store that could not be read keeps its earlier prices, with their earlier date.
+    """
+    links = pd.read_csv(LINKS, dtype=str)
+    columns = ["sku", "store", "price", "stock", "url", "scraped_on"]
+    saved = pd.DataFrame(columns=columns)
+    if STORE_PRICES.exists():
+        saved = pd.read_csv(STORE_PRICES, dtype={"sku": str})
+    parts = []
+    for store, wanted in links.groupby("store"):
+        earlier = saved[(saved["store"] == store) & saved["url"].isin(wanted["url"])]
+        files = sorted(LIVE_DIR.glob(f"*/{store}.csv"))
+        # The folder name is the day. On another computer the saved table may be the newer one.
+        if not files or any(earlier["scraped_on"] > files[-1].parent.name):
+            parts.append(earlier)
+            continue
+        listings = pd.read_csv(files[-1]).drop_duplicates("url")[["url", "price", "in_stock"]]
+        rows = wanted.merge(listings.rename(columns={"in_stock": "stock"}), on="url", how="left")
+        rows["stock"] = rows["stock"].fillna("not listed")
+        parts.append(rows.assign(scraped_on=files[-1].parent.name))
+    parts = [part for part in parts if len(part)]
+    if not parts:
+        print("No store price of our products is known yet")
+        return
+    table = pd.concat(parts)[columns].sort_values(["sku", "store"])
+    STORE_PRICES.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(STORE_PRICES, index=False, float_format="%.10g", lineterminator="\n")
+    print(f"{len(table)} store prices of {table['sku'].nunique()} products in {STORE_PRICES.name}")
 
 
 def read_rejected() -> list[set[str]]:

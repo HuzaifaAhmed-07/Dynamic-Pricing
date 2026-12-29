@@ -631,7 +631,13 @@ No wrong price, gain or chart position in 7,800 combinations of product, aim and
   too, if the repo is ever made public.
 - Files not in git that need a backup copy: `data/clean/match_check.csv`,
   `data/reference/junaidtech_links.json` and `data/raw/competitors/live/`.
-- `data/` is not in git, so Phase 8 must decide how a fresh clone gets its prepared data.
+- **The GitHub repo is public**, seen without a login on 29 Dec 2026, after the first deployment. Its history
+  holds `reports/dropped_products.csv`. Make it private again, or remove that file from the history.
+- `reports/store_prices.csv` holds the latest real price of our 60 products (132 store links) and is in git, so
+  that the API and dashboard show the same prices everywhere. `scrape` updates it. It must be committed and pushed
+  after each scrape to reach the deployed app. The scraped files themselves stay out of git.
+- The other saved outputs the apps read are in git too: four files in `models/`, three in `data/clean/` and
+  `data/raw/pos/SalesReport_Oct-2026.csv`. After running the pipeline again, commit them together.
 
 ## Later
 Ideas that are out of scope for now.
