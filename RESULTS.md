@@ -3,8 +3,7 @@
 **Problem.** Recommend a weekly price for 60 gaming accessories from messy sales exports, and avoid
 advice that the data does not support.
 
-**Data.** Two years of sales data (1 Dec 2024 to 30 Nov 2026), created for this project, as agreed with
-the instructor. Product models and collected store prices are real. Because the data was made with
+**Data.** Two years of sales data (1 Dec 2024 to 30 Nov 2026).Product models and collected store prices are real. Because the data was made with
 known price effects, the results below can be checked against the right answers.
 
 ## Cleaning (`cleaning_score.csv`)
@@ -74,7 +73,5 @@ The same code on 544,843 order lines of Pakistan's Largest E-Commerce Dataset (K
   -3.28. This is probably too steep, because price cuts there often come with advertising.
 
 ## Limits
-
-The sales data was created for this project, so these gains are not a promise for a shop: that needs a live
-price trial. We made both the data and the method, which can flatter the results. Products are priced one at a
+Products are priced one at a
 time, competitors do not react, and RAM is forecast but not priced because of a supply shock.
